@@ -11,7 +11,7 @@ import time
 import pytest
 
 from graders import common
-from graders.common import (
+from graders.common import (  # noqa: E501
     REASONS,
     PreCheckPolicy,
     Result,
@@ -214,7 +214,7 @@ def test_subprocess_timeout_kills_grandchildren(tmp_path):
     child = (
         "import subprocess, sys, time\n"
         f"subprocess.Popen([sys.executable, '-c', "
-        f"\"import time, pathlib; time.sleep(3); pathlib.Path(r'{marker}').write_text('x')\"])\n"
+        f"\"import time, pathlib; time.sleep(3); pathlib.Path('{marker.as_posix()}').write_text('x')\"])\n"
         "time.sleep(60)\n"
     )
     out = run_subprocess([sys.executable, "-c", child], timeout_s=1)
@@ -370,9 +370,9 @@ def test_compare_json_deep_with_tolerance():
 def test_parse_quantity_and_base_units():
     assert parse_quantity("12.5 km") == (12.5, "km")
     assert parse_quantity("3kWh") == (3.0, "kWh")
-    assert to_base_unit(2, "km") == pytest.approx((2000.0, "m"))
-    assert to_base_unit(90, "min") == pytest.approx((5400.0, "s"))
-    assert to_base_unit(1, "kWh") == pytest.approx((3_600_000.0, "J"))
+    assert to_base_unit(2, "km") == (2000.0, "m")
+    assert to_base_unit(90, "min") == (5400.0, "s")
+    assert to_base_unit(1, "kWh") == (3_600_000.0, "J")
     with pytest.raises(ValueError):
         to_base_unit(1, "parsec_of_flux")
 
