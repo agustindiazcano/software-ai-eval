@@ -67,7 +67,7 @@ Another agent session worked in the same folder and switched the shared working 
 
 ## Prompt for the next session
 
-Copy this into the next agent session:
+Copy this into the next agent session. A longer, task-specific prompt (provenance, submission skeleton, delivery_gates, windfarm_qaoa) is in `docs/briefs/next_session.md`:
 
 ```
 Read AGENTS.md first, then LASTCONTEXT.md and PENDING.md, and follow them exactly.

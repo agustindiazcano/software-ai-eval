@@ -35,6 +35,8 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | 16 | ⚪ | Write the README TODO(owner) sections (expertise, results, cost, failure analysis, hot take, AI use). | Owner | 14 | Not started |
 | 17 | ⚪ | Record the video (up to 5 min), fill in the description, build the ZIP with `scripts/package_zip.py`, upload before 2026-11-09 05:15 GMT. | Owner | 16 | Not started |
 
+Next session prompt: `docs/briefs/next_session.md` (6.3 provenance, 6.4 skeleton plus style check, then delivery_gates and windfarm_qaoa).
+
 ## Decisions already made
 
 | Decision | Detail |
