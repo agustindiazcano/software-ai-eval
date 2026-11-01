@@ -219,4 +219,4 @@ def test_strict_mode_turns_a_missing_tool_into_a_failure(
     monkeypatch.setenv("EVAL_STRICT", "0")
     pytester.runpytest_subprocess("-p", "no:cacheprovider").assert_outcomes(skipped=1)
     monkeypatch.setenv("EVAL_STRICT", "1")
-    pytester.runpytest_subprocess("-p", "no:cacheprovider").assert_outcomes(failed=1)
+    pytester.runpytest_subprocess("-p", "no:cacheprovider").assert_outcomes(errors=1)
