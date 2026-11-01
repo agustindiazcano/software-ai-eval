@@ -64,7 +64,7 @@ All feature branches are merged into `main`. Remote and local branches and the `
 ## Next step
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
-2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), style check (item 23), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
+2. Agent, no owner decision needed: the submission skeleton (item 21) is done in branch docs/submission-skeleton; provenance (20) and style check (23) are in their own branches; then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
 
 ## Prompt for the next session
 
