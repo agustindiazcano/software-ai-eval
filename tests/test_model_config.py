@@ -12,6 +12,12 @@ from tests.conftest import entry
 ROOT = Path(modelcfg.__file__).resolve().parent
 
 
+@pytest.fixture(autouse=True)
+def register_fake_provider(monkeypatch):
+    import adapters
+    monkeypatch.setitem(adapters.PROVIDERS, "fake_api", adapters.Provider)
+
+
 def load(doc, tmp_path):
     path = tmp_path / "models.yaml"
     path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
