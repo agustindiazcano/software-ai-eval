@@ -10,8 +10,8 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 |---|:--------:|------|-------|------------|--------|
 | 1 | 🔴 | Review the work merged into `main` (PR #13 integrated scaffold, protocol, model config, Terraform suite, first_success_race, dry-run outputs). Reviews pending: protocol, model config, every task. | Owner | none | Waiting |
 | 2 | 🔴 | Review each task (`REVIEW.md`, `NOTES.md`) and set `reviewed_by_owner: true`: first_success_race and the five Terraform tasks. All are `false`. | Owner | none | Waiting |
-| 3 | 🟡 | Terraform task F (Google IAM): not built. Verify permission names against Google documentation first. | Agent | none | Not started |
-| 9 | 🟡 | Terraform: five tasks merged to `main` with references, graders, tests and `verification.txt`. Remaining: re-verify documentation citations in the `NOTES.md` files (written from memory). | Agent / Owner | 2 | Merged, citations open |
+| 3 | 🟢 | Terraform task F (Google IAM, static, python-hcl2): built, `task/terraform/least_privilege_deployer_iam`, merged into the harness and brought into this branch. Permission names checked against Google documentation on 2026-11-01. | Agent | none | Done, review pending |
+| 9 | 🟡 | Terraform: six tasks (five run Terraform, one is static) with references, graders, tests and `verification.txt`. Documentation citations re-checked on 2026-11-01. Remaining: set `reviewed_by_owner` after review. | Agent / Owner | 2 | Citations done |
 | 10 | 🟡 | `first_success_race` merged to `main`: grader, reference, 3 alternatives, 8 wrong, 20/20 clean runs. Open: Python 3.11/3.13 results of CI job `async-python-versions`. | Owner | 2 | Merged, review open |
 | 9a | 🟡 | Protocol (`docs/EVAL_PROTOCOL.md`, `--pilot/--final/--regrade`, tables, statistics) merged to `main`. Owner review pending. | Owner | 1 | Merged, review open |
 | 9b | 🟡 | Model config and adapters merged to `main`. Unverified against provider docs: run `scripts/check_models.py`. | Owner | 1 | Merged, review open |
@@ -52,9 +52,11 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | # | Priority | Item | Owner | Status |
 |---|:--------:|------|-------|--------|
 | T1 | 🟢 | Merge order and CI: done. PRs #1 to #13 are merged; the mirror script is executable and the terraform CI job builds the mirror. | Done | Done |
-| T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2). | Owner | Waiting |
-| T3 | 🟡 | Re-verify documentation citations in the five `NOTES.md`. | Agent / Owner | Not started |
-| T4 | 🟡 | `scripts/setup_terraform_mirror.sh` uses `python3`, which is missing on this Windows machine; the equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
+| T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2); six Terraform tasks, all `false`. | Owner | Waiting |
+| T3 | 🟢 | Documentation citations in the `NOTES.md` files re-checked on 2026-11-01. One correction: the docs do not state that `moved` addresses must be constant; verified by running Terraform instead (`init` rejects expressions). | Agent | Done |
+| T4 | 🟢 | `scripts/setup_terraform_mirror.sh` no longer needs python3 (version read with tr and sed); `tests/test_setup_terraform_mirror.py` covers matching and mismatching versions with a fake terraform. | Agent | Done |
 | T5 | 🟢 | Delete merged remote branches and local worktrees (`software-ai-eval-*`). | Owner / Agent | Not started |
+| T6 | 🟡 | Real pilot (`run_eval.py --domain terraform --limit-trials 1 --include-unreviewed`, then `--confirm`) needs the owner's API keys in `.env` and model IDs in `config/models.toml` (empty and disabled). The dry run passes in both fake modes for all six tasks. | Owner | Waiting |
+| T7 | 🟢 | The terraform domain now needs `python-hcl2==8.1.4` and `lark==1.3.1` (`requirements-terraform.txt`); `domain.json` lists module `hcl2`, so a machine without it skips the whole domain. | Agent | Done |
 
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
