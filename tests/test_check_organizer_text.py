@@ -3,8 +3,8 @@ import re
 from scripts import check_organizer_text as cot
 
 SOURCE = (
-    "Every submission is scored by an expert team after it passes eligibility completeness "
-    "integrity and reproducibility checks before finalists are reviewed by leadership."
+    "The quarterly lighthouse inspection covers lamp alignment fog signal batteries and "
+    "harbour chart updates before the keeper signs the maintenance ledger."
 )
 
 
@@ -28,7 +28,7 @@ def test_hash_file_does_not_contain_the_text(tmp_path):
     out = tmp_path / "hashes.txt"
     cot.build([src], out)
     content = out.read_text()
-    assert "scored" not in content and "eligibility" not in content
+    assert "lighthouse" not in content and "keeper" not in content
     assert len(content.split()) == len(cot.shingle_hashes(SOURCE))
 
 
@@ -58,7 +58,7 @@ def test_main_exit_codes_and_no_text_in_output(tmp_path, capsys):
     assert cot.main(["check", "--root", str(repo), "--hashes", str(hashes)]) == 0
     (repo / "bad.md").write_text(SOURCE)
     assert cot.main(["check", "--root", str(repo), "--hashes", str(hashes)]) == 1
-    assert "eligibility" not in capsys.readouterr().out
+    assert "lighthouse" not in capsys.readouterr().out
 
 
 def test_hash_file_itself_is_never_scanned(tmp_path):
