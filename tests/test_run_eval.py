@@ -15,11 +15,11 @@ class FakeApi(run_eval.Provider):
     required_env = ("FAKE_KEY",)
     calls = 0
     reply = REFERENCE
-    fail = False
+    fail_from = None  # fail on every call number >= fail_from
 
     def complete(self, prompt):
         type(self).calls += 1
-        if type(self).fail:
+        if type(self).fail_from is not None and type(self).calls >= type(self).fail_from:
             raise RuntimeError("boom")
         return run_eval.Completion(type(self).reply, 100, 50)
 
@@ -28,7 +28,7 @@ class FakeApi(run_eval.Provider):
 def fake_provider(monkeypatch):
     FakeApi.calls = 0
     FakeApi.reply = REFERENCE
-    FakeApi.fail = False
+    FakeApi.fail_from = None
     monkeypatch.setitem(run_eval.PROVIDERS, "fake_api", FakeApi)
     monkeypatch.setenv("FAKE_KEY", "FIXTURE_NOT_A_REAL_KEY")
     monkeypatch.delenv("EVAL_STRICT", raising=False)
@@ -141,8 +141,15 @@ def test_cost_is_null_when_prices_are_missing(toy_root):
     assert read_results(toy_root)[0]["cost_usd"] is None
 
 
+def test_failing_probe_aborts_before_any_spending(toy_root, capsys):
+    FakeApi.fail_from = 1
+    assert run(toy_root, "--domain", "toy", "--confirm") == 2
+    assert "probe failed" in capsys.readouterr().out and FakeApi.calls == 1
+    assert not (toy_root / "results" / "t1.jsonl").exists()
+
+
 def test_provider_errors_are_recorded_not_crashes(toy_root):
-    FakeApi.fail = True
+    FakeApi.fail_from = 2  # the probe (call 1) succeeds, the real trial fails
     assert run(toy_root, "--domain", "toy", "--task", "echo", "--confirm", "--limit-trials", "1") == 0
     row = read_results(toy_root)[0]
     assert row["status"] == "provider_error" and row["passed"] is False and "boom" in row["error"]
