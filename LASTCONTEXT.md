@@ -84,3 +84,7 @@ If every open item is waiting on the owner, summarise the state in a short table
 Follow docs/briefs/task_writing.md for every task. When you finish: commit, update
 PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 ```
+
+## Update 2026-11-01: qubo_to_ising (branch `task/windfarm_qaoa/qubo_to_ising`)
+
+- QW-C2 built. The other two windfarm tasks (QW-C1, QW-C4) are on their own branches. `tasks/windfarm_qaoa/domain.json` is identical on all three branches.
