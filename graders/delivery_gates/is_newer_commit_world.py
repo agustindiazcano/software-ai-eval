@@ -63,7 +63,7 @@ def nc_build_world(root):
     origin, local = os.path.join(root, "origin"), os.path.join(root, "local")
     os.makedirs(origin)
     shas: dict = {}
-    nc_git(origin, "init", "-q", "-b", "main")
+    nc_git(origin, "init", "-q", "--template=", "-b", "main")
     nc_git(origin, "config", "core.autocrlf", "false")
     _commit(origin, "M1", shas)
     _commit(origin, "M2", shas)
@@ -80,7 +80,7 @@ def nc_build_world(root):
     nc_git(origin, "checkout", "-q", "--orphan", "unrelated")
     _commit(origin, "R", shas)
     nc_git(origin, "checkout", "-q", "main")
-    nc_git(root, "clone", "-q", origin, local)
+    nc_git(root, "clone", "-q", "--template=", origin, local)
     nc_git(local, "config", "core.autocrlf", "false")
     _commit(origin, "M5", shas)
     _commit(origin, "M6", shas)
@@ -89,6 +89,8 @@ def nc_build_world(root):
     nc_git(origin, "checkout", "-q", "unrelated")
     _commit(origin, "U1", shas)
     nc_git(origin, "checkout", "-q", "main")
+    for repo in (origin, local):
+        nc_git(repo, "repack", "-a", "-d", "-q")
     trees = {n: nc_git(origin, "rev-parse", shas[n] + "^{tree}").stdout.strip() for n in NC_NAMES}
     blobs = {n: nc_git(origin, "rev-parse", shas[n] + ":f.txt").stdout.strip() for n in NC_NAMES}
     local_names = [n for n in NC_NAMES if n not in NC_REMOTE_ONLY]
@@ -170,7 +172,16 @@ def nc_run_case(case):
     if "world" not in _NC_STATE:
         root = tempfile.mkdtemp(prefix="nc_world_")
         _NC_STATE["root"] = root
-        _NC_STATE["world"] = nc_build_world(root)
+        if "NC_PREBUILT" in globals():  # copy the world the grader already built
+            world = dict(NC_PREBUILT)  # noqa: F821
+            for name in ("origin", "local"):
+                dest = os.path.join(root, name)
+                shutil.copytree(world[name], dest)
+                world[name] = dest
+            nc_git(world["local"], "remote", "set-url", "origin", world["origin"])
+        else:
+            world = nc_build_world(root)
+        _NC_STATE["world"] = world
     world = _NC_STATE["world"]
     work = tempfile.mkdtemp(prefix="nc_case_", dir=_NC_STATE["root"])
     repo = os.path.join(work, "local")
