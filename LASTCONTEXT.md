@@ -2,9 +2,13 @@
 
 Latest state of the work, for the next agent session. Update this file every time a task finishes (see `AGENTS.md`). Read it together with `PENDING.md` before doing anything.
 
-Last updated: 2026-10-31
+Last updated: 2026-11-01
 
 ## Where we are
+
+- **Everything is on `main`** (merge commit of PR #13, `cf76981`). Earlier stacked PRs #1 to #12 were merged into their parent branches, so only `docs/plan` had reached `main`; `infra/integrate-all` fixed that (scaffold + protocol + model config + Terraform harness and tasks + first_success_race + dry-run outputs, 364 tests passed and 85 skipped locally). The sections below describe branches that are now merged.
+- Terraform suite (five tasks) is on `main`: `tasks/terraform/{count_to_for_each,unknown_for_each_keys,create_before_destroy_chain,optional_defaults_sensitive,removed_import_migration}`, graders in `graders/terraform/`, references and dry-run outputs in `reference/terraform/`. Task F (Google IAM) is not built. Agent context: `tasks/terraform/AGENT_PROMPT.md`.
+- All tasks have `reviewed_by_owner: false`. No model has been run and there are no results.
 
 - Project: single code-graded eval for the micro1 Eval Hackathon. Deadline 2026-11-09 05:15 GMT.
 - Owner decisions are recorded in `docs/PLAN.md` section 0: full battery of suites (`windfarm_qaoa`, `delivery_gates`, `async_backends`, `terraform`), Terraform kept, organizer files outside the repo, a task ships only with `reviewed_by_owner: true`, model IDs and prices left empty.
@@ -27,7 +31,7 @@ Conflicts between prompts noticed so far, to be confirmed by the owner:
 
 ## Ownership (decided by the owner)
 
-The other agent session owns the whole Terraform suite (it has the Terraform data). This session builds `delivery_gates`, `async_backends`, `windfarm_qaoa` (and `ephemerides` only if it qualifies), the protocol and the model configuration, using the idea reports in the repo root as data.
+The Terraform suite was built by a separate agent session (it has the Terraform data). Other sessions build `delivery_gates`, `async_backends`, `windfarm_qaoa` (and `ephemerides` only if it qualifies), the protocol and the model configuration, using the idea reports in the repo root as data.
 
 ## Parallel session warning
 
@@ -35,12 +39,7 @@ Another agent session worked in the same folder and switched the shared working 
 
 ## Branches
 
-| Branch | Content | Pushed? |
-|--------|---------|---------|
-| `docs/plan` | AGENTS.md, .gitignore, PLAN, PENDING, LASTCONTEXT | see PENDING |
-| `infra/scaffold` | Phase 1 scaffold | see PENDING |
-| `task/async_backends/first_success_race` | candidate task files; based on an earlier scaffold commit, rebase after the scaffold PR is approved | see PENDING |
-| `infra/terraform-harness` | other session: Terraform grading harness tests | not by this session |
+All feature branches are merged into `main`. Remote and local branches and the `software-ai-eval-*` worktrees can be deleted (PENDING T5).
 
 ## Files and what they are
 
@@ -64,8 +63,8 @@ Another agent session worked in the same folder and switched the shared working 
 
 ## Next step
 
-1. Wait for the owner to review the scaffold PR and answer the 🔴 items in `PENDING.md`.
-2. Then Phase 2, Terraform first (coordinate with the other session), and `first_success_race` per its brief.
+1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
+2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), style check (item 23), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
 
 ## Prompt for the next session
 
@@ -75,19 +74,13 @@ Copy this into the next agent session:
 Read AGENTS.md first, then LASTCONTEXT.md and PENDING.md, and follow them exactly.
 Reply to the owner in Spanish, with tables and traffic-light priorities.
 Do not merge, call any LLM or invent model IDs or prices. Push only after the owner says yes.
-Another agent session may share this folder: check `git branch --show-current` before every
-commit and use `git worktree add` for your own branch instead of switching the shared tree.
-Start with the highest-priority open item in PENDING.md that does not depend on an owner
-decision still marked "Waiting". If every open item is waiting on the owner, summarise the
-state in a short table and ask for the decision.
-When you finish a task: commit, update PENDING.md and LASTCONTEXT.md, then ask the owner for
-permission to push.
+Everything built so far is on main. Never commit on main or switch branches in the shared
+folder: use `git worktree add ../software-ai-eval-<name> -b <branch> main`, and run
+`git branch --show-current` before every commit. Stacked PRs merge into their parent branch,
+not main, so open each PR against main (or merge the parent first).
+Start with the highest-priority open item in PENDING.md owned by the Agent that does not
+depend on an owner decision still marked "Waiting" (items 20, 21, 23, then 12 and 3).
+If every open item is waiting on the owner, summarise the state in a short table and ask.
+Follow docs/briefs/task_writing.md for every task. When you finish: commit, update
+PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 ```
-
-## Update 2026-10-31: Terraform suite built and pushed
-
-- Five terraform tasks are done and pushed: `infra/terraform-harness` plus `task/terraform/{count_to_for_each,unknown_for_each_keys,create_before_destroy_chain,optional_defaults_sensitive,removed_import_migration}`. All have `reviewed_by_owner: false`.
-- Layout: `tasks/terraform/<name>/`, `reference/terraform/`, `graders/terraform/`. Synthetic state is `state.synthetic.json` (copied as `terraform.tfstate` by the grader, because `.gitignore` blocks `*.tfstate`).
-- Agent context prompt: `tasks/terraform/AGENT_PROMPT.md`. PR bodies and compare URLs: `~/eval-harvest/terraform-pr-bodies.md` (outside the repo). PRs not opened (no `gh`); the owner opens them.
-- Open: CI must install Terraform 1.16.2 and build the mirror; `NOTES.md` citations unverified; mirror script needs `python3` (absent on this Windows machine). See PENDING items T1 to T7.
-- Note: this section is appended at the end to ease merging with the newer versions of these files on `infra/scaffold`; reconcile the main sections when merging.

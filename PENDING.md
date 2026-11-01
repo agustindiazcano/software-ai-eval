@@ -8,18 +8,18 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 
 | # | Priority | Task | Owner | Depends on | Status |
 |---|:--------:|------|-------|------------|--------|
-| 1 | 🔴 | Review and approve the `infra/scaffold` PR (harness, shared grader module, scripts, CI, README skeleton). | Owner | none | Waiting |
-| 2 | 🔴 | Create the private GitHub repo and confirm the remote URL (`origin` still points to the URL named earlier). | Owner | none | Waiting |
-| 3 | 🟢 | Terraform suite is owned by the other agent session (it holds the Terraform data and harness: `infra/terraform-harness`, `task/terraform/*`). This session does not build Terraform tasks. Both sessions use separate git worktrees. | Other agent | none | Decided by owner |
+| 1 | 🔴 | Review the work merged into `main` (PR #13 integrated scaffold, protocol, model config, Terraform suite, first_success_race, dry-run outputs). Reviews pending: protocol, model config, every task. | Owner | none | Waiting |
+| 2 | 🔴 | Review each task (`REVIEW.md`, `NOTES.md`) and set `reviewed_by_owner: true`: first_success_race and the five Terraform tasks. All are `false`. | Owner | none | Waiting |
+| 3 | 🟡 | Terraform task F (Google IAM): not built. Verify permission names against Google documentation first. | Agent | none | Not started |
+| 9 | 🟡 | Terraform: five tasks merged to `main` with references, graders, tests and `verification.txt`. Remaining: re-verify documentation citations in the `NOTES.md` files (written from memory). | Agent / Owner | 2 | Merged, citations open |
+| 10 | 🟡 | `first_success_race` merged to `main`: grader, reference, 3 alternatives, 8 wrong, 20/20 clean runs. Open: Python 3.11/3.13 results of CI job `async-python-versions`. | Owner | 2 | Merged, review open |
+| 9a | 🟡 | Protocol (`docs/EVAL_PROTOCOL.md`, `--pilot/--final/--regrade`, tables, statistics) merged to `main`. Owner review pending. | Owner | 1 | Merged, review open |
+| 9b | 🟡 | Model config and adapters merged to `main`. Unverified against provider docs: run `scripts/check_models.py`. | Owner | 1 | Merged, review open |
 | 4 | 🟡 | Delete the stray empty file `AGENTS.md.txt` in the repo root (not created by the agent; `package_zip.py` would include it). | Owner | none | Waiting |
 | 5 | 🟡 | Rebuild `scripts/organizer_shingles.sha256` from the original organizer source files. The current hashes come from reformatted Markdown copies, so some runs of words differ from the originals. | Owner | none | Waiting |
-| 6 | 🟡 | Fill `config/models.toml` (model IDs, `enabled = true`) and `config/prices.toml`; Meta Muse stays disabled until endpoint, fixed ID and temperature control are supplied. | Owner | none | Waiting |
+| 6 | 🟡 | Fill `config/models.yaml` (model IDs, prices, `enabled = true`); Meta Muse stays disabled until endpoint, fixed ID and temperature control are supplied. | Owner | none | Waiting |
 | 7 | 🟡 | Confirm the portfolio URL in the README (`https://agustindiazcano.com` responds; LinkedIn is `https://www.linkedin.com/in/agustindiazcano`). | Owner | none | Waiting |
 | 8 | 🟡 | Confirm layout additions to `AGENTS.md`: `config/`, `tests/`, `graders/tools.py`, per-domain `domain.json` and `requirements-<domain>.txt`. | Owner | 1 | Waiting |
-| 9 | 🟡 | Phase 2, Terraform: five tasks built and verified with Terraform 1.16.2 (see section below); PRs #1 to #6 open. | Agent | 1, 3 | Done, awaiting review |
-| 10 | 🟡 | Phase 2, `first_success_race` (branch `task/async_backends/first_success_race`): new grader (fresh child process per scenario, `-W error::RuntimeWarning`, stray-task and unretrieved-exception checks), reference, 8 wrong solutions, 3 correct alternatives, 20 clean runs, Python 3.11/3.12/3.13 comparison, reproduce each rationale item in `verification.txt`. | Agent | 1 | Not started |
-| 9a | 🟡 | Branch `infra/protocol`: built (209 tests pass). `docs/EVAL_PROTOCOL.md`, `--pilot/--final/--regrade/--write-manifest`, retries, truncation, summary tables T1 to T6, statistics, `select_transcripts.py`, packaging ships transcripts and results. Owner review pending. Follow-ups: model-config PR removes the temperature fields; a style check script (item 23). | Owner | 1 | Waiting for review |
-| 9b | 🟡 | Branch `infra/model-config`: built (294 tests pass). YAML config with validation, five adapters (no sampling parameters), budget guard, `scripts/check_models.py`, PyYAML 6.0.3 pinned. Owner review pending. The effort parameter names and Meta Muse wire formats are unverified against provider docs: run the access check. | Owner | 1 | Waiting for review |
 | 9c | 🟡 | Owner: confirm model IDs, prices and sampling rules on official pages (`docs/RUN_DECISIONS.md` section 9 lists what is unverified). | Owner | none | Waiting |
 | 11 | 🟡 | Check the provider adapters against the real SDKs during the owner's first pilot (adapters are tested with fakes only). | Owner | 6 | Not started |
 | 12 | 🟢 | Phase 2 for `windfarm_qaoa`, `delivery_gates` and the rest of `async_backends`, one `task/<domain>/<name>` branch per task. | Agent | 1 | Not started |
@@ -47,16 +47,14 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | Models | IDs and prices empty in config. Meta Muse disabled. |
 | Task format | Single-turn code-block deliverables executed on hidden inputs. |
 
-## Terraform suite (branch `infra/terraform-harness` and five `task/terraform/*` branches)
+## Terraform suite
 
 | # | Priority | Item | Owner | Status |
 |---|:--------:|------|-------|--------|
-| T1 | 🔴 | Review and merge PR #1 (`infra/terraform-harness`, base `infra/scaffold`). | Owner | PR open |
-| T2 | 🔴 | Review PRs #2 to #6 (five task branches, base `infra/terraform-harness`; retarget after T1 merges). | Owner | PRs open |
-| T3 | 🔴 | Review each task and set `reviewed_by_owner: true` (all five are `false`). | Owner | Waiting |
-| T4 | 🟡 | CI terraform job: already installs Terraform and builds the mirror; it failed only because `scripts/setup_terraform_mirror.sh` was committed without the executable bit (fixed in this merge). Watch the next run. | Agent | Fixed, verifying |
-| T5 | 🟡 | Re-verify the documentation citations in the five `NOTES.md` (written from memory). | Agent / Owner | Not started |
-| T6 | 🟡 | `setup_terraform_mirror.sh` uses `python3`, missing on Windows; equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
-| T7 | 🟢 | Merge order: `infra/scaffold` first, then harness, then tasks (`.terraform-version` must match). | Owner | Waiting |
+| T1 | 🟢 | Merge order and CI: done. PRs #1 to #13 are merged; the mirror script is executable and the terraform CI job builds the mirror. | Done | Done |
+| T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2). | Owner | Waiting |
+| T3 | 🟡 | Re-verify documentation citations in the five `NOTES.md`. | Agent / Owner | Not started |
+| T4 | 🟡 | `scripts/setup_terraform_mirror.sh` uses `python3`, which is missing on this Windows machine; the equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
+| T5 | 🟢 | Delete merged remote branches and local worktrees (`software-ai-eval-*`). | Owner / Agent | Not started |
 
-Done: five tasks (count_to_for_each, unknown_for_each_keys, create_before_destroy_chain, optional_defaults_sensitive, removed_import_migration), each with reference, grader, tests (3+ wrong, 2+ alternative correct, malformed, hostile) and `verification.txt`; agent context prompt in `tasks/terraform/AGENT_PROMPT.md`.
+Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
