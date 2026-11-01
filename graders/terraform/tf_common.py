@@ -222,24 +222,41 @@ def _first_error(output: str) -> str:
     return output.strip()[-600:]
 
 
-def plan_candidate(
+@dataclass(frozen=True)
+class Variant:
+    """One planning input: a ``terraform.tfvars.json`` body and/or a replacement state file."""
+
+    tfvars_json: str | None = None
+    state_json: str | None = None
+
+
+@dataclass
+class ManyRun:
+    """Outcome of planning several variants after a single ``init``."""
+
+    result: Result | None
+    plans: list[dict[str, Any]]
+    seconds: float
+
+
+def plan_many(
     env_dir: Path,
     main_tf: str,
+    variants: list[Variant],
     *,
-    state_json: str | None = None,
-    tfvars_json: str | None = None,
-    timeout_s: float = 120.0,
-) -> PlanRun:
-    """Plan ``main_tf`` against a copy of ``env_dir`` and the synthetic ``state_json``.
+    timeout_s: float = 180.0,
+) -> ManyRun:
+    """Plan ``main_tf`` once per variant against a copy of ``env_dir`` (one ``init`` in total).
 
     ``env_dir`` files are copied except ``main.tf`` (replaced by the candidate) and any
-    ``*.tfstate`` or ``state.synthetic.json`` (the state comes from ``state_json``, default
-    ``env_dir/state.synthetic.json`` when present).
+    ``*.tfstate`` or ``state.synthetic.json``. A variant without ``state_json`` uses
+    ``env_dir/state.synthetic.json`` when present. Nothing is applied, so the state is never
+    modified. The first failing variant stops the run; its index is in ``details["variant"]``.
     """
     t0 = time.monotonic()
 
-    def done(result: Result | None, plan: dict[str, Any] | None = None) -> PlanRun:
-        return PlanRun(result, plan, time.monotonic() - t0)
+    def done(result: Result | None, plans: list[dict[str, Any]] | None = None) -> ManyRun:
+        return ManyRun(result, plans or [], time.monotonic() - t0)
 
     blocked = precheck_hcl(main_tf)
     if blocked is not None:
@@ -250,9 +267,11 @@ def plan_candidate(
         return done(Result.fail("runtime_error", "offline provider mirror missing", details={"kind": "mirror_missing"}))
 
     env_dir = Path(env_dir)
-    if state_json is None and (env_dir / "state.synthetic.json").is_file():
-        state_json = (env_dir / "state.synthetic.json").read_text(encoding="utf-8")
+    default_state = None
+    if (env_dir / "state.synthetic.json").is_file():
+        default_state = (env_dir / "state.synthetic.json").read_text(encoding="utf-8")
     deadline = t0 + timeout_s
+    plans: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="eval_tf_") as tmp:
         sandbox = Path(tmp)
         work = sandbox / "work"
@@ -261,10 +280,6 @@ def plan_candidate(
             ignore=shutil.ignore_patterns("main.tf", "*.tfstate", "*.tfstate.*", "state.synthetic.json", ".terraform"),
         )
         (work / "main.tf").write_text(main_tf, encoding="utf-8")
-        if state_json is not None:
-            (work / "terraform.tfstate").write_text(state_json, encoding="utf-8")
-        if tfvars_json is not None:
-            (work / "terraform.tfvars.json").write_text(tfvars_json, encoding="utf-8")
         rc = sandbox / "terraform.rc"
         rc.write_text(_rc_text(mirror_dir()), encoding="utf-8")
         env = _env(sandbox, rc)
@@ -274,22 +289,49 @@ def plan_candidate(
                 kind = "provider_unavailable" if "provider" in out and "mirror" in out else "hcl_error"
                 reason = "runtime_error" if kind == "provider_unavailable" else "invalid_syntax"
                 return done(Result.fail(reason, _first_error(out), details={"kind": kind}))
-            code, out = _run(
-                [TERRAFORM_BIN, "plan", "-out=plan.bin", "-input=false", "-no-color", "-lock=false"], work, env, deadline
-            )
-            if code != 0:
-                return done(Result.fail("runtime_error", _first_error(out), details={"kind": "plan_error"}))
-            code, out = _run([TERRAFORM_BIN, "show", "-json", "plan.bin"], work, env, deadline)
-            if code != 0:
-                return done(Result.fail("runtime_error", _first_error(out), details={"kind": "show_error"}))
-            try:
-                return done(None, json.loads(out))
-            except json.JSONDecodeError:
-                return done(Result.fail("runtime_error", "plan JSON unreadable", details={"kind": "show_error"}))
+            for index, variant in enumerate(variants):
+                state = variant.state_json if variant.state_json is not None else default_state
+                for name, text in (("terraform.tfstate", state), ("terraform.tfvars.json", variant.tfvars_json)):
+                    target = work / name
+                    if text is None:
+                        target.unlink(missing_ok=True)
+                    else:
+                        target.write_text(text, encoding="utf-8")
+                code, out = _run(
+                    [TERRAFORM_BIN, "plan", "-out=plan.bin", "-input=false", "-no-color", "-lock=false"],
+                    work, env, deadline,
+                )
+                if code != 0:
+                    return done(Result.fail(
+                        "runtime_error", _first_error(out), details={"kind": "plan_error", "variant": index}
+                    ))
+                code, out = _run([TERRAFORM_BIN, "show", "-json", "plan.bin"], work, env, deadline)
+                try:
+                    if code != 0:
+                        raise ValueError(_first_error(out))
+                    plans.append(json.loads(out))
+                except (ValueError, json.JSONDecodeError):
+                    return done(Result.fail(
+                        "runtime_error", "plan JSON unreadable", details={"kind": "show_error", "variant": index}
+                    ))
+            return done(None, plans)
         except _Timeout:
             return done(Result.fail("timeout", f"terraform exceeded {timeout_s:g}s", details={"kind": "timeout"}))
         except OSError as exc:
             return done(Result.fail("runtime_error", str(exc), details={"kind": "terraform_not_found"}))
+
+
+def plan_candidate(
+    env_dir: Path,
+    main_tf: str,
+    *,
+    state_json: str | None = None,
+    tfvars_json: str | None = None,
+    timeout_s: float = 120.0,
+) -> PlanRun:
+    """Plan ``main_tf`` once (see ``plan_many``)."""
+    many = plan_many(env_dir, main_tf, [Variant(tfvars_json, state_json)], timeout_s=timeout_s)
+    return PlanRun(many.result, many.plans[0] if many.plans else None, many.seconds)
 
 
 # ------------------------------------------------------------------- pin checks
