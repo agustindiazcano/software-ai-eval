@@ -7,9 +7,9 @@ Last updated: 2026-10-31
 ## Where we are
 
 - Project: single code-graded eval for the micro1 Eval Hackathon. Deadline 2026-11-09 05:15 GMT.
-- Owner decisions are recorded in `docs/PLAN.md` section 0: full battery of suites (`windfarm_qaoa`, `delivery_gates`, `llm_backends`, `terraform`), Terraform kept, organizer files outside the repo, a task ships only with `reviewed_by_owner: true`, model IDs and prices left empty.
+- Owner decisions are recorded in `docs/PLAN.md` section 0: full battery of suites (`windfarm_qaoa`, `delivery_gates`, `async_backends`, `terraform`), Terraform kept, organizer files outside the repo, a task ships only with `reviewed_by_owner: true`, model IDs and prices left empty.
 - Phase 1 (scaffold) is built on branch `infra/scaffold`: shared grader module `graders/common.py`, tool policy `graders/tools.py`, harness `run_eval.py` (providers, dry run, probe, cost projection, `--confirm`, filters), scripts (`package_zip`, `scan_secrets`, `check_licenses`, `check_organizer_text`, `summarize_results`, `setup_terraform_mirror.sh`), CI matrix, README skeleton, PROVENANCE. 139 tests pass, 1 is skipped (POSIX-only memory limit test, runs in CI on Linux).
-- Phase 2 has started only as a candidate: `tasks/llm_backends/first_success_race` (prompt saved verbatim, draft NOTES, metadata with `reviewed_by_owner: false`, owner's original grader kept in `docs/legacy/`, ambiguities in `docs/ambiguities.md`) on branch `task/llm_backends/first_success_race`. Its grader, reference and wrong/alternative solutions are not built. The rationale items in its NOTES are hypotheses until reproduced by running Python.
+- Phase 2 has started only as a candidate: `tasks/async_backends/first_success_race` (prompt saved verbatim, draft NOTES, metadata with `reviewed_by_owner: false`, owner's original grader kept in `docs/legacy/`, ambiguities in `docs/ambiguities.md`) on branch `task/async_backends/first_success_race`. Its grader, reference and wrong/alternative solutions are not built. The rationale items in its NOTES are hypotheses until reproduced by running Python.
 - No model has been run. There are no results.
 
 ## Parallel session warning
@@ -22,7 +22,7 @@ Another agent session worked in the same folder and switched the shared working 
 |--------|---------|---------|
 | `docs/plan` | AGENTS.md, .gitignore, PLAN, PENDING, LASTCONTEXT | see PENDING |
 | `infra/scaffold` | Phase 1 scaffold | see PENDING |
-| `task/llm_backends/first_success_race` | candidate task files; based on an earlier scaffold commit, rebase after the scaffold PR is approved | see PENDING |
+| `task/async_backends/first_success_race` | candidate task files; based on an earlier scaffold commit, rebase after the scaffold PR is approved | see PENDING |
 | `infra/terraform-harness` | other session: Terraform grading harness tests | not by this session |
 
 ## Files and what they are
