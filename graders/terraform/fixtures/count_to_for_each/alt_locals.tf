@@ -19,6 +19,10 @@ moved {
   to   = null_resource.svc["alpha"]
 }
 moved {
+  from = null_resource.svc[1]
+  to   = null_resource.svc["beta"]
+}
+moved {
   from = null_resource.svc[2]
   to   = null_resource.svc["gamma"]
 }
