@@ -122,8 +122,7 @@ def test_excluded_files_are_not_scanned(tmp_path):
     pz.build(root, tmp_path / "o.zip")
 
 
-def add(root, rel, text="x
-"):
+def add(root, rel, text="x"):
     p = root / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text, encoding="utf-8")
