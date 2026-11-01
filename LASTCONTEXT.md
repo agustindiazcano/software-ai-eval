@@ -61,6 +61,10 @@ All feature branches are merged into `main`. Remote and local branches and the `
 - The provider adapters (Anthropic, OpenAI, Vertex Gemini, Vertex Claude) are written from the SDK interfaces and tested with fakes only; they are unverified against the real APIs and pinned SDK versions.
 - Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
 
+## Delivery gates progress
+
+Branch `task/delivery_gates/merge_gate_verdict` holds the first task (AF-C1). It contains a merge of `infra/precheck-allowed-names`, which adds `PreCheckPolicy.allowed_names` so that `re.compile` is not rejected. Merge that branch first. Next in the suite: AF-C7, BG-C1, AF-C2 (read the matching section of the report in the repo root before writing each).
+
 ## Next step
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
