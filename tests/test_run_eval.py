@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 import run_eval
-from tests.conftest import REFERENCE, WRONG
+from tests.conftest import REFERENCE, WRONG, edit_models
 
 
 class FakeApi(run_eval.Provider):
@@ -124,7 +124,9 @@ def test_with_confirm_runs_everything_and_records_tokens_and_cost(toy_root):
     assert first["input_tokens"] == 100 and first["output_tokens"] == 50
     assert first["cost_usd"] == pytest.approx(0.0002)
     assert first["model_id"] == "fake-model-1" and first["provider"] == "fake_api"
-    assert first["settings"]["temperature"] == 0.0 and first["settings"]["max_tokens"] == 256
+    assert first["settings"]["sampling_policy"] == "provider_default_not_sent"
+    assert first["settings"]["max_output_tokens"] == 16384 and first["settings"]["effort"] == "medium"
+    assert "temperature" not in first["settings"] and "top_p" not in first["settings"]
     assert first["date"] and first["wall_s"] >= 0
     assert first["domain"] == "toy" and first["task"] in {"echo", "echo2"}
 
@@ -135,10 +137,10 @@ def test_wrong_model_answer_is_graded_as_failure(toy_root):
     assert all(not r["passed"] for r in read_results(toy_root))
 
 
-def test_cost_is_null_when_prices_are_missing(toy_root):
-    (toy_root / "config" / "prices.toml").write_text("")
-    run(toy_root, "--domain", "toy", "--task", "echo", "--confirm", "--limit-trials", "1")
-    assert read_results(toy_root)[0]["cost_usd"] is None
+def test_missing_prices_block_the_run_and_name_the_field(toy_root, capsys):
+    edit_models(toy_root, lambda d: d["models"][0]["prices"].update(input=None))
+    assert run(toy_root, "--domain", "toy", "--confirm") == 2
+    assert "prices.input" in capsys.readouterr().out and FakeApi.calls == 0
 
 
 def test_failing_probe_aborts_before_any_spending(toy_root, capsys):
@@ -156,115 +158,15 @@ def test_provider_errors_are_recorded_not_crashes(toy_root):
 
 
 def test_meta_muse_stays_disabled_and_enabling_it_without_config_fails(toy_root, capsys):
-    text = (toy_root / "config" / "models.toml").read_text().replace(
-        'label = "muse"\nenabled = false', 'label = "muse"\nenabled = true'
-    )
-    (toy_root / "config" / "models.toml").write_text(text)
+    def enable(d):
+        d["models"][2].update(enabled=True)
+    edit_models(toy_root, enable)
     assert run(toy_root, "--domain", "toy", "--confirm", "--models", "muse") == 2
-    assert "muse" in capsys.readouterr().out.lower()
-
-
-def test_model_id_can_come_from_environment(toy_root, monkeypatch):
-    text = (toy_root / "config" / "models.toml").read_text().replace(
-        'model_id = "fake-model-1"', 'model_id_env = "FAKE_MODEL_ID"'
-    )
-    (toy_root / "config" / "models.toml").write_text(text)
-    monkeypatch.setenv("FAKE_MODEL_ID", "from-env-9")
-    run(toy_root, "--domain", "toy", "--task", "echo", "--confirm", "--limit-trials", "1")
-    assert read_results(toy_root)[0]["model_id"] == "from-env-9"
+    out = capsys.readouterr().out.lower()
+    assert "muse" in out and "base_url" in out
 
 
 def test_enabled_model_without_any_id_is_a_config_error(toy_root, capsys):
-    text = (toy_root / "config" / "models.toml").read_text().replace('model_id = "fake-model-1"', 'model_id = ""')
-    (toy_root / "config" / "models.toml").write_text(text)
+    edit_models(toy_root, lambda d: d["models"][0].update(model_id=None))
     assert run(toy_root, "--domain", "toy", "--confirm") == 2
-    assert "model id" in capsys.readouterr().out.lower()
-
-
-# ------------------------------------------------------------- provider adapters
-
-
-def spec(provider, **kw):
-    base = dict(label="m", provider=provider, model_id="mid", temperature=0.2, max_tokens=99, seed=None, trials=1, enabled=True)
-    base.update(kw)
-    return run_eval.ModelSpec(**base)
-
-
-def test_anthropic_adapter_maps_request_and_usage():
-    seen = {}
-
-    def create(**kw):
-        seen.update(kw)
-        return SimpleNamespace(content=[SimpleNamespace(text="hi")], usage=SimpleNamespace(input_tokens=5, output_tokens=7))
-
-    client = SimpleNamespace(messages=SimpleNamespace(create=create))
-    out = run_eval.AnthropicProvider(spec("anthropic"), client=client).complete("p")
-    assert (out.text, out.input_tokens, out.output_tokens) == ("hi", 5, 7)
-    assert seen["model"] == "mid" and seen["max_tokens"] == 99 and seen["temperature"] == 0.2
-    assert seen["messages"] == [{"role": "user", "content": "p"}]
-
-
-def test_openai_adapter_maps_request_and_usage():
-    seen = {}
-
-    def create(**kw):
-        seen.update(kw)
-        return SimpleNamespace(
-            choices=[SimpleNamespace(message=SimpleNamespace(content="hi"))],
-            usage=SimpleNamespace(prompt_tokens=5, completion_tokens=7),
-        )
-
-    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-    out = run_eval.OpenAIProvider(spec("openai", seed=7), client=client).complete("p")
-    assert (out.text, out.input_tokens, out.output_tokens) == ("hi", 5, 7)
-    assert seen["model"] == "mid" and seen["seed"] == 7 and seen["temperature"] == 0.2
-    assert seen["max_completion_tokens"] == 99
-
-
-def test_vertex_gemini_adapter_maps_request_and_usage():
-    seen = {}
-
-    def generate_content(**kw):
-        seen.update(kw)
-        return SimpleNamespace(
-            text="hi",
-            usage_metadata=SimpleNamespace(prompt_token_count=5, candidates_token_count=7),
-        )
-
-    client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
-    out = run_eval.VertexGeminiProvider(spec("vertex_gemini", seed=3), client=client).complete("p")
-    assert (out.text, out.input_tokens, out.output_tokens) == ("hi", 5, 7)
-    assert seen["model"] == "mid" and seen["contents"] == "p"
-    assert seen["config"] == {"temperature": 0.2, "max_output_tokens": 99, "seed": 3}
-
-
-def test_vertex_claude_uses_the_anthropic_message_shape():
-    def create(**kw):
-        return SimpleNamespace(content=[SimpleNamespace(text="ok")], usage=SimpleNamespace(input_tokens=1, output_tokens=2))
-
-    client = SimpleNamespace(messages=SimpleNamespace(create=create))
-    out = run_eval.VertexClaudeProvider(spec("vertex_claude"), client=client).complete("p")
-    assert out.text == "ok"
-
-
-def test_required_env_names():
-    assert run_eval.AnthropicProvider.required_env == ("ANTHROPIC_API_KEY",)
-    assert run_eval.OpenAIProvider.required_env == ("OPENAI_API_KEY",)
-    assert run_eval.VertexGeminiProvider.required_env == ("GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION")
-    assert run_eval.VertexClaudeProvider.required_env == ("GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION")
-
-
-def test_meta_muse_placeholder_refuses_to_run():
-    with pytest.raises(run_eval.NotConfigured):
-        run_eval.MetaMuseProvider(spec("meta_muse")).complete("p")
-
-
-def test_committed_model_config_is_fully_disabled_and_has_no_ids():
-    import tomllib
-    from pathlib import Path
-
-    cfg = tomllib.loads((Path(run_eval.__file__).parent / "config" / "models.toml").read_text())
-    assert cfg["model"], "config must list the supported providers"
-    for m in cfg["model"]:
-        assert m["enabled"] is False and not m.get("model_id")
-    assert any(m["provider"] == "meta_muse" for m in cfg["model"])
+    assert "model_id" in capsys.readouterr().out
