@@ -24,8 +24,9 @@ from scripts._repo import list_files, looks_binary  # noqa: E402
 from scripts.scan_secrets import scan_text  # noqa: E402
 
 MAX_BYTES = 50 * 1024 * 1024
-EXCLUDED_FILES = {"PENDING.md", "LASTCONTEXT.md", "docs/PLAN.md", "docs/POOL.md", "docs/STATUS.md"}
-EXCLUDED_PREFIXES = ("docs/legacy/", "docs/informal/", "docs/briefs/", "dist/", ".git/")
+FALLBACK_BYTES = 45 * 1024 * 1024  # above this, only representative transcripts ship (with explicit consent)
+EXCLUDED_FILES = {"PENDING.md", "LASTCONTEXT.md", "docs/PLAN.md", "docs/POOL.md", "docs/STATUS.md", "docs/RUN_DECISIONS.md"}
+EXCLUDED_PREFIXES = ("docs/legacy/", "docs/informal/", "docs/briefs/", "dist/", ".git/", "results/pilot/", "transcripts/pilot/", ".dry_run/", "blind/")
 VIDEO_EXT = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".wmv", ".flv", ".mpg", ".mpeg"}
 BINARY_EXT = {
     ".exe", ".dll", ".so", ".dylib", ".pyc", ".pyd", ".whl", ".class", ".o", ".a",
@@ -127,31 +128,51 @@ def violations(root: Path, included: list[str]) -> list[str]:
     return problems
 
 
-def build(root: Path, out: Path) -> Path:
+def build(root: Path, out: Path, allow_fallback: bool = False) -> Path:
     root, out = Path(root), Path(out)
     pl = plan(root)
-    problems = violations(root, pl.included)
+    included = list(pl.included)
+    total_raw = sum((root / f).stat().st_size for f in included)
+    left_out: list[str] = []
+    if total_raw > FALLBACK_BYTES:
+        left_out = [f for f in included if f.startswith("transcripts/") and not f.startswith("transcripts/representative/")]
+        if left_out and not allow_fallback:
+            listing = "\n  ".join(left_out[:50]) + (f"\n  ... and {len(left_out) - 50} more" if len(left_out) > 50 else "")
+            raise PackageError(
+                f"the package is {total_raw} bytes, over the {FALLBACK_BYTES} byte soft limit. "
+                f"These transcripts would be left out (the representative set and all results stay):\n  {listing}\n"
+                "Nothing was built. Re-run with --allow-fallback to build without them, or reduce the size."
+            )
+        dropped = set(left_out)
+        included = [f for f in included if f not in dropped]
+    problems = violations(root, included)
     if problems:
         raise PackageError("refusing to package:\n  " + "\n  ".join(problems))
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(out.suffix + ".part")
     total = 0
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for rel in pl.included:
+        for rel in included:
             z.write(root / rel, rel)
             total += (root / rel).stat().st_size
+        if left_out:
+            z.writestr("transcripts/LEFT_OUT.txt", "Transcripts left out to stay under the size limit:\n" + "\n".join(left_out) + "\n")
     size = tmp.stat().st_size
     if size > MAX_BYTES:
         tmp.unlink()
         raise PackageError(f"zip size {size} bytes exceeds the {MAX_BYTES} byte limit")
     tmp.replace(out)
     print("Files in the ZIP:")
-    for rel in pl.included:
+    for rel in included:
         print(f"  {rel}  ({(root / rel).stat().st_size} bytes)")
     if pl.excluded_tasks:
         print("Excluded (not reviewed_by_owner): " + ", ".join(pl.excluded_tasks))
     print(f"Excluded process notes: {len(pl.excluded_other)} file(s)")
-    print(f"Total: {len(pl.included)} files, {total} bytes uncompressed, {size} bytes zipped -> {out}")
+    shipped = [f for f in included if f.startswith(("transcripts/", "results/"))]
+    print(f"Transcripts and results: {len(shipped)} file(s), {sum((root / f).stat().st_size for f in shipped)} bytes")
+    if left_out:
+        print(f"LEFT OUT (fallback): {len(left_out)} transcript(s), listed in transcripts/LEFT_OUT.txt")
+    print(f"Total: {len(included)} files, {total} bytes uncompressed, {size} bytes zipped -> {out}")
     return out
 
 
@@ -159,9 +180,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=".")
     ap.add_argument("--out", default="dist/submission.zip")
+    ap.add_argument("--allow-fallback", action="store_true", help="above 45 MB, ship representative transcripts only and list what was left out")
     args = ap.parse_args(argv)
     try:
-        build(Path(args.root).resolve(), Path(args.out))
+        build(Path(args.root).resolve(), Path(args.out), allow_fallback=args.allow_fallback)
     except PackageError as exc:
         print(exc)
         return 1

@@ -37,7 +37,7 @@ Only computed numbers, no generated prose claims, excluded `infra_error` counts 
 
 ## 3. Transcripts
 
-Saved at `transcripts/<model>/<domain>/<task>/trial_<n>.txt` with prompt, raw output, verdict, reason code and grader version. `scripts/select_transcripts.py` copies a representative set to `transcripts/representative/` (at least one failure per task per reported model, plus one pass) and prints the total size against the 50 MB limit. Secret and local-path scans run on transcripts before packaging.
+Every trial is saved as plain text at `transcripts/<model>/<domain>/<task>/trial_<n>.txt` with prompt, raw output, verdict, reason code and grader version. All transcripts and all `results/` files ship in the ZIP: `scripts/package_zip.py` includes them and prints their total size. `scripts/select_transcripts.py` also builds `transcripts/representative/` (for each reported model and task, the failing trials worth reading, plus one pass) and the README links to it. Only if the full ZIP would exceed 45 MB does the packaging script fall back to the representative set plus all results JSONL, and it must stop and tell the owner which files were left out. It never drops transcripts or results silently. The secret and local-path scans run on transcripts before packaging.
 
 ## 4. To implement (tests first, fake model)
 
