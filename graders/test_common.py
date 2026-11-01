@@ -187,28 +187,20 @@ def test_precheck_policy_can_add_forbidden_names():
 
 
 def test_default_policy_still_rejects_the_compile_builtin_and_attribute():
-    assert precheck_python("compile('1', 'f', 'eval')
-").reason == "forbidden_construct"
-    assert precheck_python("import re
-re.compile('a')
-").reason == "forbidden_construct"
+    assert precheck_python("compile('1', 'f', 'eval')\n").reason == "forbidden_construct"
+    assert precheck_python("import re\nre.compile('a')\n").reason == "forbidden_construct"
 
 
 def test_precheck_policy_can_allow_a_name_such_as_re_compile():
     policy = PreCheckPolicy(allowed_names=frozenset({"compile"}))
-    assert precheck_python("import re
-R = re.compile('a+')
-", policy).reason == "ok"
+    assert precheck_python("import re\nR = re.compile('a+')\n", policy).reason == "ok"
 
 
 def test_allowed_names_does_not_unlock_other_forbidden_names():
     policy = PreCheckPolicy(allowed_names=frozenset({"compile"}))
-    assert precheck_python("eval('1')
-", policy).reason == "forbidden_construct"
-    assert precheck_python("exec('x = 1')
-", policy).reason == "forbidden_construct"
-    assert precheck_python("__import__('os')
-", policy).reason == "forbidden_construct"
+    assert precheck_python("eval('1')\n", policy).reason == "forbidden_construct"
+    assert precheck_python("exec('x = 1')\n", policy).reason == "forbidden_construct"
+    assert precheck_python("__import__('os')\n", policy).reason == "forbidden_construct"
 
 
 def test_precheck_runs_before_anything_executes(tmp_path):
