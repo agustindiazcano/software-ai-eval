@@ -23,13 +23,13 @@ Code-graded eval of LLM limitations for the micro1 Eval Hackathon. One eval made
 
 ## Reference documents
 
-Method and templates for writing tasks: `docs/briefs/task_writing.md`. Candidate pool and ranking: `docs/POOL.md`. Run protocol and decisions: `docs/briefs/protocol.md`, `docs/RUN_DECISIONS.md`. Model configuration: `docs/briefs/model_config.md`. Task states: `docs/STATUS.md`.
+Method and templates for writing tasks: `docs/briefs/task_writing.md`. Candidate pool and ranking: `docs/POOL.md`. Run protocol and decisions: `docs/briefs/protocol.md`, `docs/RUN_DECISIONS.md`. Model configuration: `docs/briefs/model_config.md`. Task states: `docs/STATUS.md`. Full handoff, including the four pieces of work without their own prompt (blind test, clean-room reproduction, provenance table, submission skeleton): `docs/briefs/handoff.md`.
 
 ## Language
 
 Code, comments, commits, READMEs and docs are in English. Conversation with the owner is in Spanish.
 
-Writing style for everything that ships (README, docs, task prompts, NOTES, commits): never use words like "honest", "honestly", "genuine", "truly", "frankly" or similar. They sound fake. State facts and evidence plainly instead.
+Writing style for everything that ships (README, docs, task prompts, NOTES, commits): short and specific, no filler. No em dashes and no emojis. Never use "honest", "honestly", "genuine", "truly", "frankly", "rigorous", "robust" or similar words, and avoid vague praise. They sound fake. State facts and evidence plainly instead. Every claim in the README and the description must be backed by files in the ZIP. Process notes that are not shipped (PENDING, LASTCONTEXT, briefs) are not covered by the em dash and emoji rule.
 
 ## Eval integrity rules
 
