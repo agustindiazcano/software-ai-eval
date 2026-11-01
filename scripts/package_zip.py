@@ -24,8 +24,8 @@ from scripts._repo import list_files, looks_binary  # noqa: E402
 from scripts.scan_secrets import scan_text  # noqa: E402
 
 MAX_BYTES = 50 * 1024 * 1024
-EXCLUDED_FILES = {"PENDING.md", "LASTCONTEXT.md", "docs/PLAN.md"}
-EXCLUDED_PREFIXES = ("docs/legacy/", "docs/informal/", "dist/", ".git/")
+EXCLUDED_FILES = {"PENDING.md", "LASTCONTEXT.md", "docs/PLAN.md", "docs/POOL.md", "docs/STATUS.md", "docs/RUN_DECISIONS.md"}
+EXCLUDED_PREFIXES = ("docs/legacy/", "docs/informal/", "docs/briefs/", "dist/", ".git/")
 VIDEO_EXT = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".wmv", ".flv", ".mpg", ".mpeg"}
 BINARY_EXT = {
     ".exe", ".dll", ".so", ".dylib", ".pyc", ".pyd", ".whl", ".class", ".o", ".a",
