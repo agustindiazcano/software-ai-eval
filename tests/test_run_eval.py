@@ -39,8 +39,8 @@ def run(toy_root, *args):
     return run_eval.main(["--root", str(toy_root), "--run-id", "t1", *args])
 
 
-def read_results(root, run_id="t1"):
-    path = root / "results" / f"{run_id}.jsonl"
+def read_results(root, rel="results/t1.jsonl"):
+    path = root / rel
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
@@ -69,24 +69,24 @@ def test_duplicate_task_names_across_domains_are_rejected(toy_root):
 def test_dry_run_reference_passes_everything_and_writes_artifacts(toy_root, capsys):
     code = run(toy_root, "--dry-run", "--domain", "toy")
     assert code == 0
-    rows = read_results(toy_root)
+    rows = read_results(toy_root, ".dry_run/results/t1.jsonl")
     assert len(rows) == 2 * 3  # two tasks x three trials
     assert all(r["passed"] and r["reason"] == "ok" for r in rows)
     assert FakeApi.calls == 0
-    transcript = toy_root / "transcripts" / "dry-run-reference" / "echo" / "trial_1.txt"
+    transcript = toy_root / ".dry_run" / "transcripts" / "dry-run-reference" / "toy" / "echo" / "trial_1.txt"
     text = transcript.read_text()
     assert "=== PROMPT ===" in text and "=== RAW OUTPUT ===" in text and "=== VERDICT ===" in text
 
 
 def test_dry_run_wrong_answer_fails_with_distinct_reason(toy_root):
     assert run(toy_root, "--dry-run", "--fake-mode", "wrong", "--domain", "toy", "--task", "echo") == 0
-    rows = read_results(toy_root)
+    rows = read_results(toy_root, ".dry_run/results/t1.jsonl")
     assert rows and all(not r["passed"] and r["reason"] == "wrong_output" for r in rows)
 
 
 def test_limit_trials(toy_root):
     run(toy_root, "--dry-run", "--limit-trials", "1", "--domain", "toy", "--task", "echo")
-    assert len(read_results(toy_root)) == 1
+    assert len(read_results(toy_root, ".dry_run/results/t1.jsonl")) == 1
 
 
 def test_domain_with_missing_tool_is_skipped_locally_and_fails_in_strict(toy_root, capsys):
@@ -152,7 +152,7 @@ def test_provider_errors_are_recorded_not_crashes(toy_root):
     FakeApi.fail_from = 2  # the probe (call 1) succeeds, the real trial fails
     assert run(toy_root, "--domain", "toy", "--task", "echo", "--confirm", "--limit-trials", "1") == 0
     row = read_results(toy_root)[0]
-    assert row["status"] == "provider_error" and row["passed"] is False and "boom" in row["error"]
+    assert row["status"] == "infra_error" and row["passed"] is False and "boom" in row["error"]
 
 
 def test_meta_muse_stays_disabled_and_enabling_it_without_config_fails(toy_root, capsys):

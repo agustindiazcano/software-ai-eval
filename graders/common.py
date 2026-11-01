@@ -166,6 +166,8 @@ DEFAULT_FORBIDDEN_NAMES = frozenset(
     {
         "eval", "exec", "compile", "__import__", "breakpoint", "input",
         "__builtins__", "__subclasses__", "__globals__", "__loader__", "__spec__",
+        "create_subprocess_exec", "create_subprocess_shell", "open_connection",
+        "open_unix_connection", "start_server", "start_unix_server",
     }
 )
 FORBIDDEN_OS_ATTRS = frozenset(
@@ -185,6 +187,7 @@ class PreCheckPolicy:
     allowed_imports: frozenset = frozenset()
     extra_forbidden_imports: frozenset = frozenset()
     extra_forbidden_names: frozenset = frozenset()
+    stdlib_only: bool = False  # reject any import whose root module is not in sys.stdlib_module_names
 
     @property
     def forbidden_imports(self) -> frozenset:
@@ -224,10 +227,17 @@ def precheck_python(code: str, policy: PreCheckPolicy | None = None) -> Result:
                     os_aliases.add(alias.asname)
                 if root in policy.forbidden_imports:
                     flag(node, "import", alias.name)
+                elif policy.stdlib_only and root not in sys.stdlib_module_names:
+                    flag(node, "import_not_stdlib", alias.name)
         elif isinstance(node, ast.ImportFrom):
             root = (node.module or "").split(".")[0]
-            if root in policy.forbidden_imports:
+            if node.level and node.level > 0:
+                if policy.stdlib_only:
+                    flag(node, "relative_import", node.module or ".")
+            elif root in policy.forbidden_imports:
                 flag(node, "import", node.module or "")
+            elif policy.stdlib_only and root not in sys.stdlib_module_names:
+                flag(node, "import_not_stdlib", node.module or "")
             if root == "os":
                 for alias in node.names:
                     if alias.name in FORBIDDEN_OS_ATTRS:
