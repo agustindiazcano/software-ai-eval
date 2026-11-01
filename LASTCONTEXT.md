@@ -7,36 +7,48 @@ Last updated: 2026-10-31
 ## Where we are
 
 - Project: single code-graded eval for the micro1 Eval Hackathon. Deadline 2026-11-09 05:15 GMT.
-- Phase 0 is done: `docs/PLAN.md` lists 51 candidate tasks and four domain options (A wind-farm QUBO/QAOA, B policy gates, C LLM backend reliability, E Terraform). Recommendation in the plan: E, then A, then B. **The owner has not chosen a domain yet.**
-- Nothing else is built: no scaffold, no tasks, no graders, no model has been run.
-- Git: repository initialised, remote `origin` set to `https://github.com/agustindiazcano/software-ai-eval`. Current branch `docs/plan` holds commit `d08603d` (AGENTS.md, .gitignore, docs/PLAN.md) plus the commit that adds this file. **Nothing has been pushed.**
+- Owner decisions are recorded in `docs/PLAN.md` section 0: full battery of suites (`windfarm_qaoa`, `delivery_gates`, `llm_backends`, `terraform`), Terraform kept, organizer files outside the repo, a task ships only with `reviewed_by_owner: true`, model IDs and prices left empty.
+- Phase 1 (scaffold) is built on branch `infra/scaffold`: shared grader module `graders/common.py`, tool policy `graders/tools.py`, harness `run_eval.py` (providers, dry run, probe, cost projection, `--confirm`, filters), scripts (`package_zip`, `scan_secrets`, `check_licenses`, `check_organizer_text`, `summarize_results`, `setup_terraform_mirror.sh`), CI matrix, README skeleton, PROVENANCE. 139 tests pass, 1 is skipped (POSIX-only memory limit test, runs in CI on Linux).
+- Phase 2 has started only as a candidate: `tasks/llm_backends/first_success_race` (prompt saved verbatim, draft NOTES, metadata with `reviewed_by_owner: false`, owner's original grader kept in `docs/legacy/`, ambiguities in `docs/ambiguities.md`) on branch `task/llm_backends/first_success_race`. Its grader, reference and wrong/alternative solutions are not built. The rationale items in its NOTES are hypotheses until reproduced by running Python.
+- No model has been run. There are no results.
+
+## Parallel session warning
+
+Another agent session worked in the same folder and switched the shared working tree to `infra/terraform-harness` (it added `graders/terraform/test_tf_common.py`, commit `49abac7`, on top of the scaffold commits). Two scaffold commits were first made on that branch by mistake; `infra/scaffold` was then moved to the right commit and further scaffold work was committed from a separate git worktree (`../software-ai-eval-scaffold`). Rules going forward: never switch branches in a working tree another session may be using; use `git worktree add` for your own branch; run `git branch --show-current` before every commit.
+
+## Branches
+
+| Branch | Content | Pushed? |
+|--------|---------|---------|
+| `docs/plan` | AGENTS.md, .gitignore, PLAN, PENDING, LASTCONTEXT | see PENDING |
+| `infra/scaffold` | Phase 1 scaffold | see PENDING |
+| `task/llm_backends/first_success_race` | candidate task files; based on an earlier scaffold commit, rebase after the scaffold PR is approved | see PENDING |
+| `infra/terraform-harness` | other session: Terraform grading harness tests | not by this session |
 
 ## Files and what they are
 
 | Path | Role | In git? |
 |------|------|---------|
 | `AGENTS.md` | Rules for any agent. Authoritative. | Yes |
-| `PENDING.md` | Open task list with priorities. | Yes |
-| `LASTCONTEXT.md` | This file. | Yes |
-| `docs/PLAN.md` | Phase 0 plan, candidates, options, open questions. | Yes |
-| `.gitignore` | Ignores `.env`, organizer docs, harvest reports, Terraform artefacts. | Yes |
-| `docs/reglas.md`, `docs/acuerdo-participacion.md` | Copies of confidential organizer documents, local only. | No (ignored) |
-| `afaw-engine-gitlab.md`, `agentic-mcp-engine.md`, `astrophysics-data-simulations.md`, `ibm-bob-mcp-agent-guard.md`, `qwind-qaoa-windfarm.md` | Harvest reports from earlier projects: idea sources only. | No (ignored) |
-| `AGENTS.md.txt` | Stray empty file, not created by the agent. Owner may delete it. | Untracked |
+| `PENDING.md`, `LASTCONTEXT.md` | Open tasks and last context. Not shipped in the ZIP. | Yes |
+| `docs/PLAN.md` | Phase 0 plan and owner decisions. Not shipped in the ZIP. | Yes |
+| `scripts/organizer_shingles.sha256` | Hashes of 8-word shingles of the organizer documents (no text). | Yes |
+| `../organizer-materials/` | Confidential organizer documents. Outside the repo. | No |
+| Five harvest reports in the repo root (`*.md` named after earlier projects) | Idea sources only. Git-ignored. | No |
+| `AGENTS.md.txt` | Stray empty file, not created by an agent. Owner may delete it. | Untracked |
 
 ## Decisions and constraints to remember
 
-- Follow `AGENTS.md`: one branch per change, TDD, never merge, never push without explicit owner approval, no LLM calls while building, no invented model IDs or prices, no README analysis sections.
+- Follow `AGENTS.md`: one branch per change, TDD, never merge, push only after the owner says yes, no LLM calls while building, no invented model IDs or prices, no README analysis sections, no words like "honest" in shipped text.
 - Do not copy organizer text or other repositories into the repo. Ideas are rewritten as synthetic material and declared in `PROVENANCE.md`.
-- Conversation with the owner is in Spanish, with Markdown tables and the traffic-light priorities (🔴 🟡 🟢 ⚪) from their global preferences. Files are in English.
-- Terraform (domain E) is BUSL-licensed: external tool only, never shipped; providers must not be committed.
-- Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, scipy 1.14.1, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
+- Conversation with the owner is in Spanish, with Markdown tables and the traffic-light priorities (🔴 🟡 🟢 ⚪). Files are in English.
+- The provider adapters (Anthropic, OpenAI, Vertex Gemini, Vertex Claude) are written from the SDK interfaces and tested with fakes only; they are unverified against the real APIs and pinned SDK versions.
+- Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
 
 ## Next step
 
-1. Ask the owner for the domain choice and approval of the plan (PENDING items 1 and 2).
-2. On approval, ask whether to push `docs/plan` and open the PR (PENDING item 3).
-3. Then start Phase 1 on branch `infra/scaffold`, tests first (PENDING item 5).
+1. Wait for the owner to review the scaffold PR and answer the 🔴 items in `PENDING.md`.
+2. Then Phase 2, Terraform first (coordinate with the other session), and `first_success_race` per its brief.
 
 ## Prompt for the next session
 
@@ -45,10 +57,12 @@ Copy this into the next agent session:
 ```
 Read AGENTS.md first, then LASTCONTEXT.md and PENDING.md, and follow them exactly.
 Reply to the owner in Spanish, with tables and traffic-light priorities.
-Do not push, merge, call any LLM or invent model IDs or prices.
-Start with the highest-priority open item in PENDING.md that does not depend on an
-owner decision still marked "Waiting". If every open item is waiting on the owner,
-summarise the state in a short table and ask for the decision.
-When you finish a task: commit, update PENDING.md and LASTCONTEXT.md, then ask the
-owner for permission to push.
+Do not merge, call any LLM or invent model IDs or prices. Push only after the owner says yes.
+Another agent session may share this folder: check `git branch --show-current` before every
+commit and use `git worktree add` for your own branch instead of switching the shared tree.
+Start with the highest-priority open item in PENDING.md that does not depend on an owner
+decision still marked "Waiting". If every open item is waiting on the owner, summarise the
+state in a short table and ask for the decision.
+When you finish a task: commit, update PENDING.md and LASTCONTEXT.md, then ask the owner for
+permission to push.
 ```
