@@ -102,7 +102,7 @@ Terms on outputs, Anthropic [official, `anthropic.com/legal/commercial-terms`, v
 - Decision: no special handling. Include the transcripts the guide requires. Run the secret and local-path scan before packaging. Hidden grader inputs are never part of any prompt, so they never reach a provider.
 - OpenAI, Google and Meta terms on outputs were not opened at source. Expect the same ownership position, and confirm on each official terms page when the account is created.
 
-Open question for micro1, separate from terms: the rules say "code only" for the ZIP and the guide asks for results and transcripts as plain text. Ask which applies to the `results/` and `transcripts/` folders.
+Decision: `results/` and `transcripts/` ship in the ZIP, no exceptions by choice. The guide's ZIP structure lists both folders, its README section asks for representative transcripts with at least one failure per task for every reported model, and its pre-submission checklist requires them. Both are plain text, so they fit the "code and small supporting files" description. The only limit is the 50 MB cap, handled in the packaging script. If the event page posts a clarification, follow it.
 
 ## 8. Owner decisions
 
