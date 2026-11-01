@@ -15,7 +15,7 @@ One row per task. States: **rationale written**, **tests green**, **verified by 
 
 | Item | Branch | State |
 |------|--------|-------|
-| Run protocol (`docs/briefs/protocol.md`) | `infra/protocol` | in progress |
+| Run protocol (`docs/briefs/protocol.md`) | `infra/protocol` | built, tests green, owner review pending |
 | Model configuration (`docs/briefs/model_config.md`) | `infra/model-config` | not started |
 | 6.1 Blind test scripts | not created | not started |
 | 6.2 Clean-room reproduction | not created | not started |

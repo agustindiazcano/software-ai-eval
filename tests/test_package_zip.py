@@ -120,3 +120,68 @@ def test_excluded_files_are_not_scanned(tmp_path):
     root = build_repo(tmp_path)
     (root / "PENDING.md").write_text("see " + ABS_WIN)
     pz.build(root, tmp_path / "o.zip")
+
+
+def add(root, rel, text="x"):
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def test_results_and_transcripts_ship_but_pilot_and_dry_run_do_not(tmp_path):
+    root = build_repo(tmp_path)
+    add(root, "results/run1.jsonl")
+    add(root, "results/manifest.json")
+    add(root, "transcripts/A/d/good/trial_1.txt")
+    add(root, "results/pilot/p.jsonl")
+    add(root, "transcripts/pilot/A/d/good/trial_1.txt")
+    add(root, ".dry_run/results/x.jsonl")
+    inc = set(pz.plan(root).included)
+    assert {"results/run1.jsonl", "results/manifest.json", "transcripts/A/d/good/trial_1.txt"} <= inc
+    for gone in ("results/pilot/p.jsonl", "transcripts/pilot/A/d/good/trial_1.txt", ".dry_run/results/x.jsonl"):
+        assert gone not in inc
+
+
+def test_transcripts_are_scanned_for_secrets_and_local_paths(tmp_path):
+    root = build_repo(tmp_path)
+    add(root, "transcripts/A/d/good/trial_1.txt", "model said " + SECRET)
+    with pytest.raises(pz.PackageError) as exc:
+        pz.build(root, tmp_path / "o.zip")
+    assert "secret" in str(exc.value).lower()
+
+
+def test_output_size_is_printed(tmp_path, capsys):
+    root = build_repo(tmp_path / "r")
+    add(root, "transcripts/A/d/good/trial_1.txt", "hello")
+    add(root, "results/run1.jsonl", "{}")
+    pz.build(root, tmp_path / "o.zip")
+    assert "transcripts and results" in capsys.readouterr().out.lower()
+
+
+def test_over_the_soft_limit_stops_and_lists_what_would_be_left_out(tmp_path, monkeypatch):
+    root = build_repo(tmp_path)
+    add(root, "results/run1.jsonl", "{}")
+    add(root, "transcripts/A/d/good/trial_1.txt", "full")
+    add(root, "transcripts/A/d/good/trial_2.txt", "full")
+    add(root, "transcripts/representative/A/d/good/trial_1.txt", "full")
+    monkeypatch.setattr(pz, "FALLBACK_BYTES", 5)
+    with pytest.raises(pz.PackageError) as exc:
+        pz.build(root, tmp_path / "o.zip")
+    msg = str(exc.value)
+    assert "left out" in msg.lower() and "transcripts/A/d/good/trial_2.txt" in msg
+    assert not (tmp_path / "o.zip").exists()
+
+
+def test_fallback_requires_explicit_consent_and_records_what_was_left_out(tmp_path, monkeypatch):
+    root = build_repo(tmp_path)
+    add(root, "results/run1.jsonl", "{}")
+    add(root, "transcripts/A/d/good/trial_2.txt", "full")
+    add(root, "transcripts/representative/A/d/good/trial_1.txt", "full")
+    monkeypatch.setattr(pz, "FALLBACK_BYTES", 5)
+    out = tmp_path / "o.zip"
+    pz.build(root, out, allow_fallback=True)
+    with zipfile.ZipFile(out) as z:
+        names = set(z.namelist())
+        assert "transcripts/A/d/good/trial_2.txt" not in names
+        assert "transcripts/representative/A/d/good/trial_1.txt" in names and "results/run1.jsonl" in names
+        assert "transcripts/A/d/good/trial_2.txt" in z.read("transcripts/LEFT_OUT.txt").decode()
