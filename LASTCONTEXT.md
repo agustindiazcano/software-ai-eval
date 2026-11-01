@@ -61,6 +61,10 @@ All feature branches are merged into `main`. Remote and local branches and the `
 - The provider adapters (Anthropic, OpenAI, Vertex Gemini, Vertex Claude) are written from the SDK interfaces and tested with fakes only; they are unverified against the real APIs and pinned SDK versions.
 - Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
 
+## Second delivery_gates task
+
+Branch `task/delivery_gates/mutation_report_validity` (BG-C1) is built from `main`, independent of the merge_gate_verdict branch. Remaining in the suite: AF-C7, AF-C2.
+
 ## Next step
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
