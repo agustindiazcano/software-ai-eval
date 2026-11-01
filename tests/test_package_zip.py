@@ -24,6 +24,10 @@ def build_repo(root: Path) -> Path:
     w("LASTCONTEXT.md")
     w("docs/PLAN.md")
     w("docs/legacy/old.py")
+    w("docs/POOL.md")
+    w("docs/STATUS.md")
+    w("docs/RUN_DECISIONS.md")
+    w("docs/briefs/b.md")
     w("run_eval.py")
     w("tasks/d/good/metadata.json", json.dumps({"reviewed_by_owner": True}))
     w("tasks/d/good/prompt.md")
@@ -48,6 +52,10 @@ def test_includes_reviewed_excludes_unreviewed_and_process_files(tmp_path):
         "LASTCONTEXT.md",
         "docs/PLAN.md",
         "docs/legacy/old.py",
+        "docs/POOL.md",
+        "docs/STATUS.md",
+        "docs/RUN_DECISIONS.md",
+        "docs/briefs/b.md",
         "tasks/d/draft/prompt.md",
         "reference/d/draft/reference_output.txt",
         "graders/d/draft.py",
