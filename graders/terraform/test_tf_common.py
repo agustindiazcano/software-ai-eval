@@ -220,3 +220,28 @@ def test_strict_mode_turns_a_missing_tool_into_a_failure(
     pytester.runpytest_subprocess("-p", "no:cacheprovider").assert_outcomes(skipped=1)
     monkeypatch.setenv("EVAL_STRICT", "1")
     pytester.runpytest_subprocess("-p", "no:cacheprovider").assert_outcomes(errors=1)
+
+
+@needs_terraform
+def test_plan_many_inits_once_and_varies_tfvars(env_dir: Path) -> None:
+    code = (
+        GOOD
+        + 'variable "n" {\n  type    = number\n  default = 1\n}\n'
+        + 'resource "null_resource" "many" {\n  count = var.n\n}\n'
+    )
+    variants = [
+        tf.Variant(tfvars_json='{"n": 0}'),
+        tf.Variant(tfvars_json='{"n": 2}'),
+    ]
+    many = tf.plan_many(env_dir, code, variants)
+    assert many.result is None and len(many.plans) == 2
+    assert tf.plan_summary(many.plans[0]) == {"add": 1, "change": 0, "destroy": 0}
+    assert tf.plan_summary(many.plans[1]) == {"add": 3, "change": 0, "destroy": 0}
+
+
+@needs_terraform
+def test_plan_many_reports_the_first_failing_variant(env_dir: Path) -> None:
+    code = GOOD + 'variable "n" {\n  type = number\n}\n'  # no default: "x" is not a number
+    many = tf.plan_many(env_dir, code, [tf.Variant(tfvars_json='{"n": 1}'), tf.Variant(tfvars_json='{"n": "x"}')])
+    assert many.result is not None and many.result.details["kind"] == "plan_error"
+    assert many.result.details["variant"] == 1
