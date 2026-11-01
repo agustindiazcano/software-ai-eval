@@ -139,8 +139,12 @@ def test_full_mode_runs_install_tests_and_regrade_in_order(repo, tmp_path):
     rec = Recorder()
     results = repro_check.run_full(root, rec, venv_dir=tmp_path / "venv")
     assert failed(results) == set()
+
+    def first(marker):
+        return next(i for i, c in enumerate(rec.calls) if marker in c)
+
+    assert first(" -m venv") < first("pip install") < first(" -m pytest") < first("--regrade")
     joined = "\n".join(rec.calls)
-    assert joined.index("venv") < joined.index("pip install") < joined.index("pytest") < joined.index("--regrade")
     assert "requirements.txt" in joined and "run1.jsonl" in joined
 
 
@@ -148,5 +152,5 @@ def test_full_mode_reports_a_failing_step(repo, tmp_path):
     root = tmp_path / "ex"
     root.mkdir()
     (root / "requirements.txt").write_text("x==1\n", encoding="utf-8")
-    results = repro_check.run_full(root, Recorder(fail_on="pytest"), venv_dir=tmp_path / "venv")
+    results = repro_check.run_full(root, Recorder(fail_on=" -m pytest"), venv_dir=tmp_path / "venv")
     assert "tests" in failed(results)

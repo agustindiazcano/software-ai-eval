@@ -84,3 +84,8 @@ If every open item is waiting on the owner, summarise the state in a short table
 Follow docs/briefs/task_writing.md for every task. When you finish: commit, update
 PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 ```
+
+## Update 2026-11-01: clean-room reproduction (branch `infra/repro-check`)
+
+- `scripts/repro_check.py` and `scripts/repro_check.sh`: 13 tests. Nonzero on a missing file, a changed grader hash, a planted secret, a video, an edited SUMMARY.md, a corrupt ZIP and a path-traversal entry. `--full` is tested with an injected runner only; a real venv install plus pytest on a real ZIP has not been run (not established).
+- CI job `repro-zip` runs on tags `eval-v*`.
