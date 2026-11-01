@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import run_eval
-from tests.conftest import REFERENCE, WRONG, make_task, write
+from tests.conftest import REFERENCE, WRONG, edit_models, entry, make_task, write
 
 KEY = "FIXTURE_NOT_A_REAL_KEY_12345"
 
@@ -83,16 +83,15 @@ def test_row_records_the_protocol_fields(toy_root):
                 "stop_reason", "status", "reason", "retries", "model", "run_id"):
         assert key in row, key
     assert len(row["grader_version"]) == 64
-    assert row["settings"]["temperature"] is not None and "max_tokens" in row["settings"]
+    assert row["settings"]["sampling_policy"] == "provider_default_not_sent" and "max_output_tokens" in row["settings"]
     assert row["stop_reason"] == "end_turn" and row["retries"] == 0
 
 
 def test_settings_that_cannot_be_controlled_are_recorded_as_such(toy_root):
-    cfg = toy_root / "config" / "models.toml"
-    cfg.write_text(cfg.read_text().replace('trials = 3\n\n[[model]]\nlabel = "disabled-one"', 'trials = 3\nnot_controllable = ["top_p", "temperature"]\n\n[[model]]\nlabel = "disabled-one"', 1))
+    edit_models(toy_root, lambda d: d["models"][0].update(not_controllable=["effort", "system_prompt"]))
     one_trial(toy_root)
-    s = rows(toy_root)[0]["settings"]
-    assert s["top_p"] == "not controllable" and s["temperature"] == "not controllable"
+    st = rows(toy_root)[0]["settings"]
+    assert st["effort"] == "not controllable" and st["system_prompt"] == "not controllable"
 
 
 def test_grader_version_changes_with_grader_but_not_with_notes(toy_root):
@@ -177,8 +176,7 @@ def test_keys_are_redacted_from_errors_and_transcripts(toy_root):
 
 
 def test_every_model_must_run_the_same_number_of_trials(toy_root, capsys):
-    cfg = toy_root / "config" / "models.toml"
-    cfg.write_text(cfg.read_text() + '\n[[model]]\nlabel = "fake-b"\nenabled = true\nprovider = "fake_api"\nmodel_id = "fake-model-2"\ntrials = 2\n')
+    edit_models(toy_root, lambda d: d["models"].append(entry("fake-b", model_id="fake-model-2", trials=2)))
     assert run(toy_root, "--domain", "toy", "--confirm") == 2
     assert "same number of trials" in capsys.readouterr().out
     assert run(toy_root, "--domain", "toy", "--task", "echo", "--limit-trials", "1", "--confirm") == 0

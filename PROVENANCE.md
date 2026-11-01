@@ -49,6 +49,7 @@ Each dependency is pinned in `requirements*.txt` and checked with `scripts/check
 | Dependency | Version | Licence | Used for |
 |------------|---------|---------|----------|
 | pytest | 9.1.1 | MIT | tests |
+| PyYAML | 6.0.3 | MIT | model configuration file |
 | anthropic | 2.3.0 | MIT | model provider SDK (real runs only) |
 | openai | 3.42.0 | Apache-2.0 | model provider SDK (real runs only) |
 | google-genai | 2.34.0 | Apache-2.0 | Vertex Gemini SDK (real runs only) |
