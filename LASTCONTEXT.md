@@ -68,7 +68,7 @@ All feature branches are merged into `main`. Remote and local branches and the `
 ## Next step
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
-2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), style check (item 23), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
+2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
 
 ## Prompt for the next session
 
@@ -83,7 +83,7 @@ folder: use `git worktree add ../software-ai-eval-<name> -b <branch> main`, and 
 `git branch --show-current` before every commit. Stacked PRs merge into their parent branch,
 not main, so open each PR against main (or merge the parent first).
 Start with the highest-priority open item in PENDING.md owned by the Agent that does not
-depend on an owner decision still marked "Waiting" (items 20, 21, 23, then 12 and 3).
+depend on an owner decision still marked "Waiting" (items 20, 21, then 12 and 3; item 23 is done in branch infra/style-check).
 If every open item is waiting on the owner, summarise the state in a short table and ask.
 Follow docs/briefs/task_writing.md for every task. When you finish: commit, update
 PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
