@@ -37,7 +37,7 @@ Authentication: Application Default Credentials (`gcloud auth application-defaul
 | Effort parameter | `thinking_config.thinking_level`: `LOW`, `MEDIUM` (default), `HIGH` (checked) | same parameter; full value list not established | same parameter; `LOW`, `MEDIUM` (default), `HIGH` (docs) |
 | Rejected | `MINIMAL` returns 400 (checked) | not established | `MINIMAL` and `thinking_budget` return 400 (docs) |
 | Thinking | always on (about 57 thinking tokens on a one-word reply) | on by default (about 59) | none reported on the minimal call |
-| Maximum output tokens | 65,536 (docs); context 1,048,576 | 65,536 (docs) | 1,048,576 shared with input; a synchronous request returns up to 65,536 (docs) |
+| Maximum output tokens | 65,536 (docs); context 1,048,576; the config sets `max_output_tokens: 65536` | 65,536 (docs) | 1,048,576 shared with input; a synchronous request returns up to 65,536 (docs) |
 | Rate limits | not established | not established | not established |
 | Release state | generally available (docs) | preview, no retirement date given | not established |
 | Config entry | `vertex-gemini-3-8-flash-medium` (enabled), `-high` (disabled) | `vertex-gemini-3-1-pro-medium` (disabled) | `vertex-gemini-4-argon-medium` (enabled) |
@@ -54,7 +54,7 @@ All rows come from Meta's own documentation (`dev.meta.ai/docs`), read on 2026-1
 | Positioning (Meta's words) | "Recommended for new work"; agentic and coding work, tuned for multi-step tool, browser and long-horizon tasks | "Meta's most capable model", built for complex software engineering and long-horizon agentic work; in preview |
 | Price per 1M tokens, input / output / cached | 1.25 / 4.25 / 0.15 | 4.00 / 20.00 / 0.20 |
 | Context window | 1,048,576 tokens | 1,048,576 tokens |
-| Maximum output tokens | not established (default depends on the model; asking for more than the maximum returns 400) | not established |
+| Maximum output tokens | not established (default depends on the model; asking for more than the maximum returns 400); the config sets `max_output_tokens: 32768` | not established; the config sets 32768 |
 | Rate limit (per team) | 3,000 requests and 4,000,000 tokens per minute | same |
 | Effort parameter | Responses: `reasoning.effort`. Chat Completions: `reasoning_effort`. Values `minimal` to `max`; `none` returns 400; omitted means the model chooses | same, `max` supported |
 | Reasoning | always on, counted and billed as output, not returned | same |
