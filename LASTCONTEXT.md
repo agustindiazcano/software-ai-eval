@@ -65,6 +65,7 @@ All feature branches are merged into `main`. Remote and local branches and the `
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 - Model facts of 2026-11-02 (Vertex checked with minimal real calls, Meta from its docs) are in `docs/MODELS.md`; `config/models.yaml` (git-ignored) is filled from them. Nothing was run on the eval itself: the owner runs the access check and the pilot.
 
 - `.env` is loaded by `envfile.py` (branch `feat/load-env-file`, stacked on `docs/model-facts`): the keys go in the git-ignored `.env`, names listed in `.env.example`.
@@ -83,6 +84,11 @@ All feature branches are merged into `main`. Remote and local branches and the `
 
 - `truncated_body_retry` (AF-C6, async_backends): branch `task/async_backends/truncated_body_retry`, scripted loopback server, 11 scenarios, 9 wrong and 2 alternative solutions, 32 tests, about 6 to 12 s per grader run (machine was loaded).
 >>>>>>> origin/task/async_backends/truncated_body_retry
+=======
+## Delivery gates progress
+
+Branch `task/delivery_gates/merge_gate_verdict` holds the first task (AF-C1). It contains a merge of `infra/precheck-allowed-names`, which adds `PreCheckPolicy.allowed_names` so that `re.compile` is not rejected. Merge that branch first. Next in the suite: AF-C7, BG-C1, AF-C2 (read the matching section of the report in the repo root before writing each).
+>>>>>>> origin/task/delivery_gates/merge_gate_verdict
 
 ## Next step
 
