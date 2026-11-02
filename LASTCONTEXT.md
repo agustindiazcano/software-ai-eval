@@ -84,7 +84,11 @@ folder: use `git worktree add ../software-ai-eval-<name> -b <branch> main`, and 
 `git branch --show-current` before every commit. Stacked PRs merge into their parent branch,
 not main, so open each PR against main (or merge the parent first).
 Start with the highest-priority open item in PENDING.md owned by the Agent that does not
+<<<<<<< HEAD
 depend on an owner decision still marked "Waiting" (items 20, 21, then 12 and 3; item 23 is done in branch infra/style-check).
+=======
+depend on an owner decision still marked "Waiting" (item 21, then 12 and 3; items 20 and 23 are done in branches docs/provenance-table and infra/style-check).
+>>>>>>> origin/docs/provenance-table
 If every open item is waiting on the owner, summarise the state in a short table and ask.
 Follow docs/briefs/task_writing.md for every task. When you finish: commit, update
 PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
