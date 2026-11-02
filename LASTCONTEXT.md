@@ -142,6 +142,7 @@ PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## Update 2026-11-01: blind test scripts (branch `infra/blind-test`)
 
 <<<<<<< HEAD
@@ -166,3 +167,8 @@ PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 - Dry run of the terraform domain (`--dry-run --fake-mode reference|wrong`) passes for the five Terraform-run tasks once `infra/terraform-dry-run-outputs` is merged; the sixth ships its own `reference_output.txt` and `wrong_output.txt`.
 - A real pilot needs the owner's API keys and model IDs; nothing was sent to any model.
 >>>>>>> origin/task/terraform/least_privilege_deployer_iam
+=======
+## Update 2026-11-01: qubo_to_ising (branch `task/windfarm_qaoa/qubo_to_ising`)
+
+- QW-C2 built. The other two windfarm tasks (QW-C1, QW-C4) are on their own branches. `tasks/windfarm_qaoa/domain.json` is identical on all three branches.
+>>>>>>> origin/task/windfarm_qaoa/qubo_to_ising
