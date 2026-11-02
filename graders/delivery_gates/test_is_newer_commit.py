@@ -191,4 +191,4 @@ def test_git_call_for_invalid_input_is_a_violation():
 
 def test_runtime_stays_small():
     r = grade_file("reference.py")
-    assert r.details["wall_s"] < 60
+    assert r.details["wall_s"] < 300

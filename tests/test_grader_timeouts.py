@@ -36,7 +36,7 @@ def test_the_grader_timeout_is_not_below_the_realistic_floor(module, spec):
     assert getattr(importlib.import_module(module), name) >= floor
 
 
-@pytest.mark.parametrize("func", ["plan_many", "plan_single"])
+@pytest.mark.parametrize("func", ["plan_many", "plan_candidate"])
 def test_terraform_plan_timeouts_are_realistic(func):
     tf_common = importlib.import_module("graders.terraform.tf_common")
     assert inspect.signature(getattr(tf_common, func)).parameters["timeout_s"].default >= 600
