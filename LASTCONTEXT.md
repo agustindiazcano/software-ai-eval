@@ -69,54 +69,33 @@ All feature branches are merged into `main`. Remote and local branches and the `
 - The provider adapters (Anthropic, OpenAI, Vertex Gemini, Meta Muse) are tested with fakes only; they are unverified against the real APIs and pinned SDK versions. Claude runs on the Anthropic API directly: the `vertex_claude` provider was removed on 2026-11-02 (Claude on Vertex answers HTTP 429 with the owner's project). Meta Muse reads its key from `MODEL_API_KEY`, sends `reasoning.effort` on the Responses protocol and `max_completion_tokens` on Chat Completions (from dev.meta.ai/docs, no live call yet). Gemini `thinking_level` was checked against Vertex on 2026-11-02.
 - Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 - Model facts of 2026-11-02 (Vertex checked with minimal real calls, Meta from its docs) are in `docs/MODELS.md`; `config/models.yaml` (git-ignored) is filled from them. Nothing was run on the eval itself: the owner runs the access check and the pilot.
 
 - `.env` is loaded by `envfile.py` (branch `feat/load-env-file`, stacked on `docs/model-facts`): the keys go in the git-ignored `.env`, names listed in `.env.example`.
-=======
 ## Tasks built on branches (2026-11-01)
 
 - `mcp_retry_policy` (MC-T3, async_backends): branch `task/async_backends/mcp_retry_policy`, 17 scenarios, 13 wrong and 2 alternative solutions, 37 tests, about 5 s per grader run (more under load).
->>>>>>> origin/task/async_backends/mcp_retry_policy
-=======
 ## Tasks built on branches (2026-11-01)
 
 - `judge_fails_closed` (MC-T11, async_backends): branch `task/async_backends/judge_fails_closed`, reduced synthetic version, behaviour only: 12 scenarios, 10 wrong and 2 alternative solutions, 34 tests, about 7 to 9 s per grader run.
->>>>>>> origin/task/async_backends/judge_fails_closed
-=======
 ## Tasks built on branches (2026-11-01)
 
 - `truncated_body_retry` (AF-C6, async_backends): branch `task/async_backends/truncated_body_retry`, scripted loopback server, 11 scenarios, 9 wrong and 2 alternative solutions, 32 tests, about 6 to 12 s per grader run (machine was loaded).
->>>>>>> origin/task/async_backends/truncated_body_retry
-=======
 ## Delivery gates progress
 
 Branch `task/delivery_gates/merge_gate_verdict` holds the first task (AF-C1). It contains a merge of `infra/precheck-allowed-names`, which adds `PreCheckPolicy.allowed_names` so that `re.compile` is not rejected. Merge that branch first. Next in the suite: AF-C7, BG-C1, AF-C2 (read the matching section of the report in the repo root before writing each).
->>>>>>> origin/task/delivery_gates/merge_gate_verdict
-=======
 ## Second delivery_gates task
 
 Branch `task/delivery_gates/mutation_report_validity` (BG-C1) is built from `main`, independent of the merge_gate_verdict branch. Remaining in the suite: AF-C7, AF-C2.
->>>>>>> origin/task/delivery_gates/mutation_report_validity
-=======
 ## Tasks built on branches (2026-11-01)
 
 - `equivalent_mutant_exemptions` (AF-C2, delivery_gates): branch `task/delivery_gates/equivalent_mutant_exemptions`, pure function over report data, 70 hidden cases, 13 wrong and 2 alternative solutions, 38 tests, about 0.4 s per grader run.
->>>>>>> origin/task/delivery_gates/equivalent_mutant_exemptions
 
 ## Next step
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
-<<<<<<< HEAD
 2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
-=======
 2. Agent, no owner decision needed: the submission skeleton (item 21) is done in branch docs/submission-skeleton; provenance (20) and style check (23) are in their own branches; then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
->>>>>>> origin/docs/submission-skeleton
 
 ## Prompt for the next session
 
@@ -131,32 +110,21 @@ folder: use `git worktree add ../software-ai-eval-<name> -b <branch> main`, and 
 `git branch --show-current` before every commit. Stacked PRs merge into their parent branch,
 not main, so open each PR against main (or merge the parent first).
 Start with the highest-priority open item in PENDING.md owned by the Agent that does not
-<<<<<<< HEAD
 depend on an owner decision still marked "Waiting" (items 20, 21, then 12 and 3; item 23 is done in branch infra/style-check).
-=======
 depend on an owner decision still marked "Waiting" (item 21, then 12 and 3; items 20 and 23 are done in branches docs/provenance-table and infra/style-check).
->>>>>>> origin/docs/provenance-table
 If every open item is waiting on the owner, summarise the state in a short table and ask.
 Follow docs/briefs/task_writing.md for every task. When you finish: commit, update
 PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 ```
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 ## Update 2026-11-01: blind test scripts (branch `infra/blind-test`)
 
-<<<<<<< HEAD
 - `scripts/blind_packet.py` (prompt plus visible environment only, a test proves nothing else enters) and `scripts/blind_grade.py` (real graders, offline, writes nothing to results/ or transcripts/). 16 tests. Checked on the six tasks of `main`: no packet mentions NOTES, REVIEW, reference or graders.
 - Next for the owner: hand `blind/packets/` to other AIs, save answers as `blind/<task>/<solver>.txt`, run `blind_grade.py`.
-=======
 ## Update 2026-11-01: clean-room reproduction (branch `infra/repro-check`)
 
 - `scripts/repro_check.py` and `scripts/repro_check.sh`: 13 tests. Nonzero on a missing file, a changed grader hash, a planted secret, a video, an edited SUMMARY.md, a corrupt ZIP and a path-traversal entry. `--full` is tested with an injected runner only; a real venv install plus pytest on a real ZIP has not been run (not established).
 - CI job `repro-zip` runs on tags `eval-v*`.
->>>>>>> origin/infra/repro-check
-=======
 - Five terraform tasks are done and pushed: `infra/terraform-harness` plus `task/terraform/{count_to_for_each,unknown_for_each_keys,create_before_destroy_chain,optional_defaults_sensitive,removed_import_migration}`. All have `reviewed_by_owner: false`.
 - Layout: `tasks/terraform/<name>/`, `reference/terraform/`, `graders/terraform/`. Synthetic state is `state.synthetic.json` (copied as `terraform.tfstate` by the grader, because `.gitignore` blocks `*.tfstate`).
 - Agent context prompt: `tasks/terraform/AGENT_PROMPT.md`. PR bodies and compare URLs: `~/eval-harvest/terraform-pr-bodies.md` (outside the repo). PRs not opened (no `gh`); the owner opens them.
@@ -168,19 +136,12 @@ PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 - `task/terraform/least_privilege_deployer_iam`: Google IAM for a CI/CD deployer, graded statically with python-hcl2 (effective-grants set equality, 13 required grants). 22 tests pass; grader run about 0.1 s. Role contents and provider arguments were checked against public documentation on 2026-11-01; the 403 behaviour and the `principalSet` format are taken from the originating project and not re-run (see its `NOTES.md`).
 - Dry run of the terraform domain (`--dry-run --fake-mode reference|wrong`) passes for the five Terraform-run tasks once `infra/terraform-dry-run-outputs` is merged; the sixth ships its own `reference_output.txt` and `wrong_output.txt`.
 - A real pilot needs the owner's API keys and model IDs; nothing was sent to any model.
->>>>>>> origin/task/terraform/least_privilege_deployer_iam
-=======
 ## Update 2026-11-01: qubo_to_ising (branch `task/windfarm_qaoa/qubo_to_ising`)
 
 - QW-C2 built. The other two windfarm tasks (QW-C1, QW-C4) are on their own branches. `tasks/windfarm_qaoa/domain.json` is identical on all three branches.
->>>>>>> origin/task/windfarm_qaoa/qubo_to_ising
-=======
 ## Update 2026-11-01: wake_qubo_from_latlon (branch `task/windfarm_qaoa/wake_qubo_from_latlon`)
 
 - QW-C1 built. A prediction from the source report did not hold: with equal turbine power a 180 degree wind-direction error leaves J unchanged, so the task takes `p0` and every hidden case has unequal powers (`verification.txt`, claim 2).
->>>>>>> origin/task/windfarm_qaoa/wake_qubo_from_latlon
-=======
 ## Update 2026-11-01: xy_mixer_circuit (branch `task/windfarm_qaoa/xy_mixer_circuit`)
 
 - QW-C4 built. Python 3.11 and 3.13 not run (only 3.12.4 installed). Together with qubo_to_ising and wake_qubo_from_latlon this completes the windfarm_qaoa suite (three tasks, three branches).
->>>>>>> origin/task/windfarm_qaoa/xy_mixer_circuit

@@ -13,43 +13,19 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | 3 | 🟡 | Terraform task F (Google IAM): not built. Verify permission names against Google documentation first. | Agent | none | Not started |
 | 9 | 🟡 | Terraform: five tasks merged to `main` with references, graders, tests and `verification.txt`. Remaining: re-verify documentation citations in the `NOTES.md` files (written from memory). | Agent / Owner | 2 | Merged, citations open |
 | 10 | 🟡 | `first_success_race` merged to `main`: grader, reference, 3 alternatives, 8 wrong, 20/20 clean runs. Open: Python 3.11/3.13 results of CI job `async-python-versions`. | Owner | 2 | Merged, review open |
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 | 27 | 🟡 | `async_backends/mcp_retry_policy` (MC-T3) built on branch `task/async_backends/mcp_retry_policy`: 17 scenarios, 13 wrong and 2 alternative solutions, 37 tests, about 5 s per grader run (more under load). Owner: review `REVIEW.md`, then set `reviewed_by_owner`. | Owner | none | Done, not pushed |
-=======
 | 28 | 🟡 | `async_backends/judge_fails_closed` (MC-T11) built on branch `task/async_backends/judge_fails_closed`: reduced synthetic version, behaviour only: 12 scenarios, 10 wrong and 2 alternative solutions, 34 tests, about 7 to 9 s per grader run. Owner: review `REVIEW.md`, then set `reviewed_by_owner`. | Owner | none | Done, not pushed |
->>>>>>> origin/task/async_backends/judge_fails_closed
-=======
 | 29 | 🟡 | `async_backends/truncated_body_retry` (AF-C6) built on branch `task/async_backends/truncated_body_retry`: scripted loopback server, 11 scenarios, 9 wrong and 2 alternative solutions, 32 tests, about 6 to 12 s per grader run (machine was loaded). Owner: review `REVIEW.md`, then set `reviewed_by_owner`. | Owner | none | Done, not pushed |
->>>>>>> origin/task/async_backends/truncated_body_retry
-=======
 | 26 | 🟡 | `delivery_gates/equivalent_mutant_exemptions` (AF-C2) built on branch `task/delivery_gates/equivalent_mutant_exemptions`: pure function over report data, 70 hidden cases, 13 wrong and 2 alternative solutions, 38 tests, about 0.4 s per grader run. Owner: review `REVIEW.md`, then set `reviewed_by_owner`. | Owner | none | Done, not pushed |
->>>>>>> origin/task/delivery_gates/equivalent_mutant_exemptions
-=======
 | 26 | 🟡 | `windfarm_qaoa/qubo_to_ising` (QW-C2) built: 36 hidden cases, 6 wrong and 2 alternative solutions, 47 tests, reference checked against Qiskit 2.5.2 (`verification.txt`). Owner: review `REVIEW.md`, then set `reviewed_by_owner`. | Owner | none | Built, review pending |
->>>>>>> origin/task/windfarm_qaoa/qubo_to_ising
-=======
 | 27 | 🟡 | `windfarm_qaoa/wake_qubo_from_latlon` (QW-C1) built: 31 hidden farms, 8 wrong and 2 alternative solutions, 52 tests, oracle and reference agree to 2e-16. Needs `p0` (unequal powers) because a 180 degree direction error is invisible on a uniform farm. Owner: review `REVIEW.md`, then set `reviewed_by_owner`. | Owner | none | Built, review pending |
->>>>>>> origin/task/windfarm_qaoa/wake_qubo_from_latlon
-=======
 | 28 | 🟡 | `windfarm_qaoa/xy_mixer_circuit` (QW-C4) built: 27 hidden cases, 9 wrong and 2 alternative solutions, 54 tests, numpy oracle matches Qiskit to fidelity 1.0. The grader takes about 7 s per run (Qiskit import in the child). Owner: review `REVIEW.md`, then set `reviewed_by_owner`. | Owner | none | Built, review pending |
->>>>>>> origin/task/windfarm_qaoa/xy_mixer_circuit
 | 9a | 🟡 | Protocol (`docs/EVAL_PROTOCOL.md`, `--pilot/--final/--regrade`, tables, statistics) merged to `main`. Owner review pending. | Owner | 1 | Merged, review open |
-<<<<<<< HEAD
 | 9d | 🟡 | Branch `feat/load-env-file` (2026-11-02): `envfile.py` loads `.env` into the environment for `run_eval.py` and `check_models.py`, never overriding a variable already set and never printing values. Owner fills `.env` from `.env.example`. | Owner | 9b | Branch built, push needs owner's yes |
 | 9b | 🟡 | Model config and adapters merged to `main`. Branch `fix/provider-adapters-verified` (2026-11-02) removes `vertex_claude` and aligns the Muse adapter with Meta's docs (`MODEL_API_KEY`, nested `reasoning.effort`, `max_completion_tokens`); Anthropic and OpenAI parameter names stay unverified: run `scripts/check_models.py`. | Owner | 1 | Branch pushed after owner's yes; review open |
-=======
 | 9b | 🟡 | Model config and adapters merged to `main`. Unverified against provider docs: run `scripts/check_models.py`. | Owner | 1 | Merged, review open |
-<<<<<<< HEAD
 | 24 | 🟡 | `delivery_gates/merge_gate_verdict` (AF-C1) built: 78 hidden cases, 11 wrong and 2 alternative solutions, 36 tests green, 0.23 s per run. Needs `infra/precheck-allowed-names` merged first (shared pre-check rejected `re.compile`). Owner: review `REVIEW.md`. Add its row to the `PROVENANCE.md` table when the provenance branch is merged. | Agent / Owner | PR for precheck | Done, PR not opened |
->>>>>>> origin/task/delivery_gates/merge_gate_verdict
-=======
 | 25 | 🟡 | `delivery_gates/mutation_report_validity` (BG-C1) built as a pure function over report data: 74 hidden cases, 12 wrong and 2 alternative solutions, 37 tests, 0.52 s per run. Owner: review `REVIEW.md`; decide if the pure-function version is acceptable instead of the agentic original. | Owner | none | Done, PR not opened |
->>>>>>> origin/task/delivery_gates/mutation_report_validity
 | 4 | 🟡 | Delete the stray empty file `AGENTS.md.txt` in the repo root (not created by the agent; `package_zip.py` would include it). | Owner | none | Waiting |
 | 5 | 🟡 | Rebuild `scripts/organizer_shingles.sha256` from the original organizer source files. The current hashes come from reformatted Markdown copies, so some runs of words differ from the originals. | Owner | none | Waiting |
 | 6 | 🟡 | `config/models.yaml` filled on 2026-11-02 for Vertex (`gemini-3.8-flash` enabled) and Meta Muse (Spark 1.3 and Wonder 1.0, disabled). Gemini 4 Argon is the second Gemini (owner decision, prices from the owner paste, to confirm on the Vertex page). Open: run `GET /v1/models` for Muse; Anthropic and OpenAI IDs and prices. Details in `docs/MODELS.md`. | Owner | none | Partly done |
@@ -61,28 +37,18 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | 13 | 🟢 | Decide whether the optional `ephemerides` suite is built (needs offline verification and a fetch-at-setup ephemeris file under its licence). Currently excluded. | Owner | 9 | Not started |
 | 14 | 🟢 | Pilot run with `--limit-trials 1`, then full trials (3 to 5 per task). Humans run models. | Owner | 6, 9, 10 | Not started |
 | 15 | 🟢 | Owner review of every task, then set `reviewed_by_owner: true`. | Owner | 9, 10, 12 | Not started |
-<<<<<<< HEAD
 | 18 | 🟡 | 6.1 Blind test per task: `scripts/blind_packet.py` (packet = prompt + visible environment only) and `scripts/blind_grade.py` (offline, real graders). Owner gives packets to other AIs and saves answers in `blind/<task>/<solver>.txt`. Acceptance: a test proves a packet holds nothing outside solver-visible files. Purpose is to find ambiguity, never to tune difficulty. Built on branch `infra/blind-test` (16 tests): `python scripts/blind_packet.py` writes `blind/packets/<domain>/<task>.md`, `python scripts/blind_grade.py` grades `blind/<task>/<solver>.txt`. Owner part left: give the packets to other AIs and save their answers. | Owner | first tasks | Scripts done |
 | 19 | 🟡 | 6.2 Clean-room reproduction: `scripts/repro_check.sh` (unzip, fresh venv, pinned install, `pytest -q`, `--regrade`, regenerate tables and compare with shipped `results/SUMMARY.md`, size/video/secret/path checks, runtime) plus a CI job on the packaged ZIP. Acceptance: nonzero exit on a broken ZIP (missing file, changed hash, planted secret), zero on a good one. Needs the protocol PR; rerun on the final ZIP. | Agent | 9a | Not started |
-<<<<<<< HEAD
 | 20 | 🟡 | 6.3 Provenance: per-task table in `PROVENANCE.md` (6 rows) and `scripts/gen_provenance_table.py` (fails when a task has no row; `--update-readme` fills the README block). Done with tests and a CI step. Open for owner: confirm origins and, when tasks are added, add their rows. Dependency table still hand-written from `requirements*.txt`; `check_licenses.py` re-verifies in CI. | Agent / Owner | scaffold | Done, PR open |
-=======
 | 18 | 🟡 | 6.1 Blind test per task: `scripts/blind_packet.py` (packet = prompt + visible environment only) and `scripts/blind_grade.py` (offline, real graders). Owner gives packets to other AIs and saves answers in `blind/<task>/<solver>.txt`. Acceptance: a test proves a packet holds nothing outside solver-visible files. Starts after the first tasks have passing graders. Purpose is to find ambiguity, never to tune difficulty. | Agent, then owner | first tasks | Not started |
 | 19 | 🟡 | 6.2 Clean-room reproduction: `scripts/repro_check.sh` (unzip, fresh venv, pinned install, `pytest -q`, `--regrade`, regenerate tables and compare with shipped `results/SUMMARY.md`, size/video/secret/path checks, runtime) plus a CI job on the packaged ZIP. Acceptance: nonzero exit on a broken ZIP (missing file, changed hash, planted secret), zero on a good one. Built on branch `infra/repro-check` (13 tests): `scripts/repro_check.sh <zip> [--full]` runs static checks (integrity, required files, manifest hashes, package rules, SUMMARY.md regeneration) and, with `--full`, the venv, install, pytest and offline regrade. CI job `repro-zip` runs on `eval-v*` tags only. Owner part left: run it on the final ZIP; `--full` was not run end to end here. | Agent / Owner | 9a | Built, rerun on the final ZIP |
 | 20 | 🟡 | 6.3 Provenance: one row per task in `PROVENANCE.md` (task, origin, reference, what was taken, date) and `scripts/gen_provenance_table.py` for the README table. Acceptance: table matches `PROVENANCE.md`, script fails when a task has no row. Dependencies listed from `pip-licenses`. Can start now. | Agent | scaffold | Not started |
->>>>>>> origin/infra/repro-check
 | 21 | 🟡 | 6.4 Submission skeleton in `docs/submission/`: `README_SKELETON.md` (eleven sections, each marked auto-generated or owner-written), `VIDEO_OUTLINE.md`, `DESCRIPTION.md`, `CHECKLIST.md`. Acceptance: no claims about results, every owner section marked TODO. Can start now. | Agent | scaffold | Not started |
-=======
-| 20 | 🟡 | 6.3 Provenance: one row per task in `PROVENANCE.md` (task, origin, reference, what was taken, date) and `scripts/gen_provenance_table.py` for the README table. Acceptance: table matches `PROVENANCE.md`, script fails when a task has no row. Dependencies listed from `pip-licenses`. Can start now. | Agent | scaffold | Not started |
 | 21 | 🟡 | 6.4 Submission skeleton in `docs/submission/` (`README_SKELETON.md`, `VIDEO_OUTLINE.md`, `DESCRIPTION.md`, `CHECKLIST.md`) with structure tests. No result claims; owner sections marked TODO(owner). Owner: review the checklist wording. | Agent / Owner | scaffold | Done, PR open |
->>>>>>> origin/docs/submission-skeleton
 | 22 | 🟢 | Owner actions from the handoff: fill `config/models.yaml`, run `check_models.py` and the pilot, review every `REVIEW.md`, run the blind tests, verify prices and sampling rules on official pages, write the owner README sections, re-read the event page and rules on 8 Nov, check the video link opens without permission and has audio. | Owner | various | Waiting |
-<<<<<<< HEAD
 | 23 | 🟡 | Style pass: no em dashes, no emojis and none of the banned words in shipped files (README, PROVENANCE, NOTES, REVIEW, task prompts, `docs/EVAL_PROTOCOL.md`). `scripts/check_style.py` added with tests and a CI step; the 16 files in scope pass. PR open, owner review pending. | Agent | none | Done, PR open |
-=======
 | 23 | 🟡 | Style pass: no em dashes, no emojis and none of the banned words in shipped files (README, PROVENANCE, NOTES, REVIEW, task prompts, `docs/EVAL_PROTOCOL.md`). Add a check script to CI. | Agent | none | Not started |
 | 24 | 🟡 | Task AF-C7 `is_newer_commit` built on branch `task/delivery_gates/is_newer_commit` (merges `infra/precheck-allowed-names`). Not pushed. Owner review: `tasks/delivery_gates/is_newer_commit/REVIEW.md` (grade takes about 67 s on Windows; needs `git`). Remaining delivery_gates: AF-C2. | Owner | 1 | Built, review open |
->>>>>>> origin/task/delivery_gates/is_newer_commit
 | 16 | ⚪ | Write the README TODO(owner) sections (expertise, results, cost, failure analysis, hot take, AI use). | Owner | 14 | Not started |
 | 17 | ⚪ | Record the video (up to 5 min), fill in the description, build the ZIP with `scripts/package_zip.py`, upload before 2026-11-09 05:15 GMT. | Owner | 16 | Not started |
 
@@ -102,13 +68,11 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 
 | # | Priority | Item | Owner | Status |
 |---|:--------:|------|-------|--------|
-<<<<<<< HEAD
 | T1 | 🟢 | Merge order and CI: done. PRs #1 to #13 are merged; the mirror script is executable and the terraform CI job builds the mirror. | Done | Done |
 | T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2). | Owner | Waiting |
 | T3 | 🟡 | Re-verify documentation citations in the five `NOTES.md`. | Agent / Owner | Not started |
 | T4 | 🟡 | `scripts/setup_terraform_mirror.sh` no longer needs `python3` (reads the version with `sed`; branch `infra/mirror-script-no-python3`, 2 tests). | Agent | Done, PR open |
 | T5 | 🟢 | Delete merged remote branches and local worktrees (`software-ai-eval-*`). | Owner / Agent | Not started |
-=======
 | T1 | 🔴 | Review and merge PR #1 (`infra/terraform-harness`, base `infra/scaffold`). | Owner | PR open |
 | T2 | 🔴 | Review PRs #2 to #6 (five task branches, base `infra/terraform-harness`; retarget after T1 merges). | Owner | PRs open |
 | T3 | 🔴 | Review each task and set `reviewed_by_owner: true` (all five are `false`). | Owner | Waiting |
@@ -119,6 +83,5 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | T8 | 🔴 | Review PR for `task/terraform/least_privilege_deployer_iam` (sixth task, static: parses HCL with python-hcl2, no Terraform run; base `infra/terraform-harness`) and set `reviewed_by_owner: true` when approved. | Owner | Branch pushed, PR to open |
 | T9 | 🟡 | Real pilot (`run_eval.py ... --limit-trials 1`) needs the owner's keys and model IDs in `config/models.toml` (empty and disabled). Dry run of the terraform domain passes in both fake modes (branch `infra/terraform-dry-run-outputs` adds the fake outputs the dry run needs). | Owner | Waiting |
 | T10 | 🟡 | Task 6 depends on `python-hcl2==8.1.4` and `lark==1.3.1` (`requirements-terraform.txt`); `tasks/terraform/domain.json` now requires module `hcl2`, so a machine without it skips the whole terraform domain. | Agent | Done in the task branch |
->>>>>>> origin/task/terraform/least_privilege_deployer_iam
 
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
