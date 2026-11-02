@@ -96,7 +96,7 @@ def test_output_cap_minimums_by_effort(effort, tokens, ok, tmp_path):
 
 
 def test_meta_muse_needs_base_url_and_a_known_protocol(tmp_path):
-    base = dict(provider="meta_muse", model_id="muse-x", auth={"env": ["META_MUSE_API_KEY"]})
+    base = dict(provider="meta_muse", model_id="muse-x", auth={"env": ["MODEL_API_KEY"]})
     msg = error_text(doc_with(**base), tmp_path)
     assert "base_url" in msg and "protocol" in msg
     bad = doc_with(**base, endpoint={"base_url": "https://example.invalid/v1", "protocol": "grpc", "region": None})
@@ -106,7 +106,7 @@ def test_meta_muse_needs_base_url_and_a_known_protocol(tmp_path):
         assert load(good, tmp_path).models[0].protocol == protocol
 
 
-@pytest.mark.parametrize("provider", ["vertex_claude", "vertex_gemini"])
+@pytest.mark.parametrize("provider", ["vertex_gemini"])
 def test_vertex_needs_a_region_given_directly_or_as_an_env_reference(provider, tmp_path):
     assert "region" in error_text(doc_with(provider=provider), tmp_path)
     ok = doc_with(provider=provider, endpoint={"base_url": None, "protocol": None, "region": "env:GOOGLE_CLOUD_LOCATION"})
@@ -150,7 +150,7 @@ def test_provider_budgets_are_read(tmp_path):
 def test_committed_example_is_placeholders_only_and_fully_disabled():
     cfg = yaml.safe_load((ROOT / "config" / "models.example.yaml").read_text(encoding="utf-8"))
     providers = {m["provider"] for m in cfg["models"]}
-    assert providers == {"anthropic", "openai", "vertex_claude", "vertex_gemini", "meta_muse"}
+    assert providers == {"anthropic", "openai", "vertex_gemini", "meta_muse"}
     for m in cfg["models"]:
         assert m["enabled"] is False
         assert str(m["model_id"]).startswith("<"), "model ids must be placeholders"
@@ -169,3 +169,7 @@ def test_env_example_has_names_only():
         if line.strip() and not line.startswith("#"):
             name, _, value = line.partition("=")
             assert name.isupper() and value.strip() == "", line
+
+
+def test_vertex_claude_is_not_a_provider_because_claude_runs_on_the_anthropic_api(tmp_path):
+    assert "provider" in error_text(doc_with(provider="vertex_claude"), tmp_path)

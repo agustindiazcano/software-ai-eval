@@ -119,7 +119,7 @@ def test_truncated_trial_is_a_failure_with_its_own_verdict(toy_root, capsys):
     "provider,stop,expected",
     [("anthropic", "max_tokens", True), ("anthropic", "end_turn", False), ("openai", "length", True),
      ("openai", "stop", False), ("vertex_gemini", "MAX_TOKENS", True), ("vertex_gemini", "STOP", False),
-     ("vertex_claude", "max_tokens", True), ("meta_muse", "length", True), ("anthropic", None, False)],
+     ("meta_muse", "length", True), ("anthropic", None, False)],
 )
 def test_truncation_is_read_from_the_stop_reason(provider, stop, expected):
     assert run_eval.is_truncated(provider, stop) is expected

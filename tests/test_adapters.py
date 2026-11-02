@@ -30,7 +30,7 @@ def keys(obj):
 
 
 MUSE = dict(base_url="https://muse.example.invalid/v1", protocol="responses")
-PROVIDERS = [("anthropic", {}), ("openai", {}), ("vertex_claude", {}), ("vertex_gemini", {}), ("meta_muse", MUSE)]
+PROVIDERS = [("anthropic", {}), ("openai", {}), ("vertex_gemini", {}), ("meta_muse", MUSE)]
 
 
 @pytest.mark.parametrize("name,extra", PROVIDERS)
@@ -53,12 +53,6 @@ def test_anthropic_payload_and_effort_mapping():
     assert "output_config" not in adapters.AnthropicProvider(spec("anthropic", effort=None)).build_payload("x")
 
 
-def test_vertex_claude_uses_the_anthropic_payload():
-    a = adapters.AnthropicProvider(spec("anthropic")).build_payload("hello")
-    v = adapters.VertexClaudeProvider(spec("vertex_claude")).build_payload("hello")
-    assert a == v
-
-
 def test_openai_uses_the_responses_api_shape():
     body = adapters.OpenAIProvider(spec("openai", effort="high", max_tokens=32768)).build_payload("hello")
     assert body == {"model": "pinned-id-1", "input": "hello", "max_output_tokens": 32768, "reasoning": {"effort": "high"}}
@@ -71,17 +65,35 @@ def test_gemini_maps_effort_to_thinking_level():
                     "config": {"max_output_tokens": 16384, "thinking_config": {"thinking_level": "low"}}}
 
 
+def test_there_is_no_vertex_claude_provider():
+    assert set(adapters.PROVIDERS) == {"anthropic", "openai", "vertex_gemini", "meta_muse"}
+    assert not hasattr(adapters, "VertexClaudeProvider")
+
+
+def test_meta_muse_reads_its_key_from_the_variable_meta_documents():
+    assert adapters.MetaMuseProvider.required_env == ("MODEL_API_KEY",)
+
+
 @pytest.mark.parametrize(
     "protocol,path,expected",
-    [("responses", "/responses", {"model", "input", "max_output_tokens", "reasoning_effort"}),
-     ("chat_completions", "/chat/completions", {"model", "messages", "max_tokens", "reasoning_effort"}),
+    [("responses", "/responses", {"model", "input", "max_output_tokens", "reasoning"}),
+     ("chat_completions", "/chat/completions", {"model", "messages", "max_completion_tokens", "reasoning_effort"}),
      ("messages", "/messages", {"model", "max_tokens", "messages", "reasoning_effort"})],
 )
 def test_meta_muse_payload_follows_the_configured_protocol(protocol, path, expected):
     p = adapters.MetaMuseProvider(spec("meta_muse", base_url="https://muse.example.invalid/v1/", protocol=protocol))
-    assert set(p.build_payload("hello")) == expected
-    assert p.build_payload("hello")["reasoning_effort"] == "medium"
+    body = p.build_payload("hello")
+    assert set(body) == expected
     assert p.url() == "https://muse.example.invalid/v1" + path
+
+
+def test_meta_muse_effort_is_nested_for_responses_and_flat_for_chat_completions():
+    resp = adapters.MetaMuseProvider(spec("meta_muse", base_url="https://x.invalid/v1", protocol="responses"))
+    chat = adapters.MetaMuseProvider(spec("meta_muse", base_url="https://x.invalid/v1", protocol="chat_completions"))
+    assert resp.build_payload("hello")["reasoning"] == {"effort": "medium"}
+    assert chat.build_payload("hello")["reasoning_effort"] == "medium"
+    assert "reasoning" not in adapters.MetaMuseProvider(
+        spec("meta_muse", base_url="https://x.invalid/v1", protocol="responses", effort=None)).build_payload("hello")
 
 
 # ------------------------------------------------------------------ responses
