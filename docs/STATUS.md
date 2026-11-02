@@ -50,7 +50,11 @@ One row per task. States: **rationale written**, **tests green**, **verified by 
 | MC-T3, MC-T11, AF-C6 | async_backends | no | no | no | no | no |
 >>>>>>> origin/task/delivery_gates/merge_gate_verdict
 | QW-C1, QW-C2, QW-C4 | windfarm_qaoa | no | no | no | no | no |
+<<<<<<< HEAD
 | QW-C2 qubo_to_ising | windfarm_qaoa | yes | yes (47 tests) | yes (Python 3.12.4, Qiskit 2.5.2) | yes | no |
+=======
+| QW-C1 wake_qubo_from_latlon | windfarm_qaoa | yes | yes (52 tests) | yes (Python 3.12.4) | yes | no |
+>>>>>>> origin/task/windfarm_qaoa/wake_qubo_from_latlon
 
 ## Work items (not tasks)
 
