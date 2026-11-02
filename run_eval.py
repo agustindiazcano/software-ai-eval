@@ -43,6 +43,7 @@ from adapters import (  # noqa: E402,F401
     PROVIDERS, AnthropicProvider, Completion, MetaMuseProvider, NotConfigured, OpenAIProvider, Provider,
     ProviderHTTPError, VertexGeminiProvider, redact_text,
 )
+import envfile  # noqa: E402
 from budget import BudgetGuard, group_of  # noqa: E402
 from modelcfg import ConfigError, ModelSpec, load_config  # noqa: E402
 
@@ -433,6 +434,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     root = Path(args.root)
+    envfile.load_env_file(root / ".env")
     run_id = args.run_id or dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     domains = [d for d in (args.domain or "").split(",") if d] or None
     try:

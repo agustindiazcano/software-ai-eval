@@ -1,5 +1,6 @@
 """The harness reads credentials from environment variables; `.env` is loaded into them without overriding."""
 
+import contextlib
 import os
 
 import envfile
@@ -50,7 +51,8 @@ def test_the_returned_list_holds_names_never_values(tmp_path, monkeypatch):
 def test_both_entry_points_load_the_dotenv_from_their_root(tmp_path, monkeypatch):
     seen = []
     monkeypatch.setattr(envfile, "load_env_file", lambda path: seen.append(str(path)) or [])
-    run_eval.main(["--root", str(tmp_path), "--regrade", str(tmp_path / "none.jsonl")])
+    with contextlib.suppress(OSError):  # the regrade file does not exist; only the load order matters
+        run_eval.main(["--root", str(tmp_path), "--regrade", str(tmp_path / "none.jsonl")])
     check_models.main(["--config", str(tmp_path / "none.yaml"), "--all"])
     assert any(p.endswith(".env") and str(tmp_path) in p for p in seen), seen
     assert len(seen) >= 2

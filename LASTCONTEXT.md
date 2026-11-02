@@ -63,6 +63,8 @@ All feature branches are merged into `main`. Remote and local branches and the `
 
 - Model facts of 2026-11-02 (Vertex checked with minimal real calls, Meta from its docs) are in `docs/MODELS.md`; `config/models.yaml` (git-ignored) is filled from them. Nothing was run on the eval itself: the owner runs the access check and the pilot.
 
+- `.env` is loaded by `envfile.py` (branch `feat/load-env-file`, stacked on `docs/model-facts`): the keys go in the git-ignored `.env`, names listed in `.env.example`.
+
 ## Next step
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).

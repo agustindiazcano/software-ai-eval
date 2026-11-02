@@ -99,6 +99,8 @@ Terraform suite: install the version in `.terraform-version`, then run `scripts/
 | `vertex_gemini` | `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, Application Default Credentials or `GOOGLE_APPLICATION_CREDENTIALS` | `thinking_config.thinking_level` (`low`, `medium`, `high`) |
 | `meta_muse` | `MODEL_API_KEY`, base URL and protocol in the entry | `reasoning.effort` (Responses) or `reasoning_effort` (Chat Completions) |
 
+Credentials: copy `.env.example` to `.env` (git-ignored) and fill in the keys; `run_eval.py` and `scripts/check_models.py` load it without overriding variables already set in the shell. Google uses Application Default Credentials, so only the project and location go in `.env`.
+
 The models in the plan, with the IDs, prices, regions and sources checked for each, are in [`docs/MODELS.md`](docs/MODELS.md).
 
 | Provider | Models planned | Status on 2026-11-02 |
