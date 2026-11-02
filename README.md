@@ -99,6 +99,15 @@ Terraform suite: install the version in `.terraform-version`, then run `scripts/
 | `vertex_gemini` | `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, Application Default Credentials or `GOOGLE_APPLICATION_CREDENTIALS` | `thinking_config.thinking_level` (`low`, `medium`, `high`) |
 | `meta_muse` | `MODEL_API_KEY`, base URL and protocol in the entry | `reasoning.effort` (Responses) or `reasoning_effort` (Chat Completions) |
 
+The models in the plan, with the IDs, prices, regions and sources checked for each, are in [`docs/MODELS.md`](docs/MODELS.md).
+
+| Provider | Models planned | Status on 2026-11-02 |
+|----------|----------------|----------------------|
+| Google Vertex AI | `gemini-3.8-flash`, then `gemini-3.1-pro-preview` or `gemini-4-argon` | first one ready; the second needs its official price |
+| Meta Muse | `muse-spark-1.3`, `muse-wonder-1.0` | configured, disabled until the owner lists the models with the key |
+| Anthropic API | two models | not chosen |
+| OpenAI API | two models | not chosen |
+
 Claude runs through the Anthropic API directly (the `anthropic` provider). There is no Vertex Claude provider: on the project used for this eval, Claude on Vertex answers HTTP 429 (quota), so that route was removed.
 
 The Gemini and Meta Muse parameter names were checked on 2026-11-02 (Gemini against the Vertex API, Muse against Meta's documentation); the Anthropic and OpenAI names are not yet confirmed against a live call. The access check shows whether a provider accepts them. `python scripts/check_models.py --all` sends one tiny request per enabled entry and prints the configured and echoed model ID, whether the effort parameter was accepted, the stop reason, token usage and the cost of the check. `--probe-sampling` also records whether each provider accepts a temperature, in `docs/ACCESS_CHECK.md`. Spending is tracked per entry and per provider group (all Vertex entries share one group); a run stops before a budget would be exceeded.

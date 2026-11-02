@@ -1,6 +1,7 @@
 """Configuration schema and validation. No provider is contacted."""
 
 import copy
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -159,9 +160,10 @@ def test_committed_example_is_placeholders_only_and_fully_disabled():
     modelcfg.load_config(ROOT / "config" / "models.example.yaml")  # validates without errors
 
 
-def test_the_filled_config_is_git_ignored_and_absent():
+def test_the_filled_config_is_git_ignored_and_never_tracked():
     assert "config/models.yaml" in (ROOT / ".gitignore").read_text(encoding="utf-8")
-    assert not (ROOT / "config" / "models.yaml").exists()
+    tracked = subprocess.run(["git", "ls-files", "config/models.yaml"], cwd=ROOT, capture_output=True, text=True)
+    assert tracked.stdout.strip() == ""
 
 
 def test_env_example_has_names_only():

@@ -49,8 +49,8 @@ Reading:
 |---|---|---|
 | Anthropic | `output_config.effort` (`low`, `medium`, `high`, higher levels exist) | Thinking tokens bill as output and count toward `max_tokens` |
 | OpenAI | `reasoning_effort` or `reasoning.effort` | Reasoning tokens bill as output and count toward the output cap |
-| Google Gemini 3 | `thinking_level` | Billed as output; set an explicit output cap |
-| Meta Muse | `reasoning_effort` | Billed as output and counted toward the cap |
+| Google Gemini 3 | `thinking_level` (`LOW`, `MEDIUM`, `HIGH`; `MINIMAL` returns 400 on `gemini-3.8-flash`) [checked on Vertex 2026-11-02] | Billed as output; set an explicit output cap |
+| Meta Muse | `reasoning.effort` (Responses) or `reasoning_effort` (Chat Completions) [official 2026-11-02] | Billed as output and counted toward the cap |
 
 Rules:
 - Pin `medium` explicitly for every model so default-effort differences do not leak in (defaults differ between models). The meaning of `medium` differs by provider, so report it as a provider-specific setting, never as the same compute.
@@ -67,8 +67,11 @@ Rules:
 | claude-fable-5-1 | 10 / 50 | [tracker] |
 | claude-haiku-5-5 | not confirmed | [unverified] the 0.10 / 0.50 figure in the agent draft has one blog source and equals the OpenAI small-model price; one tracker lists Haiku 4.5 at 1 / 5. Check before use. |
 | gpt-6.1-sol, gpt-6-luna, gpt-6-astra | 2 / 10, 0.10 / 0.50, 10 / 50 | [unverified] blog sources |
-| gemini-3.1-pro-preview | 2 / 12 | [unverified] |
-| muse-spark-1.3 (Standard) | 1.25 / 4.25 | [unverified] via a third-party doc page |
+| gemini-3.1-pro-preview | not established | ID answers on Vertex `global` [checked 2026-11-02]; the 2 / 12 figure is [unverified] |
+| gemini-3.8-flash | 0.75 / 3.75 until 2026-12-31, then 1.50 / 7.50 | [docs] Vertex pricing page, search snippet 2026-11-02; ID answers on `global` [checked] |
+| gemini-4-argon | not established | ID answers on `global` [checked 2026-11-02]; trackers disagree |
+| muse-spark-1.3 (Standard) | 1.25 / 4.25 (cached 0.15) | [official] `dev.meta.ai/docs/pricing-rate-limits`, read 2026-11-02 |
+| muse-wonder-1.0 (Standard, preview) | 4.00 / 20.00 (cached 0.20) | [official] same page |
 
 Model IDs and prices are filled in the harness config only after the owner confirms them on the official pages. Pin version IDs, never aliases.
 
@@ -92,8 +95,8 @@ Pilot: one trial of the three highest-ranked tasks per model, at `medium` and `h
 ## 7. Availability and terms
 
 Meta Muse and Vertex:
-- Muse is documented as an API with fixed model IDs and Standard and Contributor modes [unverified at source]. Use Standard only. Contributor mode trains on prompts, and the tasks must stay private until the deadline.
-- Owner checks: what the 150 Meta credits are denominated in and whether the other hackathon restricts using them here; whether the needed Claude model is enabled in the Vertex Model Garden of the owner's project, and whether the owner's Google Cloud credits cover partner models.
+- Muse is documented as an API with fixed model IDs and Standard and Contributor modes [official, `dev.meta.ai/docs`, read 2026-11-02; no call made]. Use Standard only. Contributor mode trains on prompts, and the tasks must stay private until the deadline.
+- Owner checks: what the 150 Meta credits are denominated in and whether the other hackathon restricts using them here; whether the owner's Google Cloud credits cover partner models. Resolved on 2026-11-02: Claude on Vertex answers HTTP 429 (quota) with the owner's project, so Claude runs through the Anthropic API directly and the `vertex_claude` provider was removed.
 - Use paid tiers for Google as well. Unpaid quota uses prompts for product improvement.
 
 Terms on outputs, Anthropic [official, `anthropic.com/legal/commercial-terms`, version effective 17 June 2025, check the live page]:
@@ -115,9 +118,9 @@ Decision: `results/` and `transcripts/` ship in the ZIP, no exceptions by choice
 
 ## 9. Unverified list
 
-- Sampling rules for OpenAI, Gemini 3 and Muse at source.
+- Sampling rules for OpenAI and Gemini 3 at source (Muse: `temperature` and `top_p` are optional per `dev.meta.ai/docs`, 2026-11-02).
 - All non-Anthropic prices and the Haiku 5.5 price.
 - Effort parameter names and allowed values per provider.
 - Output-token counts and effort multipliers for this eval's tasks.
 - Completeness and correctness of `scripts/power_sim.py`.
-- Output terms of OpenAI, Google and Meta at source.
+- Output terms of OpenAI, Google and Meta at source, and each provider's clause on publishing benchmark results (none read; see `docs/MODELS.md` section 6).
