@@ -68,8 +68,8 @@ Rules:
 | claude-haiku-5-5 | not confirmed | [unverified] the 0.10 / 0.50 figure in the agent draft has one blog source and equals the OpenAI small-model price; one tracker lists Haiku 4.5 at 1 / 5. Check before use. |
 | gpt-6.1-sol, gpt-6-luna, gpt-6-astra | 2 / 10, 0.10 / 0.50, 10 / 50 | [unverified] blog sources |
 | gemini-3.1-pro-preview | not established | ID answers on Vertex `global` [checked 2026-11-02]; the 2 / 12 figure is [unverified] |
-| gemini-3.8-flash | 0.75 / 3.75 until 2026-12-31, then 1.50 / 7.50 | [docs] Vertex pricing page, search snippet 2026-11-02; ID answers on `global` [checked] |
-| gemini-4-argon | not established | ID answers on `global` [checked 2026-11-02]; trackers disagree |
+| gemini-3.8-flash | 0.75 / 3.75 until 2026-12-31, then 1.50 / 7.50 (cached 0.075) | [docs] owner paste of the Gemini API table 2026-11-02, same figures in a Vertex snippet; ID answers on `global` [checked] |
+| gemini-4-argon | 2.00 / 10.00 until 2026-11-30, then 4.00 / 20.00 (cached 0.10) | [docs] owner paste of the Gemini API table 2026-11-02, not confirmed on the Vertex page; ID answers on `global` [checked]; second Gemini by owner decision |
 | muse-spark-1.3 (Standard) | 1.25 / 4.25 (cached 0.15) | [official] `dev.meta.ai/docs/pricing-rate-limits`, read 2026-11-02 |
 | muse-wonder-1.0 (Standard, preview) | 4.00 / 20.00 (cached 0.20) | [official] same page |
 

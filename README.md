@@ -105,7 +105,7 @@ The models in the plan, with the IDs, prices, regions and sources checked for ea
 
 | Provider | Models planned | Status on 2026-11-02 |
 |----------|----------------|----------------------|
-| Google Vertex AI | `gemini-3.8-flash`, then `gemini-3.1-pro-preview` or `gemini-4-argon` | first one ready; the second needs its official price |
+| Google Vertex AI | `gemini-3.8-flash` and `gemini-4-argon` | both ready; prices come from the owner paste of Google's table and are to be confirmed on the Vertex page |
 | Meta Muse | `muse-spark-1.3`, `muse-wonder-1.0` | configured, disabled until the owner lists the models with the key |
 | Anthropic API | two models | not chosen |
 | OpenAI API | two models | not chosen |

@@ -9,11 +9,14 @@ Labels: **checked** = confirmed by a real call or on the provider's own page on 
 | Provider | Entry in the plan | Model ID | Config entry | Status |
 |----------|-------------------|----------|--------------|--------|
 | Google Vertex AI | Gemini, first run | `gemini-3.8-flash` | `vertex-gemini-3-8-flash-medium` (enabled) | ready to run |
-| Google Vertex AI | Gemini, second model | `gemini-3.1-pro-preview` or `gemini-4-argon` (owner chooses) | `vertex-gemini-3-1-pro-medium`, `vertex-gemini-4-argon-medium` (disabled) | blocked: official price not established |
+| Google Vertex AI | Gemini, second model | `gemini-4-argon` (chosen by the owner) | `vertex-gemini-4-argon-medium` (enabled) | ready to run; price to confirm on the Vertex page |
+| Google Vertex AI | not chosen | `gemini-3.1-pro-preview` | `vertex-gemini-3-1-pro-medium` (disabled) | kept as an option; price not established |
 | Meta Muse | Spark | `muse-spark-1.3` | `meta-muse-spark-1-3-medium` (disabled) | blocked: owner lists models with the key first |
 | Meta Muse | Wonder | `muse-wonder-1.0` | `meta-muse-wonder-1-0-medium` (disabled) | blocked: same |
 | Anthropic API | two models | not chosen | not in `config/models.yaml` | blocked: owner confirms IDs and prices |
 | OpenAI API | two models | not chosen | not in `config/models.yaml` | blocked: owner confirms IDs and prices |
+
+Argon's intro price ends on 2026-11-30 and the hackathon deadline is 2026-11-09, so the runs fall in the cheaper period; the 3.8 Flash intro price lasts to 2026-12-31. Report the price period with every cost figure.
 
 Claude runs through the Anthropic API directly. There is no Vertex Claude provider: with this Google Cloud project, `claude-haiku-4-5` and `claude-sonnet-5` on Vertex answered HTTP 429 (quota exceeded) on 2026-11-02.
 
@@ -27,17 +30,17 @@ Authentication: Application Default Credentials (`gcloud auth application-defaul
 | Location | `global` works; `us-central1` returns 404 (checked) | `global` works (checked) | `global` works (checked); docs also list `us` and `eu` |
 | Answered a minimal call | yes (checked) | yes (checked) | yes (checked) |
 | ID echoed by the API | `gemini-3.8-flash` (checked) | `gemini-3.1-pro-preview` (checked) | `gemini-4-argon` (checked) |
-| Price per 1M tokens, input | 0.75 (docs) until 2026-12-31, then 1.50 | not established | not established |
-| Price per 1M tokens, output | 3.75 (docs) until 2026-12-31, then 7.50 | not established | not established |
-| Price, cached input | not established | not established | not established |
-| Price source | https://cloud.google.com/vertex-ai/generative-ai/pricing, 2026-11-02 (search snippet; the full table could not be read) | third-party trackers list 2.00 / 12.00, unverified | trackers disagree (2.00 / 10.00 and 4 / 20) |
+| Price per 1M tokens, input | 0.75 until 2026-12-31, then 1.50 (docs) | not established | 2.00 until 2026-11-30, then 4.00 (docs) |
+| Price per 1M tokens, output (thinking included) | 3.75 until 2026-12-31, then 7.50 (docs) | not established | 10.00 until 2026-11-30, then 20.00 (docs) |
+| Price, cached input | 0.075 until 2026-12-31, then 0.15 (docs) | not established | 0.10 until 2026-11-30, then 0.20; implicit caching only (docs) |
+| Price source | Pricing table pasted by the owner on 2026-11-02, in the format of the Gemini API page (`ai.google.dev/gemini-api/docs/pricing`); the input and output figures also matched a Vertex pricing snippet. The Vertex page full table was not read | third-party trackers list 2.00 / 12.00, unverified | same owner paste; not confirmed on the Vertex page. Not available on the free tier |
 | Effort parameter | `thinking_config.thinking_level`: `LOW`, `MEDIUM` (default), `HIGH` (checked) | same parameter; full value list not established | same parameter; `LOW`, `MEDIUM` (default), `HIGH` (docs) |
 | Rejected | `MINIMAL` returns 400 (checked) | not established | `MINIMAL` and `thinking_budget` return 400 (docs) |
 | Thinking | always on (about 57 thinking tokens on a one-word reply) | on by default (about 59) | none reported on the minimal call |
 | Maximum output tokens | 65,536 (docs); context 1,048,576 | 65,536 (docs) | 1,048,576 shared with input; a synchronous request returns up to 65,536 (docs) |
 | Rate limits | not established | not established | not established |
 | Release state | generally available (docs) | preview, no retirement date given | not established |
-| Config entry | `vertex-gemini-3-8-flash-medium`, `-high` | `vertex-gemini-3-1-pro-medium` | `vertex-gemini-4-argon-medium` |
+| Config entry | `vertex-gemini-3-8-flash-medium` (enabled), `-high` (disabled) | `vertex-gemini-3-1-pro-medium` (disabled) | `vertex-gemini-4-argon-medium` (enabled) |
 
 How the Vertex facts were checked: one subagent made about ten minimal calls ("Reply with the single word: ok", tiny output cap) with the `google-genai` client in Vertex mode, three models answering, four effort levels tried and three partner-model calls refused; estimated cost under 0.01 USD in total. A `gemini-4-argon-cyber-permissive` variant exists on an allowlist programme and was not tested.
 
@@ -107,7 +110,7 @@ No provider's clause on publishing comparative benchmark results has been read. 
 | # | Step | Command or action |
 |---|------|-------------------|
 | 1 | Credentials | `gcloud auth application-default login`; set `GOOGLE_CLOUD_PROJECT=project-e0ad10c9-0b2f-4dc0-ac6` and `GOOGLE_CLOUD_LOCATION=global` |
-| 2 | Access check, one tiny call | `python scripts/check_models.py --model vertex-gemini-3-8-flash-medium` |
+| 2 | Access check, one tiny call per model | `python scripts/check_models.py --model vertex-gemini-3-8-flash-medium --model vertex-gemini-4-argon-medium` |
 | 3 | Pilot, one trial per task | `python run_eval.py --domain <domain> --limit-trials 1 --include-unreviewed` |
 | 4 | Read the projection, then confirm | add `--confirm` once the cost and the truncation count look right |
 | 5 | Paste any adapter error | the exact message, without keys, so the adapter can be fixed |
