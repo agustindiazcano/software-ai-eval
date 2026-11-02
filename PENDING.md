@@ -61,7 +61,12 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | 21 | 🟡 | 6.4 Submission skeleton in `docs/submission/` (`README_SKELETON.md`, `VIDEO_OUTLINE.md`, `DESCRIPTION.md`, `CHECKLIST.md`) with structure tests. No result claims; owner sections marked TODO(owner). Owner: review the checklist wording. | Agent / Owner | scaffold | Done, PR open |
 >>>>>>> origin/docs/submission-skeleton
 | 22 | 🟢 | Owner actions from the handoff: fill `config/models.yaml`, run `check_models.py` and the pilot, review every `REVIEW.md`, run the blind tests, verify prices and sampling rules on official pages, write the owner README sections, re-read the event page and rules on 8 Nov, check the video link opens without permission and has audio. | Owner | various | Waiting |
+<<<<<<< HEAD
 | 23 | 🟡 | Style pass: no em dashes, no emojis and none of the banned words in shipped files (README, PROVENANCE, NOTES, REVIEW, task prompts, `docs/EVAL_PROTOCOL.md`). `scripts/check_style.py` added with tests and a CI step; the 16 files in scope pass. PR open, owner review pending. | Agent | none | Done, PR open |
+=======
+| 23 | 🟡 | Style pass: no em dashes, no emojis and none of the banned words in shipped files (README, PROVENANCE, NOTES, REVIEW, task prompts, `docs/EVAL_PROTOCOL.md`). Add a check script to CI. | Agent | none | Not started |
+| 24 | 🟡 | Task AF-C7 `is_newer_commit` built on branch `task/delivery_gates/is_newer_commit` (merges `infra/precheck-allowed-names`). Not pushed. Owner review: `tasks/delivery_gates/is_newer_commit/REVIEW.md` (grade takes about 67 s on Windows; needs `git`). Remaining delivery_gates: AF-C2. | Owner | 1 | Built, review open |
+>>>>>>> origin/task/delivery_gates/is_newer_commit
 | 16 | ⚪ | Write the README TODO(owner) sections (expertise, results, cost, failure analysis, hot take, AI use). | Owner | 14 | Not started |
 | 17 | ⚪ | Record the video (up to 5 min), fill in the description, build the ZIP with `scripts/package_zip.py`, upload before 2026-11-09 05:15 GMT. | Owner | 16 | Not started |
 

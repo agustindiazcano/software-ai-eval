@@ -21,6 +21,13 @@ Last updated: 2026-11-01
 - Model configuration branch `infra/model-config` is built on top of `infra/protocol`: `modelcfg.py` (schema and validation), `adapters.py` (five providers, no sampling parameters, effort mapping, usage and stop-reason parsing), `budget.py` (entry and provider-group caps), `scripts/check_models.py`, `config/models.example.yaml`. `config/models.toml` and `prices.toml` are removed; prices live in each entry. The effort parameter names (`output_config.effort`, `reasoning.effort`, `thinking_level`, `reasoning_effort`) and the Meta Muse wire formats are from the owner brief and unverified; the owner runs the access check.
 - No model has been run. There are no results.
 
+## Update 2026-11-01 (AF-C7)
+
+- `task/delivery_gates/is_newer_commit` (worktree `../software-ai-eval-nc`, not pushed): grader builds a real git history (`graders/delivery_gates/is_newer_commit_world.py`), injects `run_git`, records calls; 81 hidden cases; reference, 3 alternatives, 9 wrong solutions; `verification.txt` reproduces all 5 claims; 20/20 reference runs, mean 67 s on Windows. Merges `infra/precheck-allowed-names`. `reviewed_by_owner` false.
+- Local unpushed branches: infra/style-check, docs/provenance-table, docs/submission-skeleton, infra/precheck-allowed-names, task/delivery_gates/{merge_gate_verdict,mutation_report_validity,is_newer_commit}. The owner has not said yes to push.
+- Terraform session (another agent) is updating TF-F notes with cloud evidence; do not touch `tasks/terraform/`.
+- Next: AF-C2, then async_backends (MC-T3, MC-T11, AF-C6) and windfarm_qaoa (QW-C1, QW-C2, QW-C4).
+
 ## Handoff and prompt conflicts
 
 The full handoff is saved in `docs/briefs/handoff.md`; section 6 there defines four pieces of work with no other prompt (blind test, clean-room reproduction, provenance table, submission skeleton). They are tracked as PENDING items 18 to 21.
