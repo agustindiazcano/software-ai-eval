@@ -175,3 +175,32 @@ def test_env_example_has_names_only():
 
 def test_vertex_claude_is_not_a_provider_because_claude_runs_on_the_anthropic_api(tmp_path):
     assert "provider" in error_text(doc_with(provider="vertex_claude"), tmp_path)
+
+
+@pytest.mark.parametrize("field", ["tools", "tool_choice", "web_search", "grounding", "code_execution", "functions"])
+def test_a_tool_field_in_an_entry_is_an_error(field, tmp_path):
+    msg = error_text(doc_with(**{field: ["anything"]}), tmp_path)
+    assert field in msg and "forbidden" in msg
+
+
+def test_tools_policy_must_be_none(tmp_path):
+    assert "tools_policy" in error_text(doc_with(tools_policy="allowed"), tmp_path)
+    assert load(doc_with(tools_policy="none"), tmp_path).models[0].tools_policy == "none"
+
+
+def test_the_default_policy_is_no_tools_and_it_is_recorded_in_the_settings(tmp_path):
+    spec = load(doc_with(), tmp_path).models[0]
+    assert spec.tools_policy == "none"
+    assert spec.settings()["tools"] == "none"
+
+
+def test_every_committed_example_entry_states_the_tools_policy():
+    cfg = yaml.safe_load((ROOT / "config" / "models.example.yaml").read_text(encoding="utf-8"))
+    for m in cfg["models"]:
+        assert m["tools_policy"] == "none"
+
+
+def test_the_readme_states_that_tools_and_search_are_off():
+    text = (ROOT / "README.md").read_text(encoding="utf-8").lower()
+    for phrase in ("no tools", "web search", "code execution", "tools_policy"):
+        assert phrase in text

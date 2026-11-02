@@ -40,6 +40,27 @@ def test_payloads_never_contain_sampling_parameters(name, extra, effort):
     assert not (keys(body) & SAMPLING)
 
 
+TOOL_KEYS = {
+    "tools", "tool_choice", "tool_config", "functions", "function_call", "google_search", "google_search_retrieval",
+    "web_search", "web_search_preview", "grounding", "code_execution", "code_interpreter", "file_search", "retrieval",
+    "mcp", "computer_use",
+}
+
+
+@pytest.mark.parametrize("name,extra", PROVIDERS)
+@pytest.mark.parametrize("effort", ["low", "medium", "high", None])
+@pytest.mark.parametrize("probe", [False, True])
+def test_payloads_never_enable_tools_search_or_code_execution(name, extra, effort, probe):
+    body = adapters.PROVIDERS[name](spec(name, effort=effort, **extra)).build_payload("hello", probe_sampling=probe)
+    assert not (keys(body) & TOOL_KEYS)
+
+
+@pytest.mark.parametrize("protocol", ["responses", "chat_completions", "messages"])
+def test_meta_muse_payload_has_no_tools_on_any_protocol(protocol):
+    p = adapters.MetaMuseProvider(spec("meta_muse", base_url="https://x.invalid/v1", protocol=protocol))
+    assert not (keys(p.build_payload("hello")) & TOOL_KEYS)
+
+
 @pytest.mark.parametrize("name,extra", PROVIDERS)
 def test_the_sampling_probe_is_the_only_way_to_send_temperature(name, extra):
     body = adapters.PROVIDERS[name](spec(name, **extra)).build_payload("hello", probe_sampling=True)
