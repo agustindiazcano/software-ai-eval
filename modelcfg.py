@@ -141,7 +141,7 @@ def validate_entry(raw: dict, providers) -> list[str]:
             bad("missing required field endpoint.base_url")
         if endpoint.get("protocol") not in MUSE_PROTOCOLS:
             bad(f"endpoint.protocol must be one of {list(MUSE_PROTOCOLS)}")
-    if provider in ("vertex_claude", "vertex_gemini") and not endpoint.get("region"):
+    if provider == "vertex_gemini" and not endpoint.get("region"):
         bad("missing required field endpoint.region (a value, or env:VARIABLE_NAME)")
     envs = (raw.get("auth") or {}).get("env") or []
     if not envs:

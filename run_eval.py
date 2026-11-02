@@ -41,7 +41,7 @@ from graders.common import Result  # noqa: E402
 from scripts.scan_secrets import RULES as SECRET_RULES  # noqa: E402
 from adapters import (  # noqa: E402,F401
     PROVIDERS, AnthropicProvider, Completion, MetaMuseProvider, NotConfigured, OpenAIProvider, Provider,
-    ProviderHTTPError, VertexClaudeProvider, VertexGeminiProvider, redact_text,
+    ProviderHTTPError, VertexGeminiProvider, redact_text,
 )
 from budget import BudgetGuard, group_of  # noqa: E402
 from modelcfg import ConfigError, ModelSpec, load_config  # noqa: E402

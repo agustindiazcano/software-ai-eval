@@ -58,7 +58,7 @@ All feature branches are merged into `main`. Remote and local branches and the `
 - Follow `AGENTS.md`: one branch per change, TDD, never merge, push only after the owner says yes, no LLM calls while building, no invented model IDs or prices, no README analysis sections, no words like "honest" in shipped text.
 - Do not copy organizer text or other repositories into the repo. Ideas are rewritten as synthetic material and declared in `PROVENANCE.md`.
 - Conversation with the owner is in Spanish, with Markdown tables and the traffic-light priorities (🔴 🟡 🟢 ⚪). Files are in English.
-- The provider adapters (Anthropic, OpenAI, Vertex Gemini, Vertex Claude) are written from the SDK interfaces and tested with fakes only; they are unverified against the real APIs and pinned SDK versions.
+- The provider adapters (Anthropic, OpenAI, Vertex Gemini, Meta Muse) are tested with fakes only; they are unverified against the real APIs and pinned SDK versions. Claude runs on the Anthropic API directly: the `vertex_claude` provider was removed on 2026-11-02 (Claude on Vertex answers HTTP 429 with the owner's project). Meta Muse reads its key from `MODEL_API_KEY`, sends `reasoning.effort` on the Responses protocol and `max_completion_tokens` on Chat Completions (from dev.meta.ai/docs, no live call yet). Gemini `thinking_level` was checked against Vertex on 2026-11-02.
 - Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
 
 ## Next step

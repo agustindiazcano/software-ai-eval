@@ -4,8 +4,11 @@ Rules for every adapter:
 - The request body never contains sampling parameters. `build_payload(prompt, probe_sampling=True)` adds a
   temperature only for the access check that asks whether a provider accepts it.
 - `effort` maps to the provider's reasoning control (Anthropic `output_config.effort`, OpenAI
-  `reasoning.effort`, Gemini `thinking_level`, Meta Muse `reasoning_effort`). These parameter names come from
-  the owner's brief and are not verified against the providers' documentation yet.
+  `reasoning.effort`, Gemini `thinking_level`, Meta Muse `reasoning.effort` on the Responses protocol and
+  `reasoning_effort` on Chat Completions). Gemini `thinking_level` was checked against the Vertex API on
+  2026-11-02 (LOW, MEDIUM and HIGH accepted, MINIMAL rejected with a 400) and Meta's parameters against
+  dev.meta.ai/docs; the Anthropic and OpenAI names are not verified against a live call yet.
+- Claude runs through the Anthropic API directly (`anthropic` provider). There is no Vertex Claude provider.
 - `complete` returns text, stop reason, input and output tokens (thinking tokens included in the output count
   where the provider bills them as output), reasoning tokens when reported, and the model ID the API echoes.
 - Credentials are read from the environment variable names listed in the entry, and are removed from every
@@ -129,15 +132,6 @@ class AnthropicProvider(Provider):
                           stop_reason=getattr(resp, "stop_reason", None), model_id_echo=getattr(resp, "model", None))
 
 
-class VertexClaudeProvider(AnthropicProvider):
-    required_env = ("GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION")
-
-    def make_client(self):  # pragma: no cover
-        import anthropic
-
-        return anthropic.AnthropicVertex(project_id=self.resolved_project(), region=self.resolved_region())
-
-
 class OpenAIProvider(Provider):
     required_env = ("OPENAI_API_KEY",)
 
@@ -213,7 +207,7 @@ def _default_post(url: str, headers: dict, body: dict, timeout: float):
 class MetaMuseProvider(Provider):
     """Meta Muse over plain HTTP; the wire protocol (responses, chat_completions or messages) is set in config."""
 
-    required_env = ("META_MUSE_API_KEY",)
+    required_env = ("MODEL_API_KEY",)
     PATHS = {"responses": "/responses", "chat_completions": "/chat/completions", "messages": "/messages"}
 
     def url(self) -> str:
@@ -226,10 +220,12 @@ class MetaMuseProvider(Provider):
         if s.protocol == "responses":
             body = {"model": s.model_id, "input": prompt, "max_output_tokens": s.max_tokens}
         elif s.protocol == "chat_completions":
-            body = {"model": s.model_id, "messages": msgs, "max_tokens": s.max_tokens}
+            body = {"model": s.model_id, "messages": msgs, "max_completion_tokens": s.max_tokens}
         else:
             body = {"model": s.model_id, "max_tokens": s.max_tokens, "messages": msgs}
-        if s.effort:
+        if s.effort and s.protocol == "responses":
+            body["reasoning"] = {"effort": s.effort}
+        elif s.effort:
             body["reasoning_effort"] = s.effort
         if probe_sampling:
             body["temperature"] = PROBE_TEMPERATURE
@@ -273,6 +269,5 @@ PROVIDERS: dict[str, type] = {
     "anthropic": AnthropicProvider,
     "openai": OpenAIProvider,
     "vertex_gemini": VertexGeminiProvider,
-    "vertex_claude": VertexClaudeProvider,
     "meta_muse": MetaMuseProvider,
 }
