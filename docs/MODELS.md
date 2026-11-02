@@ -31,6 +31,17 @@ Owner decision 2026-11-02: the eval tests the models, not what they can do with 
 | Vertex AI (Gemini) | Google Search grounding, Google Maps grounding, code execution, function calling | `config` holds only `max_output_tokens` and `thinking_config`; the pricing tables list grounding as a paid add-on, never used |
 | Meta Muse | web search grounding (billed per query), tools on the Responses protocol | no `tools` field |
 
+How each provider documents switching tools off (read on 2026-11-02 from the providers' own pages; the harness relies on omitting every tool field, which is valid for all four):
+
+| Provider | Explicit off switch | Default | Source |
+|----------|--------------------|---------|--------|
+| Anthropic | `tool_choice: {"type": "none"}`; `none` is the default when no `tools` are sent | Web search is added through `tools`, so it is off when absent. An organization admin can also disable it in the Console. Do not add a web search tool: since `web_search_20260209` it runs code execution by itself unless `allowed_callers` is `["direct"]` | platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools and web-search-tool |
+| OpenAI | not established (the docs host refused the automated fetch, HTTP 403) | not established | none read |
+| Gemini (Vertex and API) | not verified verbatim (a summary says `tool_choice` `none` in the Interactions API); the `function_calling_config` mode names were not found | Google Search grounding and code execution are opt-in: they run only when the tool is added. Vertex function-calling and code-execution pages were not read | aistudio.google.com/docs/google-search and code-execution |
+| Meta Muse | none: `tool_choice` accepts only `auto`; `none` returns HTTP 400 | `web_search` and `tool_search` are server-side built-in tools and run only when added to `tools`; search grounding does not exist on Chat Completions | dev.meta.ai/docs/tool-calling and search-grounding |
+
+So the harness never sends `tool_choice` either: for Muse it would be rejected, and for Anthropic `none` is already the default without tools.
+
 Reasoning is not switched off: it stays on and is controlled by the pinned effort (`medium` for the main comparison, `high` for the sanity check), and the reasoning tokens are counted and billed as output. Runs made before this field existed (the pilot and smoke runs of 2026-11-02) do not record it; their request bodies carried no tool field. Whether a provider enables a tool by itself when none is requested is not established.
 
 ## 2. Google Vertex AI (Gemini)
