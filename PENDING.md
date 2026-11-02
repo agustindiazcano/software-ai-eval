@@ -54,7 +54,7 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 | T1 | 🟢 | Merge order and CI: done. PRs #1 to #13 are merged; the mirror script is executable and the terraform CI job builds the mirror. | Done | Done |
 | T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2). | Owner | Waiting |
 | T3 | 🟡 | Re-verify documentation citations in the five `NOTES.md`. | Agent / Owner | Not started |
-| T4 | 🟡 | `scripts/setup_terraform_mirror.sh` uses `python3`, which is missing on this Windows machine; the equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
+| T4 | 🟡 | `scripts/setup_terraform_mirror.sh` no longer needs `python3` (reads the version with `sed`; branch `infra/mirror-script-no-python3`, 2 tests). | Agent | Done, PR open |
 | T5 | 🟢 | Delete merged remote branches and local worktrees (`software-ai-eval-*`). | Owner / Agent | Not started |
 
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
