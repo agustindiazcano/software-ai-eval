@@ -63,10 +63,23 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 
 | # | Priority | Item | Owner | Status |
 |---|:--------:|------|-------|--------|
+<<<<<<< HEAD
 | T1 | 🟢 | Merge order and CI: done. PRs #1 to #13 are merged; the mirror script is executable and the terraform CI job builds the mirror. | Done | Done |
 | T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2). | Owner | Waiting |
 | T3 | 🟡 | Re-verify documentation citations in the five `NOTES.md`. | Agent / Owner | Not started |
 | T4 | 🟡 | `scripts/setup_terraform_mirror.sh` no longer needs `python3` (reads the version with `sed`; branch `infra/mirror-script-no-python3`, 2 tests). | Agent | Done, PR open |
 | T5 | 🟢 | Delete merged remote branches and local worktrees (`software-ai-eval-*`). | Owner / Agent | Not started |
+=======
+| T1 | 🔴 | Review and merge PR #1 (`infra/terraform-harness`, base `infra/scaffold`). | Owner | PR open |
+| T2 | 🔴 | Review PRs #2 to #6 (five task branches, base `infra/terraform-harness`; retarget after T1 merges). | Owner | PRs open |
+| T3 | 🔴 | Review each task and set `reviewed_by_owner: true` (all five are `false`). | Owner | Waiting |
+| T4 | 🟡 | CI terraform job: already installs Terraform and builds the mirror; it failed only because `scripts/setup_terraform_mirror.sh` was committed without the executable bit (fixed in this merge). Watch the next run. | Agent | Fixed, verifying |
+| T5 | 🟡 | Re-verify the documentation citations in the five `NOTES.md` (written from memory). | Agent / Owner | Not started |
+| T6 | 🟡 | `setup_terraform_mirror.sh` uses `python3`, missing on Windows; equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
+| T7 | 🟢 | Merge order: `infra/scaffold` first, then harness, then tasks (`.terraform-version` must match). | Owner | Waiting |
+| T8 | 🔴 | Review PR for `task/terraform/least_privilege_deployer_iam` (sixth task, static: parses HCL with python-hcl2, no Terraform run; base `infra/terraform-harness`) and set `reviewed_by_owner: true` when approved. | Owner | Branch pushed, PR to open |
+| T9 | 🟡 | Real pilot (`run_eval.py ... --limit-trials 1`) needs the owner's keys and model IDs in `config/models.toml` (empty and disabled). Dry run of the terraform domain passes in both fake modes (branch `infra/terraform-dry-run-outputs` adds the fake outputs the dry run needs). | Owner | Waiting |
+| T10 | 🟡 | Task 6 depends on `python-hcl2==8.1.4` and `lark==1.3.1` (`requirements-terraform.txt`); `tasks/terraform/domain.json` now requires module `hcl2`, so a machine without it skips the whole terraform domain. | Agent | Done in the task branch |
+>>>>>>> origin/task/terraform/least_privilege_deployer_iam
 
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
