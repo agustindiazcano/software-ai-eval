@@ -20,6 +20,7 @@ CONSTANTS = {
     "graders.async_backends.judge_fails_closed": ("SCENARIO_TIMEOUT_S", 60),
     "graders.async_backends.mcp_retry_policy": ("SCENARIO_TIMEOUT_S", 60),
     "graders.async_backends.truncated_body_retry": ("SCENARIO_TIMEOUT_S", 90),
+    "graders.async_backends.concurrent_rate_limiter": ("SCENARIO_TIMEOUT_S", 60),
     "graders.delivery_gates.equivalent_mutant_exemptions": ("TIMEOUT_S", 30),
     "graders.delivery_gates.is_newer_commit": ("TIMEOUT_S", 600),
     "graders.delivery_gates.merge_gate_verdict": ("TIMEOUT_S", 30),
