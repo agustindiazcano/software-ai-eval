@@ -150,7 +150,7 @@ def test_openai_completed_response_is_not_truncated():
                   usage=NS(input_tokens=1, output_tokens=2, output_tokens_details=None))
 
     c = adapters.OpenAIProvider(spec("openai"), client=NS(responses=NS(create=create))).complete("p")
-    assert c.stop_reason == "completed" and c.reasoning_tokens == 0 and not run_eval.is_truncated("openai", c.stop_reason)
+    assert c.stop_reason == "completed" and c.reasoning_tokens is None and not run_eval.is_truncated("openai", c.stop_reason)
 
 
 def test_gemini_counts_thinking_tokens_as_output():

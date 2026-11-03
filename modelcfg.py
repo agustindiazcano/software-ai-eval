@@ -25,6 +25,7 @@ SAMPLING_FIELDS = ("temperature", "top_p", "top_k")
 TOOL_FIELDS = ("tools", "tool_choice", "tool_config", "functions", "function_call", "web_search", "google_search",
                "grounding", "code_execution", "code_interpreter", "file_search", "retrieval", "mcp", "computer_use")
 TOOLS_POLICY = "none"
+SEED_PROVIDERS = ("vertex_gemini",)  # the others reject it, deprecate it or do not document it
 FORBIDDEN_FIELDS = SAMPLING_FIELDS + TOOL_FIELDS
 TIERS = ("small", "mid", "frontier")
 ROLES = ("primary", "effort_sanity", "control_extra")
@@ -33,7 +34,7 @@ MUSE_PROTOCOLS = ("responses", "chat_completions", "messages")
 SAMPLING_POLICY = "provider_default_not_sent"
 ALLOWED_FIELDS = {
     "name", "enabled", "provider", "model_id", "tier", "role", "effort", "max_output_tokens", "sampling_policy",
-    "endpoint", "auth", "prices", "budget_usd", "notes", "trials", "not_controllable", "system_prompt", "tools_policy",
+    "endpoint", "auth", "prices", "budget_usd", "notes", "trials", "not_controllable", "system_prompt", "tools_policy", "seed",
 }
 ALIAS = re.compile(r"^(latest|default)$|-latest$", re.IGNORECASE)
 ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
@@ -63,6 +64,7 @@ class ModelSpec:
     notes: str = ""
     sampling_policy: str = SAMPLING_POLICY
     tools_policy: str = TOOLS_POLICY
+    seed: int | None = None
     not_controllable: tuple = ()
     system_prompt: str | None = None
 
@@ -70,9 +72,14 @@ class ModelSpec:
     def label(self) -> str:
         return self.name
 
+    @property
+    def condition(self) -> str:
+        """The isolated condition this entry runs under (no tools, no search): one per effort level."""
+        return f"isolated_{self.effort or 'default'}"
+
     def settings(self) -> dict:
         raw = {"sampling_policy": self.sampling_policy, "tools": self.tools_policy,
-               "max_output_tokens": self.max_tokens, "effort": self.effort, "system_prompt": self.system_prompt}
+               "seed": self.seed, "max_output_tokens": self.max_tokens, "effort": self.effort, "system_prompt": self.system_prompt}
         return {k: ("not controllable" if k in self.not_controllable else v) for k, v in raw.items()}
 
 
@@ -123,6 +130,11 @@ def validate_entry(raw: dict, providers) -> list[str]:
         bad(f"effort {raw['effort']!r} is not one of {list(EFFORTS)} or null")
     if raw.get("sampling_policy", SAMPLING_POLICY) != SAMPLING_POLICY:
         bad(f"sampling_policy must be {SAMPLING_POLICY}")
+    if raw.get("seed") is not None:
+        if not isinstance(raw["seed"], int) or isinstance(raw["seed"], bool) or raw["seed"] < 0:
+            bad("seed must be a non-negative integer")
+        if raw.get("provider") not in SEED_PROVIDERS:
+            bad(f"provider {raw.get('provider')!r} does not take a seed (only {sorted(SEED_PROVIDERS)} do)")
     if raw.get("tools_policy", TOOLS_POLICY) != TOOLS_POLICY:
         bad(f"tools_policy must be {TOOLS_POLICY} (no tools, web search or code execution for any model)")
     if not raw.get("enabled", True):
@@ -162,6 +174,18 @@ def validate_entry(raw: dict, providers) -> list[str]:
     return problems
 
 
+def _check_cap_parity(entries: list) -> None:
+    """Enabled entries at one effort level must share one output cap, so a cap never separates two models."""
+    caps: dict = {}
+    for raw in entries:
+        if raw.get("enabled", True):
+            caps.setdefault(raw.get("effort"), {})[raw["name"]] = raw.get("max_output_tokens")
+    for effort, by_name in caps.items():
+        if len(set(by_name.values())) > 1:
+            listed = ", ".join(f"{n}={v}" for n, v in sorted(by_name.items()))
+            raise ConfigError(f"max_output_tokens differs among enabled entries at effort {effort}: {listed}; use one ceiling")
+
+
 def load_config(path) -> Config:
     import adapters  # imported here: adapters imports this module
 
@@ -183,6 +207,7 @@ def load_config(path) -> Config:
         raise ConfigError("; ".join(problems))
     default_trials = int(doc.get("trials", 3))
     models = []
+    _check_cap_parity(entries)
     for raw in entries:
         ep, au = raw.get("endpoint") or {}, raw.get("auth") or {}
         models.append(ModelSpec(
@@ -191,7 +216,7 @@ def load_config(path) -> Config:
             enabled=bool(raw.get("enabled", True)), base_url=ep.get("base_url"), protocol=ep.get("protocol"), region=ep.get("region"),
             auth_env=tuple(au.get("env") or ()), prices=dict(raw.get("prices") or {}), budget_usd=raw.get("budget_usd"),
             notes=raw.get("notes") or "", sampling_policy=raw.get("sampling_policy", SAMPLING_POLICY),
-            tools_policy=raw.get("tools_policy", TOOLS_POLICY),
+            tools_policy=raw.get("tools_policy", TOOLS_POLICY), seed=raw.get("seed"),
             not_controllable=tuple(raw.get("not_controllable") or ()), system_prompt=raw.get("system_prompt"),
         ))
     return Config(models=models, provider_budgets=dict(doc.get("provider_budgets") or {}), trials=default_trials)

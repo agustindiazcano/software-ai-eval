@@ -131,7 +131,7 @@ def _doc(*entries):
     return {"trials": 3, "models": list(entries)}
 
 
-def test_enabled_entries_at_the_same_effort_must_share_one_output_cap(tmp_path):
+def test_enabled_entries_at_the_same_effort_must_share_one_output_cap(tmp_path, plain):
     from tests.test_model_config import error_text
     from tests.conftest import entry
 
@@ -139,7 +139,7 @@ def test_enabled_entries_at_the_same_effort_must_share_one_output_cap(tmp_path):
     assert "max_output_tokens" in error_text(doc, tmp_path)
 
 
-def test_equal_caps_and_different_efforts_are_accepted(tmp_path):
+def test_equal_caps_and_different_efforts_are_accepted(tmp_path, plain):
     from tests.test_model_config import load
     from tests.conftest import entry
 

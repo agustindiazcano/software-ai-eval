@@ -26,6 +26,9 @@ from dataclasses import dataclass
 from modelcfg import ModelSpec
 
 PROBE_TEMPERATURE = 0.7
+# An explicit timeout lets the Anthropic SDK accept a large max_tokens without streaming; the SDK refuses a
+# non-streaming call whose estimated time is over 10 minutes unless a timeout is given.
+LONG_CALL_TIMEOUT_S = 1800.0
 
 
 class NotConfigured(Exception):
@@ -48,7 +51,7 @@ class Completion:
     input_tokens: int
     output_tokens: int
     stop_reason: str | None = None
-    reasoning_tokens: int = 0
+    reasoning_tokens: int | None = None  # None means the API did not report it, never a zero
     model_id_echo: str | None = None
 
 
@@ -126,10 +129,11 @@ class AnthropicProvider(Provider):
         kwargs = self.build_payload(prompt, probe_sampling)
         if "output_config" in kwargs:
             kwargs["extra_body"] = {"output_config": kwargs.pop("output_config")}
-        resp = self.client().messages.create(**kwargs)
+        resp = self.client().messages.create(timeout=LONG_CALL_TIMEOUT_S, **kwargs)
         text = "".join(b.text for b in resp.content if getattr(b, "text", None) is not None)
         return Completion(text, resp.usage.input_tokens, resp.usage.output_tokens,
-                          stop_reason=getattr(resp, "stop_reason", None), model_id_echo=getattr(resp, "model", None))
+                          stop_reason=getattr(resp, "stop_reason", None), model_id_echo=getattr(resp, "model", None),
+                          reasoning_tokens=_get(resp, "usage", "output_tokens_details", "thinking_tokens"))
 
 
 class OpenAIProvider(Provider):
@@ -138,7 +142,7 @@ class OpenAIProvider(Provider):
     def make_client(self):  # pragma: no cover
         import openai
 
-        return openai.OpenAI()
+        return openai.OpenAI(timeout=LONG_CALL_TIMEOUT_S)
 
     def build_payload(self, prompt: str, probe_sampling: bool = False) -> dict:
         body = {"model": self.spec.model_id, "input": prompt, "max_output_tokens": self.spec.max_tokens}
@@ -155,7 +159,7 @@ class OpenAIProvider(Provider):
             stop = _get(resp, "incomplete_details", "reason", default="incomplete")
         return Completion(
             getattr(resp, "output_text", "") or "", resp.usage.input_tokens, resp.usage.output_tokens,
-            stop_reason=stop, reasoning_tokens=_get(resp, "usage", "output_tokens_details", "reasoning_tokens", default=0),
+            stop_reason=stop, reasoning_tokens=_get(resp, "usage", "output_tokens_details", "reasoning_tokens"),
             model_id_echo=getattr(resp, "model", None),
         )
 
@@ -172,6 +176,8 @@ class VertexGeminiProvider(Provider):
         config = {"max_output_tokens": self.spec.max_tokens}
         if self.spec.effort:
             config["thinking_config"] = {"thinking_level": self.spec.effort}
+        if self.spec.seed is not None:
+            config["seed"] = self.spec.seed
         if probe_sampling:
             config["temperature"] = PROBE_TEMPERATURE
         return {"model": self.spec.model_id, "contents": prompt, "config": config}
@@ -179,11 +185,11 @@ class VertexGeminiProvider(Provider):
     def complete(self, prompt: str, probe_sampling: bool = False) -> Completion:
         resp = self.client().models.generate_content(**self.build_payload(prompt, probe_sampling))
         usage = resp.usage_metadata
-        thoughts = getattr(usage, "thoughts_token_count", 0) or 0
+        thoughts = getattr(usage, "thoughts_token_count", None)
         candidates = getattr(resp, "candidates", None) or []
         finish = getattr(candidates[0], "finish_reason", None) if candidates else None
         finish = getattr(finish, "name", finish)
-        return Completion(resp.text or "", usage.prompt_token_count or 0, (usage.candidates_token_count or 0) + thoughts,
+        return Completion(resp.text or "", usage.prompt_token_count or 0, (usage.candidates_token_count or 0) + (thoughts or 0),
                           stop_reason=str(finish) if finish is not None else None, reasoning_tokens=thoughts,
                           model_id_echo=getattr(resp, "model_version", None))
 
@@ -254,12 +260,12 @@ class MetaMuseProvider(Provider):
             if stop == "incomplete":
                 stop = _get(d, "incomplete_details", "reason", default="incomplete")
             return Completion(text, usage.get("input_tokens", 0), usage.get("output_tokens", 0), stop_reason=stop,
-                              reasoning_tokens=_get(usage, "output_tokens_details", "reasoning_tokens", default=0), model_id_echo=d.get("model"))
+                              reasoning_tokens=_get(usage, "output_tokens_details", "reasoning_tokens"), model_id_echo=d.get("model"))
         if p == "chat_completions":
             choice = (d.get("choices") or [{}])[0]
             return Completion((choice.get("message") or {}).get("content") or "", usage.get("prompt_tokens", 0),
                               usage.get("completion_tokens", 0), stop_reason=choice.get("finish_reason"),
-                              reasoning_tokens=_get(usage, "completion_tokens_details", "reasoning_tokens", default=0), model_id_echo=d.get("model"))
+                              reasoning_tokens=_get(usage, "completion_tokens_details", "reasoning_tokens"), model_id_echo=d.get("model"))
         text = "".join(b.get("text", "") for b in d.get("content", []) if isinstance(b, dict))
         return Completion(text, usage.get("input_tokens", 0), usage.get("output_tokens", 0), stop_reason=d.get("stop_reason"),
                           model_id_echo=d.get("model"))
