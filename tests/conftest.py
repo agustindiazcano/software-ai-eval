@@ -32,7 +32,7 @@ def models_doc():
         "models": [
             entry("fake-a", trials=3),
             entry("disabled-one", enabled=False, model_id=None, prices={"input": None, "output": None}, budget_usd=None),
-            entry("muse", enabled=False, provider="meta_muse", model_id=None, auth={"env": ["META_MUSE_API_KEY"]},
+            entry("muse", enabled=False, provider="meta_muse", model_id=None, auth={"env": ["MODEL_API_KEY"]},
                   prices={"input": None, "output": None}, budget_usd=None),
         ],
     }

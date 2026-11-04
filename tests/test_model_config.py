@@ -1,6 +1,7 @@
 """Configuration schema and validation. No provider is contacted."""
 
 import copy
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -96,7 +97,7 @@ def test_output_cap_minimums_by_effort(effort, tokens, ok, tmp_path):
 
 
 def test_meta_muse_needs_base_url_and_a_known_protocol(tmp_path):
-    base = dict(provider="meta_muse", model_id="muse-x", auth={"env": ["META_MUSE_API_KEY"]})
+    base = dict(provider="meta_muse", model_id="muse-x", auth={"env": ["MODEL_API_KEY"]})
     msg = error_text(doc_with(**base), tmp_path)
     assert "base_url" in msg and "protocol" in msg
     bad = doc_with(**base, endpoint={"base_url": "https://example.invalid/v1", "protocol": "grpc", "region": None})
@@ -106,7 +107,7 @@ def test_meta_muse_needs_base_url_and_a_known_protocol(tmp_path):
         assert load(good, tmp_path).models[0].protocol == protocol
 
 
-@pytest.mark.parametrize("provider", ["vertex_claude", "vertex_gemini"])
+@pytest.mark.parametrize("provider", ["vertex_gemini"])
 def test_vertex_needs_a_region_given_directly_or_as_an_env_reference(provider, tmp_path):
     assert "region" in error_text(doc_with(provider=provider), tmp_path)
     ok = doc_with(provider=provider, endpoint={"base_url": None, "protocol": None, "region": "env:GOOGLE_CLOUD_LOCATION"})
@@ -150,7 +151,7 @@ def test_provider_budgets_are_read(tmp_path):
 def test_committed_example_is_placeholders_only_and_fully_disabled():
     cfg = yaml.safe_load((ROOT / "config" / "models.example.yaml").read_text(encoding="utf-8"))
     providers = {m["provider"] for m in cfg["models"]}
-    assert providers == {"anthropic", "openai", "vertex_claude", "vertex_gemini", "meta_muse"}
+    assert providers == {"anthropic", "openai", "vertex_gemini", "meta_muse"}
     for m in cfg["models"]:
         assert m["enabled"] is False
         assert str(m["model_id"]).startswith("<"), "model ids must be placeholders"
@@ -159,9 +160,10 @@ def test_committed_example_is_placeholders_only_and_fully_disabled():
     modelcfg.load_config(ROOT / "config" / "models.example.yaml")  # validates without errors
 
 
-def test_the_filled_config_is_git_ignored_and_absent():
+def test_the_filled_config_is_git_ignored_and_never_tracked():
     assert "config/models.yaml" in (ROOT / ".gitignore").read_text(encoding="utf-8")
-    assert not (ROOT / "config" / "models.yaml").exists()
+    tracked = subprocess.run(["git", "ls-files", "config/models.yaml"], cwd=ROOT, capture_output=True, text=True)
+    assert tracked.stdout.strip() == ""
 
 
 def test_env_example_has_names_only():
@@ -169,3 +171,36 @@ def test_env_example_has_names_only():
         if line.strip() and not line.startswith("#"):
             name, _, value = line.partition("=")
             assert name.isupper() and value.strip() == "", line
+
+
+def test_vertex_claude_is_not_a_provider_because_claude_runs_on_the_anthropic_api(tmp_path):
+    assert "provider" in error_text(doc_with(provider="vertex_claude"), tmp_path)
+
+
+@pytest.mark.parametrize("field", ["tools", "tool_choice", "web_search", "grounding", "code_execution", "functions"])
+def test_a_tool_field_in_an_entry_is_an_error(field, tmp_path):
+    msg = error_text(doc_with(**{field: ["anything"]}), tmp_path)
+    assert field in msg and "forbidden" in msg
+
+
+def test_tools_policy_must_be_none(tmp_path):
+    assert "tools_policy" in error_text(doc_with(tools_policy="allowed"), tmp_path)
+    assert load(doc_with(tools_policy="none"), tmp_path).models[0].tools_policy == "none"
+
+
+def test_the_default_policy_is_no_tools_and_it_is_recorded_in_the_settings(tmp_path):
+    spec = load(doc_with(), tmp_path).models[0]
+    assert spec.tools_policy == "none"
+    assert spec.settings()["tools"] == "none"
+
+
+def test_every_committed_example_entry_states_the_tools_policy():
+    cfg = yaml.safe_load((ROOT / "config" / "models.example.yaml").read_text(encoding="utf-8"))
+    for m in cfg["models"]:
+        assert m["tools_policy"] == "none"
+
+
+def test_the_readme_states_that_tools_and_search_are_off():
+    text = (ROOT / "README.md").read_text(encoding="utf-8").lower()
+    for phrase in ("no tools", "web search", "code execution", "tools_policy"):
+        assert phrase in text

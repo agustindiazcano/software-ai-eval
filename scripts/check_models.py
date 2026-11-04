@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import adapters  # noqa: E402
+import envfile  # noqa: E402
 import modelcfg  # noqa: E402
 from run_eval import estimate_cost, redact  # noqa: E402
 
@@ -119,6 +120,7 @@ def main(argv=None) -> int:
     ap.add_argument("--probe-sampling", action="store_true", help="also test whether a temperature is accepted")
     ap.add_argument("--doc", default="docs/ACCESS_CHECK.md")
     args = ap.parse_args(argv)
+    envfile.load_env_file(Path(__file__).resolve().parents[1] / ".env")
     if not args.model and not args.all:
         print("choose --model NAME or --all")
         return 2

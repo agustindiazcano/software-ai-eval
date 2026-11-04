@@ -69,7 +69,7 @@ def test_provider_group_budget_is_shared_between_entries():
 
 
 def test_vertex_entries_share_one_group_and_other_providers_do_not():
-    assert budget.group_of("vertex_claude") == budget.group_of("vertex_gemini") == "vertex"
+    assert budget.group_of("vertex_gemini") == "vertex"
     assert budget.group_of("meta_muse") == "meta_muse" and budget.group_of("anthropic") == "anthropic"
 
 

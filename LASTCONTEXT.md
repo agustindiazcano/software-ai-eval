@@ -2,12 +2,27 @@
 
 Latest state of the work, for the next agent session. Update this file every time a task finishes (see `AGENTS.md`). Read it together with `PENDING.md` before doing anything.
 
-Last updated: 2026-11-01
+Last updated: 2026-11-04
+
+## Latest publication update
+
+- The owner authorized pushing all outstanding committed work and opening a PR on 2026-11-04. `infra/publish-pending` integrates `infra/integrate-pending`, Terraform evidence, the older session handoff, and the worktree cleanup record.
+- Untracked results/transcripts and ignored configuration remain local. Existing committed pilot artifacts are retained without edits. No models were called during publication.
+- Seventeen pending refs were pushed without force. PR #16 (`infra/publish-pending` against `main`) contains the outstanding changes: https://github.com/agustindiazcano/software-ai-eval/pull/16. The divergent `docs/framing` tip is backed up as `docs/next-session-handoff`.
+- CI initially failed because the core timeout tests import the windfarm grader, which imports numpy, while core installed shared requirements only. The core job now installs the existing pinned windfarm requirements too. No tests or grader behavior were changed for this fix.
+- Next step: inspect CI on PR #16, resolve any remaining failures, then let the owner review. Never merge it.
+
+## Latest maintenance update
+
+- Worktree cleanup audit: `docs/WORKTREE_CLEANUP.md`. Nineteen clean, remote-backed checkouts were removed; three initially listed checkouts were already absent at recheck. All 22 HEAD commits remain in origin branch history.
+- Initially ten feature checkouts had no remote backup. After owner-authorized publication, five cache-only checkouts were removed. Five feature checkouts (`all`, `cond`, `env`, `models2`, `tools`) remain because they contain untracked or ignored local data. Three directories with broken metadata remain intact. No branches were deleted.
+- The cleanup record is committed on `docs/worktree-cleanup`; the owner subsequently authorized publication, and its commit is included in PR #16. Earlier project-state statements below are historical and were not revalidated by this maintenance task.
 
 ## Where we are
 
 - **Everything is on `main`** (merge commit of PR #13, `cf76981`). Earlier stacked PRs #1 to #12 were merged into their parent branches, so only `docs/plan` had reached `main`; `infra/integrate-all` fixed that (scaffold + protocol + model config + Terraform harness and tasks + first_success_race + dry-run outputs, 364 tests passed and 85 skipped locally). The sections below describe branches that are now merged.
 - Terraform suite (five tasks) is on `main`: `tasks/terraform/{count_to_for_each,unknown_for_each_keys,create_before_destroy_chain,optional_defaults_sensitive,removed_import_migration}`, graders in `graders/terraform/`, references and dry-run outputs in `reference/terraform/`. Task F (Google IAM) is not built. Agent context: `tasks/terraform/AGENT_PROMPT.md`.
+- `infra/mirror-script-no-python3`: `scripts/setup_terraform_mirror.sh` reads the Terraform version with `sed` instead of `python3` (fails on Windows). Tests in `tests/test_setup_terraform_mirror.py`.
 - All tasks have `reviewed_by_owner: false`. No model has been run and there are no results.
 
 - Project: single code-graded eval for the micro1 Eval Hackathon. Deadline 2026-11-09 05:15 GMT.
@@ -19,6 +34,13 @@ Last updated: 2026-11-01
 - Protocol branch `infra/protocol` is built: `docs/EVAL_PROTOCOL.md`, statistics (`scripts/stats.py`), summary tables (`scripts/summarize.py`, replaces `summarize_results.py`), `scripts/select_transcripts.py`, packaging that ships transcripts and results with a 45 MB fallback, and `run_eval.py` with `--pilot`, `--final`, `--regrade`, `--write-manifest`, retries, truncation and infra_error handling. `main` now exists on the remote and is the default branch (base: the first commit).
 - Model configuration branch `infra/model-config` is built on top of `infra/protocol`: `modelcfg.py` (schema and validation), `adapters.py` (five providers, no sampling parameters, effort mapping, usage and stop-reason parsing), `budget.py` (entry and provider-group caps), `scripts/check_models.py`, `config/models.example.yaml`. `config/models.toml` and `prices.toml` are removed; prices live in each entry. The effort parameter names (`output_config.effort`, `reasoning.effort`, `thinking_level`, `reasoning_effort`) and the Meta Muse wire formats are from the owner brief and unverified; the owner runs the access check.
 - No model has been run. There are no results.
+
+## Update 2026-11-01 (AF-C7)
+
+- `task/delivery_gates/is_newer_commit` (worktree `../software-ai-eval-nc`, not pushed): grader builds a real git history (`graders/delivery_gates/is_newer_commit_world.py`), injects `run_git`, records calls; 81 hidden cases; reference, 3 alternatives, 9 wrong solutions; `verification.txt` reproduces all 5 claims; 20/20 reference runs, mean 67 s on Windows. Merges `infra/precheck-allowed-names`. `reviewed_by_owner` false.
+- Local unpushed branches: infra/style-check, docs/provenance-table, docs/submission-skeleton, infra/precheck-allowed-names, task/delivery_gates/{merge_gate_verdict,mutation_report_validity,is_newer_commit}. The owner has not said yes to push.
+- Terraform session (another agent) is updating TF-F notes with cloud evidence; do not touch `tasks/terraform/`.
+- Next: AF-C2, then async_backends (MC-T3, MC-T11, AF-C6) and windfarm_qaoa (QW-C1, QW-C2, QW-C4).
 
 ## Handoff and prompt conflicts
 
@@ -39,7 +61,7 @@ Another agent session worked in the same folder and switched the shared working 
 
 ## Branches
 
-All feature branches are merged into `main`. Remote and local branches and the `software-ai-eval-*` worktrees can be deleted (PENDING T5).
+The earlier blanket cleanup recommendation is superseded by `docs/WORKTREE_CLEANUP.md`. Some current local branch tips are not backed up in origin. Preserve those checkouts and the directories with broken metadata until their contents are reconciled (PENDING T5).
 
 ## Files and what they are
 
@@ -58,20 +80,58 @@ All feature branches are merged into `main`. Remote and local branches and the `
 - Follow `AGENTS.md`: one branch per change, TDD, never merge, push only after the owner says yes, no LLM calls while building, no invented model IDs or prices, no README analysis sections, no words like "honest" in shipped text.
 - Do not copy organizer text or other repositories into the repo. Ideas are rewritten as synthetic material and declared in `PROVENANCE.md`.
 - Conversation with the owner is in Spanish, with Markdown tables and the traffic-light priorities (🔴 🟡 🟢 ⚪). Files are in English.
-- The provider adapters (Anthropic, OpenAI, Vertex Gemini, Vertex Claude) are written from the SDK interfaces and tested with fakes only; they are unverified against the real APIs and pinned SDK versions.
+- The provider adapters (Anthropic, OpenAI, Vertex Gemini, Meta Muse) are tested with fakes only; they are unverified against the real APIs and pinned SDK versions. Claude runs on the Anthropic API directly: the `vertex_claude` provider was removed on 2026-11-02 (Claude on Vertex answers HTTP 429 with the owner's project). Meta Muse reads its key from `MODEL_API_KEY`, sends `reasoning.effort` on the Responses protocol and `max_completion_tokens` on Chat Completions (from dev.meta.ai/docs, no live call yet). Gemini `thinking_level` was checked against Vertex on 2026-11-02.
 - Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
+
+- Model facts of 2026-11-02 (Vertex checked with minimal real calls, Meta from its docs) are in `docs/MODELS.md`; `config/models.yaml` (git-ignored) is filled from them. Nothing was run on the eval itself: the owner runs the access check and the pilot.
+
+- `.env` is loaded by `envfile.py` (branch `feat/load-env-file`, stacked on `docs/model-facts`): the keys go in the git-ignored `.env`, names listed in `.env.example`.
+## Tasks built on branches (2026-11-01)
+
+- `mcp_retry_policy` (MC-T3, async_backends): branch `task/async_backends/mcp_retry_policy`, 17 scenarios, 13 wrong and 2 alternative solutions, 37 tests, about 5 s per grader run (more under load).
+## Tasks built on branches (2026-11-01)
+
+- `judge_fails_closed` (MC-T11, async_backends): branch `task/async_backends/judge_fails_closed`, reduced synthetic version, behaviour only: 12 scenarios, 10 wrong and 2 alternative solutions, 34 tests, about 7 to 9 s per grader run.
+## Tasks built on branches (2026-11-01)
+
+- `truncated_body_retry` (AF-C6, async_backends): branch `task/async_backends/truncated_body_retry`, scripted loopback server, 11 scenarios, 9 wrong and 2 alternative solutions, 32 tests, about 6 to 12 s per grader run (machine was loaded).
+## Delivery gates progress
+
+Branch `task/delivery_gates/merge_gate_verdict` holds the first task (AF-C1). It contains a merge of `infra/precheck-allowed-names`, which adds `PreCheckPolicy.allowed_names` so that `re.compile` is not rejected. Merge that branch first. Next in the suite: AF-C7, BG-C1, AF-C2 (read the matching section of the report in the repo root before writing each).
+## Second delivery_gates task
+
+Branch `task/delivery_gates/mutation_report_validity` (BG-C1) is built from `main`, independent of the merge_gate_verdict branch. Remaining in the suite: AF-C7, AF-C2.
+## Tasks built on branches (2026-11-01)
+
+- `equivalent_mutant_exemptions` (AF-C2, delivery_gates): branch `task/delivery_gates/equivalent_mutant_exemptions`, pure function over report data, 70 hidden cases, 13 wrong and 2 alternative solutions, 38 tests, about 0.4 s per grader run.
+
+- State on 2026-11-02 (night): branch `infra/integrate-pending` (local, not pushed) merges the 19 pushed task and infra branches plus `fix/provider-adapters-verified`, `docs/model-facts`, `feat/load-env-file`, `fix/extract-code-block-dedent` and `fix/realistic-grader-timeouts`; `docs/iam-cloud-evidence` is left out (code conflict in `setup_terraform_mirror.sh`). 17 tasks in 4 domains, all `reviewed_by_owner: false`. Pilot rerun with `gemini-3.8-flash` and `gemini-4-argon` (6 of 6 trials passed, delivery_gates tasks, about 0.10 USD of reference cost, no truncation) after the dedent and timeout fixes; Terraform needs `pip install -r requirements-terraform.txt` and the mirror (`.terraform-mirror`), then its six references pass in a dry run (grading takes up to 102 s per task on this machine). Not established: Muse model list, Anthropic and OpenAI IDs and prices, publication terms of OpenAI, Google and Meta.
+
+- Test conditions (owner decision 2026-11-02): every model runs single-turn with all tools off (no function calling, web search, grounding, code execution or file search); reasoning stays on and is controlled by the pinned effort. Branch `feat/tools-off-policy`.
+
+- Conditions (owner decision 2026-11-02): agentic mode dropped; only isolated conditions A (low) and B (medium, high). Branch `feat/isolated-conditions`. Anthropic 5.x: adaptive thinking always on, effort is the only control, any temperature returns 400. No API keys were available on this machine, so only Gemini ran a real smoke test.
+
+- New task `concurrent_rate_limiter` (branch `task/async_backends/concurrent_rate_limiter`, 2026-11-02): rate limiter over a shared async store; 15 scenarios, 16 single-change wrong solutions, 2 alternatives; every hardness claim reproduced in `verification.txt`. It was written because every task but `first_success_race` is passed by `gemini-3.8-flash` at one trial, and `first_success_race` is passed by it too. Not run on any model yet.
+
+- Real model failures are kept: `reference/async_backends/*/model_failures/` holds unedited Argon outputs that fail the graders, with tests. Seed 42 makes repeated Gemini trials nearly identical (four of five Argon outputs equal on `concurrent_rate_limiter`), so trial counts overstate independent samples.
 
 ## Next step
 
+0. Owner: review PR #16 once CI passes. Agent: preserve the five feature checkouts containing local data and three directories with broken metadata; reconcile their contents before any further deletion.
+
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
-2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), style check (item 23), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
+2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
+2. Agent, no owner decision needed: the submission skeleton (item 21) is done in branch docs/submission-skeleton; provenance (20) and style check (23) are in their own branches; then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
 
 ## Prompt for the next session
 
-Copy this into the next agent session:
+Copy this into the next agent session. A longer, task-specific prompt (provenance, submission skeleton, delivery_gates, windfarm_qaoa) is in `docs/briefs/next_session.md`:
 
 ```
 Read AGENTS.md first, then LASTCONTEXT.md and PENDING.md, and follow them exactly.
+Read docs/WORKTREE_CLEANUP.md before deleting any more worktrees. Several local branch tips
+are now backed up in origin, but five checkouts contain uncommitted local data and three
+older directories have broken Git metadata.
 Reply to the owner in Spanish, with tables and traffic-light priorities.
 Do not merge, call any LLM or invent model IDs or prices. Push only after the owner says yes.
 Everything built so far is on main. Never commit on main or switch branches in the shared
@@ -79,8 +139,50 @@ folder: use `git worktree add ../software-ai-eval-<name> -b <branch> main`, and 
 `git branch --show-current` before every commit. Stacked PRs merge into their parent branch,
 not main, so open each PR against main (or merge the parent first).
 Start with the highest-priority open item in PENDING.md owned by the Agent that does not
-depend on an owner decision still marked "Waiting" (items 20, 21, 23, then 12 and 3).
+depend on an owner decision still marked "Waiting" (items 20, 21, then 12 and 3; item 23 is done in branch infra/style-check).
+depend on an owner decision still marked "Waiting" (item 21, then 12 and 3; items 20 and 23 are done in branches docs/provenance-table and infra/style-check).
 If every open item is waiting on the owner, summarise the state in a short table and ask.
 Follow docs/briefs/task_writing.md for every task. When you finish: commit, update
 PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 ```
+
+## Update 2026-11-01: blind test scripts (branch `infra/blind-test`)
+
+- `scripts/blind_packet.py` (prompt plus visible environment only, a test proves nothing else enters) and `scripts/blind_grade.py` (real graders, offline, writes nothing to results/ or transcripts/). 16 tests. Checked on the six tasks of `main`: no packet mentions NOTES, REVIEW, reference or graders.
+- Next for the owner: hand `blind/packets/` to other AIs, save answers as `blind/<task>/<solver>.txt`, run `blind_grade.py`.
+## Update 2026-11-01: clean-room reproduction (branch `infra/repro-check`)
+
+- `scripts/repro_check.py` and `scripts/repro_check.sh`: 13 tests. Nonzero on a missing file, a changed grader hash, a planted secret, a video, an edited SUMMARY.md, a corrupt ZIP and a path-traversal entry. `--full` is tested with an injected runner only; a real venv install plus pytest on a real ZIP has not been run (not established).
+- CI job `repro-zip` runs on tags `eval-v*`.
+- Five terraform tasks are done and pushed: `infra/terraform-harness` plus `task/terraform/{count_to_for_each,unknown_for_each_keys,create_before_destroy_chain,optional_defaults_sensitive,removed_import_migration}`. All have `reviewed_by_owner: false`.
+- Layout: `tasks/terraform/<name>/`, `reference/terraform/`, `graders/terraform/`. Synthetic state is `state.synthetic.json` (copied as `terraform.tfstate` by the grader, because `.gitignore` blocks `*.tfstate`).
+- Agent context prompt: `tasks/terraform/AGENT_PROMPT.md`. PR bodies and compare URLs: `~/eval-harvest/terraform-pr-bodies.md` (outside the repo). PRs not opened (no `gh`); the owner opens them.
+- Open: CI must install Terraform 1.16.2 and build the mirror; `NOTES.md` citations unverified; mirror script needs `python3` (absent on this Windows machine). See PENDING items T1 to T7.
+- Note: this section is appended at the end to ease merging with the newer versions of these files on `infra/scaffold`; reconcile the main sections when merging.
+## Update 2026-11-01: terraform finish (branch `infra/terraform-finish`)
+
+- Sixth terraform task `least_privilege_deployer_iam` (static, python-hcl2) is included; 22 tests. Role contents and provider arguments were checked against Google and provider documentation.
+- Documentation citations of the Terraform `NOTES.md` files re-checked against the Terraform docs. The docs do not say that `moved` addresses must be constant; Terraform 1.16.2 rejects expressions there at `init` ("A single static variable reference is required"), now written in `count_to_for_each/NOTES.md`.
+- `scripts/setup_terraform_mirror.sh` works without python3 and has tests.
+- Not done: a real model pilot (needs the owner's keys and model IDs); `reviewed_by_owner` stays `false` for every task.
+
+## Update 2026-11-01: cloud evidence for `least_privilege_deployer_iam` (branch `docs/iam-cloud-evidence`, based on `infra/terraform-finish`)
+
+- `task/terraform/least_privilege_deployer_iam`: Google IAM for a CI/CD deployer, graded statically with python-hcl2 (effective-grants set equality, 13 required grants). 22 tests pass; grader run about 0.1 s. Role contents and provider arguments were checked against public documentation on 2026-11-01; the 403 behaviour and the `principalSet` format are taken from the originating project and not re-run (see its `NOTES.md`).
+- Dry run of the terraform domain (`--dry-run --fake-mode reference|wrong`) passes for the five Terraform-run tasks once `infra/terraform-dry-run-outputs` is merged; the sixth ships its own `reference_output.txt` and `wrong_output.txt`.
+- A real pilot needs the owner's API keys and model IDs; nothing was sent to any model.
+## Update 2026-11-01: qubo_to_ising (branch `task/windfarm_qaoa/qubo_to_ising`)
+
+- QW-C2 built. The other two windfarm tasks (QW-C1, QW-C4) are on their own branches. `tasks/windfarm_qaoa/domain.json` is identical on all three branches.
+## Update 2026-11-01: wake_qubo_from_latlon (branch `task/windfarm_qaoa/wake_qubo_from_latlon`)
+
+- QW-C1 built. A prediction from the source report did not hold: with equal turbine power a 180 degree wind-direction error leaves J unchanged, so the task takes `p0` and every hidden case has unequal powers (`verification.txt`, claim 2).
+## Update 2026-11-01: xy_mixer_circuit (branch `task/windfarm_qaoa/xy_mixer_circuit`)
+
+- QW-C4 built. Python 3.11 and 3.13 not run (only 3.12.4 installed). Together with qubo_to_ising and wake_qubo_from_latlon this completes the windfarm_qaoa suite (three tasks, three branches).
+- NOTES.md has a new section "Verified by running it" and a "Not established" list. The prompt's sentence about the earlier attempt now describes what was observed (the deploy is accepted, reading its operation returns 403 `run.operations.get`). The grader and the 13 expected grants are unchanged. The task has not run on any model, so this is not tuning.
+- A second session ran `gcloud beta run worker-pools deploy` as the deployer: operations 403 without the custom role, success with it. All test resources were deleted and the project IAM policy matched its baseline (only the etag changed).
+- Not established: Artifact Registry permissions (Docker daemon unresponsive, no private image could be pushed).
+- The raw evidence stays outside the repo (it contains account and project ids).
+
+Publication validation: the checklist organizer-text match was removed by rewriting its own checklist item. The guard remains unchanged. All five mirror tests pass locally with Git Bash on PATH; the Windows WSL launcher was unsuitable.

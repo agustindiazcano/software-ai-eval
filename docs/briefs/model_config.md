@@ -14,7 +14,7 @@ Schema per entry (a missing required field blocks the run):
 models:
   - name: sonnet-mid-medium        # label used in results and tables
     enabled: true
-    provider: anthropic            # anthropic | openai | vertex_claude | vertex_gemini | meta_muse
+    provider: anthropic            # anthropic | openai | vertex_gemini | meta_muse
     model_id: "<exact pinned id>"  # required, never an alias such as "latest"
     tier: mid                      # small | mid | frontier
     role: primary                  # primary | effort_sanity | control_extra
@@ -49,9 +49,9 @@ Rules:
 One small class per provider behind the adapter interface:
 - `anthropic`: Messages API. Map `effort` to `output_config.effort`. Never send sampling parameters.
 - `openai`: Responses API. Map `effort` to `reasoning.effort`. Never send sampling parameters.
-- `vertex_claude`: Anthropic client for Vertex, same payload rules as `anthropic`.
+- Claude is used through the `anthropic` provider (the Anthropic API). There is no Vertex Claude provider: on the owner's Google Cloud project Claude models answer 429 (quota), so that route was dropped on 2026-11-02.
 - `vertex_gemini`: Google client for Vertex or the Gemini API. Map `effort` to `thinking_level`. Never send sampling parameters.
-- `meta_muse`: protocol chosen in config. Map `effort` to `reasoning_effort`. Never send sampling parameters.
+- `meta_muse`: protocol chosen in config. Map `effort` to `reasoning.effort` on the Responses protocol and to `reasoning_effort` on Chat Completions. The key is read from `MODEL_API_KEY`. Never send sampling parameters.
 
 If the official docs for a provider name a different parameter, change the mapping and say so in the report. Each adapter returns: text, stop reason, input tokens, output tokens, reasoning tokens when the API reports them, the model ID echoed by the API, latency. It maps errors to the protocol categories (`truncated`, `infra_error` after retries) and redacts keys from every log line and transcript.
 
