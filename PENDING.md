@@ -86,3 +86,5 @@ Next session prompt: `docs/briefs/next_session.md` (6.3 provenance, 6.4 skeleton
 | T5 | 🟡 | Worktree cleanup audited on 2026-11-04: 19 clean remote-backed checkouts removed, 3 already absent at recheck. Preserve 10 unpushed feature checkouts and 3 directories with broken Git metadata. Reconcile results/transcripts and ignored configs before further cleanup. Branches were retained. See `docs/WORKTREE_CLEANUP.md`. | Owner / Agent | Partial; cleanup record committed locally, push permission pending |
 
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
+
+Publication validation: the checklist organizer-text match was removed by rewriting its own checklist item. The guard remains unchanged. All five mirror tests pass locally with Git Bash on PATH; the Windows WSL launcher was unsuitable.

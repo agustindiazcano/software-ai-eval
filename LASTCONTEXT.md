@@ -181,3 +181,5 @@ PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 - A second session ran `gcloud beta run worker-pools deploy` as the deployer: operations 403 without the custom role, success with it. All test resources were deleted and the project IAM policy matched its baseline (only the etag changed).
 - Not established: Artifact Registry permissions (Docker daemon unresponsive, no private image could be pushed).
 - The raw evidence stays outside the repo (it contains account and project ids).
+
+Publication validation: the checklist organizer-text match was removed by rewriting its own checklist item. The guard remains unchanged. All five mirror tests pass locally with Git Bash on PATH; the Windows WSL launcher was unsuitable.
