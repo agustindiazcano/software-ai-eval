@@ -2,7 +2,13 @@
 
 Latest state of the work, for the next agent session. Update this file every time a task finishes (see `AGENTS.md`). Read it together with `PENDING.md` before doing anything.
 
-Last updated: 2026-11-01
+Last updated: 2026-11-04
+
+## Latest maintenance update
+
+- Worktree cleanup audit: `docs/WORKTREE_CLEANUP.md`. Nineteen clean, remote-backed checkouts were removed; three initially listed checkouts were already absent at recheck. All 22 HEAD commits remain in origin branch history.
+- Ten feature checkouts were preserved because their HEAD commits are not reachable from fetched origin branches. `all`, `cond`, and `env` also contain untracked results and transcripts. Three directories with broken Git metadata were preserved. No branches were deleted or pushed.
+- The cleanup record is committed on `docs/worktree-cleanup`; owner permission is required before pushing it and opening a PR. Earlier project-state statements below are historical and were not revalidated by this maintenance task.
 
 ## Where we are
 
@@ -39,7 +45,7 @@ Another agent session worked in the same folder and switched the shared working 
 
 ## Branches
 
-All feature branches are merged into `main`. Remote and local branches and the `software-ai-eval-*` worktrees can be deleted (PENDING T5).
+The earlier blanket cleanup recommendation is superseded by `docs/WORKTREE_CLEANUP.md`. Some current local branch tips are not backed up in origin. Preserve those checkouts and the directories with broken metadata until their contents are reconciled (PENDING T5).
 
 ## Files and what they are
 
@@ -63,6 +69,8 @@ All feature branches are merged into `main`. Remote and local branches and the `
 
 ## Next step
 
+0. Owner: authorize pushing `docs/worktree-cleanup` if desired. Agent: preserve the ten unpushed feature checkouts and three directories with broken metadata; reconcile their contents before any further deletion.
+
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
 2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), style check (item 23), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
 
@@ -72,6 +80,8 @@ Copy this into the next agent session:
 
 ```
 Read AGENTS.md first, then LASTCONTEXT.md and PENDING.md, and follow them exactly.
+Read docs/WORKTREE_CLEANUP.md before deleting any more worktrees. Several local branch tips
+are not backed up in origin, and three older directories have broken Git metadata.
 Reply to the owner in Spanish, with tables and traffic-light priorities.
 Do not merge, call any LLM or invent model IDs or prices. Push only after the owner says yes.
 Everything built so far is on main. Never commit on main or switch branches in the shared
