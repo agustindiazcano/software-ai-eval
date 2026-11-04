@@ -4,6 +4,10 @@ Open work for the eval repository. Update this file every time a task finishes (
 
 Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who must act.
 
+## Publication status (2026-11-04)
+
+The owner authorized pushing outstanding commits and opening a PR. `infra/publish-pending` contains the pending integration, Terraform evidence, session handoff, and worktree audit. Publication and CI checks are in progress. Untracked results and ignored configuration are excluded. Earlier rows saying "not pushed" describe the state before this publication.
+
 ## Open tasks
 
 | # | Priority | Task | Owner | Depends on | Status |
@@ -78,23 +82,7 @@ Next session prompt: `docs/briefs/next_session.md` (6.3 provenance, 6.4 skeleton
 | T1 | 🟢 | Merge order and CI: done. PRs #1 to #13 are merged; the mirror script is executable and the terraform CI job builds the mirror. | Done | Done |
 | T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2). | Owner | Waiting |
 | T3 | 🟡 | Re-verify documentation citations in the five `NOTES.md`. | Agent / Owner | Not started |
-| T4 | 🟡 | `scripts/setup_terraform_mirror.sh` no longer needs `python3` (reads the version with `sed`; branch `infra/mirror-script-no-python3`, 2 tests). | Agent | Done, PR open |
-| T5 | 🟢 | Delete merged remote branches and local worktrees (`software-ai-eval-*`). | Owner / Agent | Not started |
-| T1 | 🔴 | Review and merge PR #1 (`infra/terraform-harness`, base `infra/scaffold`). | Owner | PR open |
-| T2 | 🔴 | Review PRs #2 to #6 (five task branches, base `infra/terraform-harness`; retarget after T1 merges). | Owner | PRs open |
-| T3 | 🔴 | Review each task and set `reviewed_by_owner: true` (all five are `false`). | Owner | Waiting |
-| T4 | 🟡 | CI terraform job: already installs Terraform and builds the mirror; it failed only because `scripts/setup_terraform_mirror.sh` was committed without the executable bit (fixed in this merge). Watch the next run. | Agent | Fixed, verifying |
-| T5 | 🟡 | Re-verify the documentation citations in the five `NOTES.md` (written from memory). | Agent / Owner | Not started |
-| T6 | 🟡 | `setup_terraform_mirror.sh` uses `python3`, missing on Windows; equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
-| T7 | 🟢 | Merge order: `infra/scaffold` first, then harness, then tasks (`.terraform-version` must match). | Owner | Waiting |
-| T8 | 🔴 | Review PR for `task/terraform/least_privilege_deployer_iam` (sixth task, static: parses HCL with python-hcl2, no Terraform run; base `infra/terraform-harness`) and set `reviewed_by_owner: true` when approved. | Owner | Branch pushed, PR to open |
-| T9 | 🟡 | Real pilot (`run_eval.py ... --limit-trials 1`) needs the owner's keys and model IDs in `config/models.toml` (empty and disabled). Dry run of the terraform domain passes in both fake modes (branch `infra/terraform-dry-run-outputs` adds the fake outputs the dry run needs). | Owner | Waiting |
-| T10 | 🟡 | Task 6 depends on `python-hcl2==8.1.4` and `lark==1.3.1` (`requirements-terraform.txt`); `tasks/terraform/domain.json` now requires module `hcl2`, so a machine without it skips the whole terraform domain. | Agent | Done in the task branch |
-| T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2); six Terraform tasks, all `false`. | Owner | Waiting |
-| T3 | 🟢 | Documentation citations in the `NOTES.md` files re-checked on 2026-11-01. One correction: the docs do not state that `moved` addresses must be constant; verified by running Terraform instead (`init` rejects expressions). | Agent | Done |
-| T4 | 🟢 | `scripts/setup_terraform_mirror.sh` no longer needs python3 (version read with tr and sed); `tests/test_setup_terraform_mirror.py` covers matching and mismatching versions with a fake terraform. | Agent | Done |
-| T5 | 🟢 | Delete merged remote branches and local worktrees (`software-ai-eval-*`). | Owner / Agent | Not started |
-| T6 | 🟡 | Real pilot (`run_eval.py --domain terraform --limit-trials 1 --include-unreviewed`, then `--confirm`) needs the owner's API keys in `.env` and model IDs in `config/models.toml` (empty and disabled). The dry run passes in both fake modes for all six tasks. | Owner | Waiting |
-| T7 | 🟢 | The terraform domain now needs `python-hcl2==8.1.4` and `lark==1.3.1` (`requirements-terraform.txt`); `domain.json` lists module `hcl2`, so a machine without it skips the whole domain. | Agent | Done |
+| T4 | 🟡 | `scripts/setup_terraform_mirror.sh` uses `python3`, which is missing on this Windows machine; the equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
+| T5 | 🟡 | Worktree cleanup audited on 2026-11-04: 19 clean remote-backed checkouts removed, 3 already absent at recheck. Preserve 10 unpushed feature checkouts and 3 directories with broken Git metadata. Reconcile results/transcripts and ignored configs before further cleanup. Branches were retained. See `docs/WORKTREE_CLEANUP.md`. | Owner / Agent | Partial; cleanup record committed locally, push permission pending |
 
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
