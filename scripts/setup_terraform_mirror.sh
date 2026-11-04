@@ -16,7 +16,8 @@ if ! command -v terraform >/dev/null 2>&1; then
   echo "terraform is not installed; install version $expected" >&2
   exit 2
 fi
-actual="$(terraform version -json | sed -n 's/.*"terraform_version": *"\([^"]*\)".*/\1/p' | head -n 1)"
+# Read the version from the JSON with tr and sed only: no Python interpreter is needed.
+actual="$(terraform version -json | tr -d '[:space:]' | sed -n 's/.*"terraform_version":"\([^"]*\)".*/\1/p')"
 if [ "$actual" != "$expected" ]; then
   echo "terraform $actual found, but .terraform-version pins $expected" >&2
   exit 2
