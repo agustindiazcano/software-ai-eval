@@ -8,13 +8,15 @@ Last updated: 2026-11-04
 
 - The owner authorized pushing all outstanding committed work and opening a PR on 2026-11-04. `infra/publish-pending` integrates `infra/integrate-pending`, Terraform evidence, the older session handoff, and the worktree cleanup record.
 - Untracked results/transcripts and ignored configuration remain local. Existing committed pilot artifacts are retained without edits. No models were called during publication.
-- Next step: complete checks, push pending branch tips without force, open one integration PR against `main`, and wait for CI before requesting review. Never merge it.
+- Seventeen pending refs were pushed without force. PR #16 (`infra/publish-pending` against `main`) contains the outstanding changes: https://github.com/agustindiazcano/software-ai-eval/pull/16. The divergent `docs/framing` tip is backed up as `docs/next-session-handoff`.
+- CI initially failed because the core timeout tests import the windfarm grader, which imports numpy, while core installed shared requirements only. The core job now installs the existing pinned windfarm requirements too. No tests or grader behavior were changed for this fix.
+- Next step: inspect CI on PR #16, resolve any remaining failures, then let the owner review. Never merge it.
 
 ## Latest maintenance update
 
 - Worktree cleanup audit: `docs/WORKTREE_CLEANUP.md`. Nineteen clean, remote-backed checkouts were removed; three initially listed checkouts were already absent at recheck. All 22 HEAD commits remain in origin branch history.
 - Ten feature checkouts were preserved because their HEAD commits are not reachable from fetched origin branches. `all`, `cond`, and `env` also contain untracked results and transcripts. Three directories with broken Git metadata were preserved. No branches were deleted or pushed.
-- The cleanup record is committed on `docs/worktree-cleanup`; owner permission is required before pushing it and opening a PR. Earlier project-state statements below are historical and were not revalidated by this maintenance task.
+- The cleanup record is committed on `docs/worktree-cleanup`; the owner subsequently authorized publication, and its commit is included in PR #16. Earlier project-state statements below are historical and were not revalidated by this maintenance task.
 
 ## Where we are
 
@@ -115,7 +117,7 @@ Branch `task/delivery_gates/mutation_report_validity` (BG-C1) is built from `mai
 
 ## Next step
 
-0. Owner: authorize pushing `docs/worktree-cleanup` if desired. Agent: preserve the ten unpushed feature checkouts and three directories with broken metadata; reconcile their contents before any further deletion.
+0. Owner: review PR #16 once CI passes. Agent: preserve the ten unpushed feature checkouts and three directories with broken metadata; reconcile their contents before any further deletion.
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
 2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).

@@ -6,7 +6,7 @@ Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who mu
 
 ## Publication status (2026-11-04)
 
-The owner authorized pushing outstanding commits and opening a PR. `infra/publish-pending` contains the pending integration, Terraform evidence, session handoff, and worktree audit. Publication and CI checks are in progress. Untracked results and ignored configuration are excluded. Earlier rows saying "not pushed" describe the state before this publication.
+The owner authorized pushing outstanding commits and opening a PR. `infra/publish-pending` contains the pending integration, Terraform evidence, session handoff, and worktree audit. Seventeen refs are pushed without force, and PR #16 is open against `main`: https://github.com/agustindiazcano/software-ai-eval/pull/16. CI is being checked before review. The core job now installs the existing pinned windfarm requirements needed by its timeout tests. Untracked results and ignored configuration are excluded. Earlier rows saying "not pushed" describe the state before this publication.
 
 ## Open tasks
 
@@ -83,7 +83,7 @@ Next session prompt: `docs/briefs/next_session.md` (6.3 provenance, 6.4 skeleton
 | T2 | 🔴 | Set `reviewed_by_owner: true` per task after review (see item 2). | Owner | Waiting |
 | T3 | 🟡 | Re-verify documentation citations in the five `NOTES.md`. | Agent / Owner | Not started |
 | T4 | 🟡 | `scripts/setup_terraform_mirror.sh` uses `python3`, which is missing on this Windows machine; the equivalent command is in `tasks/terraform/README.md`. | Agent | Not started |
-| T5 | 🟡 | Worktree cleanup audited on 2026-11-04: 19 clean remote-backed checkouts removed, 3 already absent at recheck. Preserve 10 unpushed feature checkouts and 3 directories with broken Git metadata. Reconcile results/transcripts and ignored configs before further cleanup. Branches were retained. See `docs/WORKTREE_CLEANUP.md`. | Owner / Agent | Partial; cleanup record committed locally, push permission pending |
+| T5 | 🟡 | Worktree cleanup audited on 2026-11-04: 19 clean remote-backed checkouts removed, 3 already absent at recheck. Preserve 10 unpushed feature checkouts and 3 directories with broken Git metadata. Reconcile results/transcripts and ignored configs before further cleanup. Branches were retained. See `docs/WORKTREE_CLEANUP.md`. | Owner / Agent | Partial; cleanup and pending commits published in PR #16 |
 
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
 
