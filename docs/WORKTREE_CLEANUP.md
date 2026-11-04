@@ -61,3 +61,11 @@ Three additional sibling directories (`software-ai-eval-fsr`, `software-ai-eval-
 
 A separate `docs/worktree-cleanup` branch records this audit and the handoff updates.
 No application code changed; verification consists of the Git inventory, commit reachability checks, file inventory, and final branch/worktree checks.
+
+## Authorized publication follow-up
+
+The owner authorized pushing outstanding committed work on 2026-11-04. Seventeen refs were published without force. The divergent `docs/framing` tip is backed up as `docs/next-session-handoff`. PR #16 integrates the pending changes against `main`.
+
+After verifying those remote backups and repeating the clean-file checks, five more original checkouts were removed: `crl`, `dedent`, `docs`, `reg`, and `timeouts`. The temporary cleanup checkout was also removed; its branch and commit remain backed up remotely. In total, this session removed 24 of the original checkouts; three other initial entries were already absent at recheck.
+
+The five remaining original feature checkouts (`all`, `cond`, `env`, `models2`, and `tools`) contain untracked results, transcripts, ignored model configuration, or dry-run outputs. Their committed history is now backed up remotely, but those local files remain uncommitted and must be preserved. The primary checkout and the three directories with broken metadata were left intact. The publication checkout remains available for the PR.

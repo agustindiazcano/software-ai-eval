@@ -15,7 +15,7 @@ Last updated: 2026-11-04
 ## Latest maintenance update
 
 - Worktree cleanup audit: `docs/WORKTREE_CLEANUP.md`. Nineteen clean, remote-backed checkouts were removed; three initially listed checkouts were already absent at recheck. All 22 HEAD commits remain in origin branch history.
-- Ten feature checkouts were preserved because their HEAD commits are not reachable from fetched origin branches. `all`, `cond`, and `env` also contain untracked results and transcripts. Three directories with broken Git metadata were preserved. No branches were deleted or pushed.
+- Initially ten feature checkouts had no remote backup. After owner-authorized publication, five cache-only checkouts were removed. Five feature checkouts (`all`, `cond`, `env`, `models2`, `tools`) remain because they contain untracked or ignored local data. Three directories with broken metadata remain intact. No branches were deleted.
 - The cleanup record is committed on `docs/worktree-cleanup`; the owner subsequently authorized publication, and its commit is included in PR #16. Earlier project-state statements below are historical and were not revalidated by this maintenance task.
 
 ## Where we are
@@ -117,7 +117,7 @@ Branch `task/delivery_gates/mutation_report_validity` (BG-C1) is built from `mai
 
 ## Next step
 
-0. Owner: review PR #16 once CI passes. Agent: preserve the ten unpushed feature checkouts and three directories with broken metadata; reconcile their contents before any further deletion.
+0. Owner: review PR #16 once CI passes. Agent: preserve the five feature checkouts containing local data and three directories with broken metadata; reconcile their contents before any further deletion.
 
 1. Owner: review the merged work and each task, then set `reviewed_by_owner: true` (PENDING 1, 2).
 2. Agent, no owner decision needed: provenance table (item 20), submission skeleton (item 21), then `delivery_gates` and `windfarm_qaoa` tasks (item 12), Terraform task F (item 3).
@@ -130,7 +130,8 @@ Copy this into the next agent session. A longer, task-specific prompt (provenanc
 ```
 Read AGENTS.md first, then LASTCONTEXT.md and PENDING.md, and follow them exactly.
 Read docs/WORKTREE_CLEANUP.md before deleting any more worktrees. Several local branch tips
-are not backed up in origin, and three older directories have broken Git metadata.
+are now backed up in origin, but five checkouts contain uncommitted local data and three
+older directories have broken Git metadata.
 Reply to the owner in Spanish, with tables and traffic-light priorities.
 Do not merge, call any LLM or invent model IDs or prices. Push only after the owner says yes.
 Everything built so far is on main. Never commit on main or switch branches in the shared
