@@ -4,13 +4,21 @@ Latest state of the work, for the next agent session. Update this file every tim
 
 Last updated: 2026-11-04
 
+## Latest README update (2026-11-04)
+
+- The owner merged PR #16. The primary checkout was fast-forwarded from `origin/main` to `4a40992` before this change.
+- `docs/readme-refresh` updates the README inventory to 18 built tasks (5 async, 4 delivery, 3 windfarm, 6 Terraform), all still unreviewed, and regenerates the 18-row provenance block from `PROVENANCE.md`.
+- Installation, dry-run flags, output-cap semantics, transcript paths, offline review tools and the static IAM grader are documented from the repository. The footer now says Computer Systems Engineering, as requested by the owner. Owner-written analysis sections and generated final results are unchanged.
+- Verification found that all six Terraform task directories lack a separate `REVIEW.md`. This gap is disclosed in the README and tracked in PENDING. No task or grader was changed.
+- Next step: publish the README PR against `main`, let CI finish, and leave merge and task review to the owner. The owner explicitly requested the PR; no further push permission is needed for this change.
+
 ## Latest publication update
 
 - The owner authorized pushing all outstanding committed work and opening a PR on 2026-11-04. `infra/publish-pending` integrates `infra/integrate-pending`, Terraform evidence, the older session handoff, and the worktree cleanup record.
 - Untracked results/transcripts and ignored configuration remain local. Existing committed pilot artifacts are retained without edits. No models were called during publication.
 - Seventeen pending refs were pushed without force. PR #16 (`infra/publish-pending` against `main`) contains the outstanding changes: https://github.com/agustindiazcano/software-ai-eval/pull/16. The divergent `docs/framing` tip is backed up as `docs/next-session-handoff`.
 - CI initially failed because the core timeout tests import the windfarm grader, which imports numpy, while core installed shared requirements only. The core job now installs the existing pinned windfarm requirements too. No tests or grader behavior were changed for this fix.
-- Next step: inspect CI on PR #16, resolve any remaining failures, then let the owner review. Never merge it.
+- PR #16 was merged by the owner on 2026-11-04; its contents are now on `main`.
 
 ## Latest maintenance update
 

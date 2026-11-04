@@ -4,9 +4,15 @@ Open work for the eval repository. Update this file every time a task finishes (
 
 Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who must act.
 
+## README refresh (2026-11-04)
+
+The owner merged PR #16 and requested a README update plus a new PR. Branch `docs/readme-refresh` documents the 18-task inventory, current commands and configuration behavior, regenerates provenance, and changes the footer to Computer Systems Engineering. Local checks cover the documentation generators, style guard, organizer-text guard, secret scan and local links.
+
+Open follow-up: create a separate `REVIEW.md` for each of the six Terraform tasks before owner review. They currently have rationale and verification records but no standalone review packet.
+
 ## Publication status (2026-11-04)
 
-The owner authorized pushing outstanding commits and opening a PR. `infra/publish-pending` contains the pending integration, Terraform evidence, session handoff, and worktree audit. Seventeen refs are pushed without force, and PR #16 is open against `main`: https://github.com/agustindiazcano/software-ai-eval/pull/16. CI is being checked before review. The core job now installs the existing pinned windfarm requirements needed by its timeout tests. Untracked results and ignored configuration are excluded. Earlier rows saying "not pushed" describe the state before this publication.
+The owner authorized pushing outstanding commits and opening a PR. `infra/publish-pending` contains the pending integration, Terraform evidence, session handoff, and worktree audit. Seventeen refs are pushed without force, and PR #16 was merged into `main` by the owner: https://github.com/agustindiazcano/software-ai-eval/pull/16. The README refresh starts from that merged state. The core job now installs the existing pinned windfarm requirements needed by its timeout tests. Untracked results and ignored configuration are excluded. Earlier rows saying "not pushed" describe the state before this publication.
 
 ## Open tasks
 
