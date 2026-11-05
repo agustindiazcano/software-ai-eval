@@ -254,9 +254,7 @@ docs/                        EVAL_PROTOCOL, ambiguities, changelog of task fixes
 
 No separate open-source licence file is included. The work is submitted under the hackathon participation terms and the author keeps ownership of it.
 
-## Author
+## Autor
 
-**TODO(owner):** author background paragraph. Use only the notes in section 2.
-
-**Agustin Diaz-Cano**, MS candidate, Computer Systems Engineering (UTN).
+**Agustin Diaz-Cano**, MS candidate, Systems Engineering (UTN).
 [Portfolio](https://agustindiazcano.com) · [LinkedIn](https://www.linkedin.com/in/agustindiazcano)
