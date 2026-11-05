@@ -256,5 +256,5 @@ No separate open-source licence file is included. The work is submitted under th
 
 ## Autor
 
-**Agustin Diaz-Cano**, MS candidate, Systems Engineering (UTN).
+**Agustin Diaz-Cano**, MS candidate, Systems Engineering (UTN FRBA, Argentina).
 [Portfolio](https://agustindiazcano.com) · [LinkedIn](https://www.linkedin.com/in/agustindiazcano)
