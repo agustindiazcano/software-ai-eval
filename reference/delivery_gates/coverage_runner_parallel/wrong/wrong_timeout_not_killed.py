@@ -58,11 +58,25 @@ def _no_timeout_handling_worker(repo_path: Path, target: str, timeout: float) ->
         json_report = tmp_path / f"cov_{uid}.json"
 
         env = {
-            "PATH": os.environ.get("PATH", ""),
-            "COVERAGE_FILE": str(cov_file),
-            "PYTHONPATH": str(repo_path),
-            "PYTHONDONTWRITEBYTECODE": "1",
+            k: v
+            for k, v in os.environ.items()
+            if k in {
+                "PATH",
+                "SYSTEMROOT",
+                "HOME",
+                "LD_LIBRARY_PATH",
+                "LANG",
+                "LC_ALL",
+                "TEMP",
+                "TMP",
+                "TMPDIR",
+                "VIRTUAL_ENV",
+            }
         }
+        env.setdefault("HOME", str(tmp_path))
+        env["COVERAGE_FILE"] = str(cov_file)
+        env["PYTHONPATH"] = str(repo_path)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         cov_source = _infer_cov_arg(repo_path, target)
         cmd = [
             sys.executable, "-m", "pytest", target,

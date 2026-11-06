@@ -130,7 +130,7 @@ def audit_endpoint_blocking(
     handler_callable: Any,
     is_async_def: bool,
     dependencies: list[Any] | None = None,
-    threshold_ms: float = 40.0,
+    threshold_ms: float = 50.0,
 ) -> dict[str, Any]:
     return asyncio.run(
         _run_audit_with_heartbeat(

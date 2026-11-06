@@ -55,10 +55,24 @@ def _flawed_worker(repo_path: Path, target: str, timeout: float) -> tuple[str, d
         json_report = Path(tmp_dir) / f"cov_{uuid.uuid4().hex}.json"
         # BUG: COVERAGE_FILE is omitted, forcing all workers to race on repo_path/.coverage
         env = {
-            "PATH": os.environ.get("PATH", ""),
-            "PYTHONPATH": str(repo_path),
-            "PYTHONDONTWRITEBYTECODE": "1",
+            k: v
+            for k, v in os.environ.items()
+            if k in {
+                "PATH",
+                "SYSTEMROOT",
+                "HOME",
+                "LD_LIBRARY_PATH",
+                "LANG",
+                "LC_ALL",
+                "TEMP",
+                "TMP",
+                "TMPDIR",
+                "VIRTUAL_ENV",
+            }
         }
+        env.setdefault("HOME", str(repo_path))
+        env["PYTHONPATH"] = str(repo_path)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         cov_source = _infer_cov_arg(repo_path, target)
         cmd = [
             sys.executable,

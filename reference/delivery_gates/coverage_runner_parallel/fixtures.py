@@ -179,6 +179,22 @@ def create_synthetic_repo(base_dir: str | Path) -> dict[str, Any]:
         encoding="utf-8",
     )
 
+    # ---------------------------------------------------------
+    # Target Syntax Error: Triggers exit code 2 (COLLECTION_ERROR)
+    # ---------------------------------------------------------
+    (tests_dir / "test_mod_syntax.py").write_text(
+        "def test_broken(:\n    pass\n",
+        encoding="utf-8",
+    )
+
+    # ---------------------------------------------------------
+    # Target No Tests: Triggers exit code 5 (NO_TESTS_COLLECTED)
+    # ---------------------------------------------------------
+    (tests_dir / "test_mod_empty.py").write_text(
+        "# File intentionally containing no test cases\n",
+        encoding="utf-8",
+    )
+
     return {
         "repo_dir": str(root),
         "core_targets": [
@@ -189,4 +205,6 @@ def create_synthetic_repo(base_dir: str | Path) -> dict[str, Any]:
         ],
         "rounding_target": "tests/test_mod_e.py",
         "timeout_target": "tests/test_mod_timeout.py",
+        "syntax_target": "tests/test_mod_syntax.py",
+        "no_tests_target": "tests/test_mod_empty.py",
     }
