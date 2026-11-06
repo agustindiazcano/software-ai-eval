@@ -79,7 +79,17 @@ class _LoopWatchdog:
                 self.loop.call_soon_threadsafe(ev.set)
             except RuntimeError:
                 break
-            ev.wait(timeout=0.5)
+
+            while not ev.is_set() and not self.stop.is_set():
+                ev.wait(timeout=0.005)
+                if not self.stop.is_set():
+                    lag = (time.perf_counter() - t0) * 1000.0
+                    if lag > self.max_lag_ms:
+                        self.max_lag_ms = lag
+
+            if self.stop.is_set():
+                break
+
             lag_ms = (time.perf_counter() - t0) * 1000.0
             if lag_ms > self.max_lag_ms:
                 self.max_lag_ms = lag_ms
