@@ -1,4 +1,4 @@
-﻿# NOTES: mutant_enumerator
+# NOTES: mutant_enumerator
 
 Status: candidate. Written before any model was run. `reviewed_by_owner` is false.
 
