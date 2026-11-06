@@ -4,6 +4,10 @@ Open work for the eval repository. Update this file every time a task finishes (
 
 Legend: 🔴 blocking/urgent, 🟡 next, 🟢 later, ⚪ backlog. Owner = who must act.
 
+## Deterministic README results policy and rule updates (2026-11-06)
+
+Branch `docs/deterministic-readme-results` updates `AGENTS.md` and `README.md` to establish a strict rule: no numbers, counts, scores or result tables in the README may be entered manually or copied by an AI. All performance data, task counts and summary tables are populated directly and deterministically from raw evaluation outputs in `results/*.jsonl` using `python scripts/summarize.py --readme README.md`. In addition, line deletions made by the owner in `AGENTS.md` are consolidated, rule numbering is re-sequenced, and the "Do not" section is cleaned up. Style, secret, and organizer-text checks pass. Ready for owner authorization to push and open PR.
+
 ## README refresh (2026-11-04)
 
 The owner merged PR #16 and requested a README update plus a new PR. Branch `docs/readme-refresh` documents the 18-task inventory, current commands and configuration behavior, regenerates provenance, and changes the footer to Computer Systems Engineering. Local checks cover the documentation generators, style guard, organizer-text guard, secret scan and local links.
