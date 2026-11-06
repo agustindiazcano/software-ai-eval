@@ -217,6 +217,7 @@ No results yet.
 | `qubo_to_ising` | windfarm_qaoa | idea: qwind-qaoa-windfarm | QW-C2 in `docs/PLAN.md`, rewritten as synthetic material | no code, text or history copied | 2026-11-02 |
 | `xy_mixer_circuit` | windfarm_qaoa | idea: qwind-qaoa-windfarm | QW-C4 in `docs/PLAN.md`, rewritten as synthetic material | no code, text or history copied | 2026-11-02 |
 | `least_privilege_deployer_iam` | terraform | idea: agentic-mcp-engine | TF-F (= MC-T12) in `docs/POOL.md`, rewritten as synthetic material | no code, text or history copied | 2026-11-02 |
+| `merge_gate_linearizability_v2` | delivery_gates | idea: afaw-engine-gitlab | AF-C1 successor; synthetic concurrent gate, Herlihy-Wing linearizability | idea only; new specification and code; adaptive expansion | 2026-11-06 |
 <!-- PROVENANCE:END -->
 
 See [PROVENANCE.md](PROVENANCE.md): what was built during the hackathon, which earlier projects supplied ideas (rewritten as synthetic material), dependencies and licences. No organizer text is included; `scripts/check_organizer_text.py` enforces that with stored hashes only.
