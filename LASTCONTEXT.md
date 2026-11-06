@@ -18,7 +18,14 @@ Built merge_gate_linearizability_v2 on task/delivery_gates/merge_gate_linearizab
 
 Latest state of the work, for the next agent session. Update this file every time a task finishes (see `AGENTS.md`). Read it together with `PENDING.md` before doing anything.
 
-Last updated: 2026-11-04
+Last updated: 2026-11-06
+
+## Latest update: Deterministic README results and AGENTS rules update (2026-11-06)
+
+- Branch `docs/deterministic-readme-results` incorporates the owner's line deletions in `AGENTS.md`, cleans up rule numbering, and adds rule 11: no benchmark figures, trial counts, costs or result tables in `README.md` may be entered by hand or copied by an AI; they must be populated deterministically from `results/*.jsonl` using `python scripts/summarize.py --readme README.md`.
+- `README.md` is updated with a dedicated subsection "Deterministic data loading policy" under section 6 (Results) explicitly detailing this guarantee against manual errors or AI hallucinations.
+- All style checks (`scripts/check_style.py`), secret scans (`scripts/scan_secrets.py`) and organizer text guards (`scripts/check_organizer_text.py check`) pass cleanly.
+- Next step: push `docs/deterministic-readme-results` and open PR against `main` once owner authorizes.
 
 ## Latest README update (2026-11-04)
 
