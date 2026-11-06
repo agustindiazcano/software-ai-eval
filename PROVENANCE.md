@@ -88,6 +88,8 @@ Each dependency is pinned in `requirements*.txt` and checked with `scripts/check
 | numpy | 2.2.6 | BSD-3-Clause | windfarm_qaoa suite |
 | qiskit | 2.5.2 | Apache-2.0 | windfarm_qaoa suite |
 | skyfield, jplephem | 1.54, 2.24 | MIT | optional ephemerides suite |
+| coverage | 7.16.1 | Apache-2.0 | delivery_gates suite (coverage_runner_parallel) |
+| pytest-cov | 7.1.0 | MIT | delivery_gates suite (coverage_runner_parallel) |
 
 External tools (not distributed, not packaged):
 
