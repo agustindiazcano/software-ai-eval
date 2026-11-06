@@ -94,7 +94,7 @@ def test_script_does_not_call_python3() -> None:
     assert "python3" not in SCRIPT.read_text(encoding="utf-8")
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="bash is required")
+@needs_bash
 def test_script_reads_the_version_without_python3(tmp_path: Path) -> None:
     (tmp_path / "scripts").mkdir()
     shutil.copy(SCRIPT, tmp_path / "scripts" / SCRIPT.name)
@@ -108,7 +108,8 @@ def test_script_reads_the_version_without_python3(tmp_path: Path) -> None:
     fake.write_text(FAKE_TERRAFORM, encoding="utf-8", newline="\n")
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
 
-    bash = str(shutil.which("bash"))
+    bash = _bash()
+    assert bash is not None
     result = subprocess.run(
         [bash, str(tmp_path / "scripts" / SCRIPT.name)],
         env={"PATH": f"{bin_dir}{os.pathsep}{Path(bash).parent}", "HOME": str(tmp_path)},
