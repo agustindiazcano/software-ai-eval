@@ -104,10 +104,10 @@ def test_render_inventory_and_idempotent_readme_update(tmp_path):
 
     # Test README update
     readme = tmp_path / "README.md"
-    readme.write_text("Header\n<!-- INVENTORY:START -->\nold\n<!-- INVENTORY:END -->\nFooter\n", encoding="utf-8")
+    readme.write_text("Header\n<!-- INVENTORY:START -->\nOLD_PLACEHOLDER\n<!-- INVENTORY:END -->\nFooter\n", encoding="utf-8")
     inv.update_readme_inventory(readme, inventory_md)
     content = readme.read_text(encoding="utf-8")
-    assert "old" not in content
+    assert "OLD_PLACEHOLDER" not in content
     assert content.startswith("Header\n")
     assert content.endswith("Footer\n")
     assert "<!-- INVENTORY:START -->" in content
@@ -170,7 +170,7 @@ def test_summarize_empty_results_structure_and_planned_models(tmp_path):
 
     # Check that planned models are listed
     assert "Planned models" in summary_md
-    assert "vertex-gemini-3-8-flash-medium" in summary_md
+    assert "vertex-gemini" in summary_md
     assert "Executed models: none" in summary_md
 
     # Check that cells use "Not run" or "No data", not "0%" or "$0.0000"

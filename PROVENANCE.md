@@ -89,6 +89,7 @@ Each dependency is pinned in `requirements*.txt` and checked with `scripts/check
 | skyfield, jplephem | 1.54, 2.24 | MIT | optional ephemerides suite |
 | coverage | 7.16.1 | Apache-2.0 | delivery_gates suite (coverage_runner_parallel) |
 | pytest-cov | 7.1.0 | MIT | delivery_gates suite (coverage_runner_parallel) |
+| matplotlib | 3.9.0 | PSF-2.0 | figure generation (comparative benchmark charts) |
 
 External tools (not distributed, not packaged):
 
