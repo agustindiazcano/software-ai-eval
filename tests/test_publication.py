@@ -14,15 +14,16 @@ def test_discover_benchmarks_finds_current_suites():
     domains = [b.domain for b in benchmarks]
     assert "async_backends" in domains
     assert "delivery_gates" in domains
+    assert "robotics" in domains
     assert "terraform" in domains
     assert "windfarm_qaoa" not in domains
-    assert "robotics" not in domains
 
     total_tasks = sum(len(b.tasks) for b in benchmarks)
-    assert total_tasks == 34
+    assert total_tasks == 41
     by_domain = {b.domain: len(b.tasks) for b in benchmarks}
     assert by_domain["async_backends"] == 11
     assert by_domain["delivery_gates"] == 17
+    assert by_domain["robotics"] == 7
     assert by_domain["terraform"] == 6
 
 
@@ -78,13 +79,19 @@ def test_verifiable_documentation_status():
     benchmarks = inv.discover_benchmarks(root)
     all_tasks = {t.technical_id: t for b in benchmarks for t in b.tasks}
 
-    # All tasks have owner approval and complete verifiable documentation
+    # All tasks have complete verifiable documentation
     for t in all_tasks.values():
-        assert t.reviewed_by_owner is True
         assert t.has_review is True
         assert t.has_prompt is True
         assert t.has_notes is True
         assert t.has_verification is True
+
+    # 34 original tasks have owner approval, 7 robotics tasks await owner review
+    approved_tasks = [t for t in all_tasks.values() if t.reviewed_by_owner]
+    assert len(approved_tasks) == 34
+    pending_tasks = [t for t in all_tasks.values() if not t.reviewed_by_owner]
+    assert len(pending_tasks) == 7
+    assert {t.domain for t in pending_tasks} == {"robotics"}
 
 
 def test_render_inventory_and_idempotent_readme_update(tmp_path):
@@ -92,8 +99,9 @@ def test_render_inventory_and_idempotent_readme_update(tmp_path):
     inventory_md = inv.render_inventory_markdown(root)
     assert "Backend Concurrency and Protocols" in inventory_md
     assert "Software Verification and Delivery Controls" in inventory_md
+    assert "Robotics and Predictive Maintenance" in inventory_md
     assert "Infrastructure as Code" in inventory_md
-    assert "34" in inventory_md
+    assert "41" in inventory_md
     assert "prompt.md" in inventory_md
 
     # Test README update
