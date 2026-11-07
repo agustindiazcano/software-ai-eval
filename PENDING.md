@@ -4,7 +4,7 @@
 
 Completed on branch `docs/readme-audit` (worktree `software-ai-eval-readme-audit`):
 - Unified task count to 41 across 4 suites (`async_backends`, `delivery_gates`, `robotics`, `terraform`) in the opening block, removing duplicate paragraphs, "frontier LLMs", and the contradictory "all awaiting owner review" status line.
-- Completed Section 2 (`Who it is for and why it matters`) and `Author background`, removing `TODO(owner)` and the leaked prompt instruction.
+- Completed Section 2 (`Who it is for and why it matters`) and `Author background` (full-stack production software, test automation, 2.5y full-stack code reviewer, 6y total programming, MS candidate in Systems Engineering, recent projects in AI, backend, agentic CI/CD, and simulated robotics), removing `TODO(owner)` and the leaked prompt instruction.
 - Updated `scripts/publish_inventory.py` and `docs/publication_catalog.yaml` (`ledger_mutant_killer` deliverable description) and regenerated `README.md`.
 - Changed `## Autor` to `## Author`.
 - Added regression test in `tests/test_publication.py`; style, secret, organizer text, and publication tests pass. Awaiting owner permission to push.
