@@ -102,6 +102,7 @@ is not proof of provider quota or endpoint access.
 
 ```powershell
 $env:Path = (Join-Path $env:ProgramFiles 'Git/bin') + ';' + $env:Path
+$env:EVAL_STRICT = '1'
 # Load .env before invoking pytest so Terraform uses the prepared mirror.
 .venv/Scripts/python -c "import envfile, pytest; envfile.load_env_file('.env'); raise SystemExit(pytest.main(['-q']))"
 .venv/Scripts/python run_eval.py --dry-run --include-unreviewed --strict --limit-trials 1
