@@ -229,7 +229,7 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     sec2_block = readme_text.split("## 2. Who it is for and why it matters")[1].split("## 3. Task overview")[0]
     assert "TODO(owner)" not in sec2_block
     assert "6 years programming in total" in sec2_block
-    assert "2.5 years as a full-stack code reviewer" in sec2_block
+    assert "full-stack code reviewer (May 2024 to July 2026)" in sec2_block
     assert "MS candidate in Systems Engineering" in sec2_block
     assert "agentic CI/CD, and simulated robotics" in sec2_block
     assert "## Author" in readme_text
