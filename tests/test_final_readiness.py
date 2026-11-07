@@ -43,7 +43,44 @@ def test_preflight_reports_missing_credentials_without_values(monkeypatch):
     assert any(c['name'] == 'META_MUSE_API_KEY' and c['ok'] for c in checks)
 
 
-def test_preflight_does_not_treat_no_reviewed_tasks_as_ready():
-    checks = preflight.task_checks(ROOT)
+def test_preflight_does_not_treat_unreviewed_tasks_as_ready(toy_root):
+    checks = preflight.task_checks(toy_root)
     assert any(c['name'] == 'owner_review' and not c['ok'] for c in checks)
     assert any(c['name'] == 'task_inventory' and c['ok'] for c in checks)
+
+def test_freeze_launcher_refuses_unreviewed_tasks(tmp_path, monkeypatch):
+    from scripts import final_run
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(final_run, 'ROOT', tmp_path)
+    monkeypatch.setattr(final_run.preflight, 'task_checks', lambda root: [
+        {'name': 'owner_review', 'ok': False, 'detail': 'not reviewed'}])
+    monkeypatch.setattr(final_run.run_eval, 'main', lambda args: pytest.fail('must not write manifest'))
+    assert final_run.main(['freeze']) == 2
+
+
+def test_final_launcher_stops_before_provider_calls_when_not_ready(tmp_path, monkeypatch):
+    from scripts import final_run
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(final_run, 'ROOT', tmp_path)
+    monkeypatch.setattr(final_run.preflight, 'main', lambda args: 2)
+    monkeypatch.setattr(final_run.run_eval, 'main', lambda args: pytest.fail('must not call models'))
+    assert final_run.main(['final', '--confirm']) == 2
+
+
+def test_final_launcher_forwards_strict_and_confirm(tmp_path, monkeypatch):
+    from scripts import final_run
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(final_run, 'ROOT', tmp_path)
+    monkeypatch.setattr(final_run.preflight, 'main', lambda args: 0)
+    calls = []
+    monkeypatch.setattr(final_run.run_eval, 'main', lambda args: calls.append(args) or 0)
+    assert final_run.main(['final', '--confirm']) == 0
+    assert calls == [['--strict', '--config', str(tmp_path / 'config/models.yaml'), '--final', '--confirm']]
+
+
+def test_credits_profile_keeps_paid_providers_disabled():
+    cfg = load_config(ROOT / 'config/credits.yaml')
+    assert {m.provider for m in cfg.models if m.enabled} == {'meta_muse', 'vertex_gemini'}
+    assert len([m for m in cfg.models if m.enabled]) == 4
+    assert set(cfg.provider_budgets.values()) == {50.0}
+    assert all(m.budget_usd == 50.0 for m in cfg.models)

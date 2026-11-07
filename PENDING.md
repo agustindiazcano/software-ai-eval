@@ -1,5 +1,14 @@
 # PENDING
 
+## Final-run preparation (2026-11-06)
+
+- In progress on `infra/final-ready`: credits-only active profile, separate eight-model profile, USD 50 provider caps, pinned local environment, existing Muse environment variable and offline Terraform mirror configured.
+- Done: four credits-model access checks; configured Muse output cap accepted; safe subprocess grader dispatch; canonical-reference dry-run fallback; readiness/launch commands; documentation. OpenAI and Anthropic remain disabled in the active profile.
+- Verification in progress: full local pytest suite. All-reference dry run: 33/34 passed while the full suite also ran; mutation_run_audit hit its existing 90-second timeout, then passed the unchanged pipeline recheck at 88.52 s grader wall time. All 34 references have now passed the real dispatch path at least once. Current readiness/dispatch tests: 21 passed; dispatch/protocol checks: 45 passed. Static, provenance and license checks passed. Inspect `.dry_run/` logs before claiming final readiness.
+- Owner gates for `--final`: review task `REVIEW.md` files, update metadata, then freeze/commit/tag the manifest. Agent must not set owner-review flags. No manifest was created for the empty reviewed set.
+- Later paid stage: add OpenAI and Anthropic keys, verify access, and explicitly select `config/final.yaml` only after the owner chooses to spend.
+- Next: finish verification, commit implementation together with LASTCONTEXT/PENDING, request push authorization. Push and PR are pending; no merge to main.
+
 ## Automated benchmark publication, tables, and figures (2026-11-06)
 
 Branch `infra/benchmark-publication` implements automated publication pipeline for benchmark suites, task inventories, full results tables, and reproducible comparative figures:
