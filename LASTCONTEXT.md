@@ -1,5 +1,34 @@
 # LASTCONTEXT
 
+## Active handoff: owner review approved, freeze manifest generated (2026-11-06)
+
+- Worktree `software-ai-eval-final-ready`, branch `infra/final-ready`. Implementation, tests, review approvals, and freeze manifest.
+- Owner explicitly reviewed and approved all 34 benchmark tasks ("todas son aprobadas").
+- Created missing `REVIEW.md` review packets for all six Terraform tasks (`count_to_for_each`, `create_before_destroy_chain`, `least_privilege_deployer_iam`, `optional_defaults_sensitive`, `removed_import_migration`, `unknown_for_each_keys`). All 34 tasks across the 3 domains now have complete verifiable documentation (prompt, notes, review, verification).
+- Converted `tasks/delivery_gates/merge_gate_linearizability_v2/verification.txt` and `mutant_trace_equivalence_v2/verification.txt` from UTF-16 LE BOM to standard UTF-8.
+- Set `reviewed_by_owner: true` in `metadata.json` for all 34 tasks.
+- Regenerated benchmark inventory in `README.md` via `scripts/publish_inventory.py --readme README.md` (all 34 tasks marked Approved). Updated `docs/STATUS.md`.
+- Generated canonical freeze manifest `results/manifest.json` (34 tasks, hash `10348763670bfdf839a40c0af2bdb1eac9ffb8964d6b8b8c96476f158376342d`) via `scripts/final_run.py freeze`.
+- Aligned `graders/async_backends/test_concurrent_rate_limiter.py` metadata assertion with owner approval (`reviewed_by_owner: true`).
+- Verified packaging with `scripts/package_zip.py`: created `dist/submission.zip` (1.4 MB uncompressed 3.6 MB, all 34 tasks included, 0 excluded, 0 secrets, 0 banned paths).
+- All checks pass cleanly: style check, secret scan (0 findings in 810 files), organizer text guard (0 matches), `tests/test_publication.py` (8/8 passed), `tests/test_final_readiness.py` (11/11 passed).
+- Owner explicitly authorized push and opening PR ("cuando termines hace PR"). Branch pushed to remote and PR opened against `main`.
+
+## Latest update: Prepare final-run configuration (2026-11-06)
+
+- Branch `infra/final-ready`, separate worktree `software-ai-eval-final-ready`.
+- Owner selected eight models, three trials, medium effort, and USD 50 per provider per invocation.
+- First stage uses Muse Spark 1.3, Muse Wonder 1.0, Gemini 3.8 Flash and Gemini 4 Argon only. `config/credits.yaml` is the committed source for the ignored active `config/models.yaml`; OpenAI and Anthropic remain disabled. `config/final.yaml` enables all eight for a later owner decision.
+- Isolated `.venv` installed from the pinned active requirements. The ignored `.env` uses the existing Muse key and points `TF_EVAL_MIRROR` to the existing offline mirror. Credentials were never printed or committed.
+- All four credits models passed minimal inference access checks. Muse also accepted the configured 65,536-token ceiling. Evidence: `docs/ACCESS_CREDITS.md`. No evaluation prompts were sent to models during preparation.
+- Added `scripts/preflight.py`, `scripts/final_run.py` and `docs/FINAL_RUN.md` for setup and launch commands. Reference dry runs can wrap canonical `reference.py` when no saved output exists.
+- Found four legacy grader entry points missing from the harness dispatch and a timeout-signature mismatch. Graders now run in a temporary subprocess with scrubbed credentials, an outer deadline and a Python networking guard that preserves Windows asyncio wakeups. Worker and guard hashes enter the freeze.
+- TDD regression commits: `7d40bfe`, `5183240`, `3b20fb9`. Dispatch/protocol checks passed (45 tests); current readiness/dispatch tests passed (21 tests). The all-reference dry run passed 33/34 under concurrent full-suite load; mutation_run_audit hit its existing 90-second limit, then passed the same pipeline recheck without a timeout change (grader wall time 88.52 s). The complete local suite is still running.
+- Style, secret scan, organizer-text guard, provenance generation and dependency-license checks passed. Package construction passed; it excludes every unreviewed task and is not a final submission.
+- Remaining final-run gates: owner reviews all task `REVIEW.md` files and updates metadata; generate, commit and tag the manifest after review. Never approve tasks automatically. The later eight-model profile also needs OpenAI and Anthropic keys and real access checks.
+- Next step: finish the running local checks, fix any failures, update these notes with exact outcomes, commit implementation, then request owner permission to push. No push has been authorized in this conversation; do not merge.
+- Continuation prompt: Continue `infra/final-ready` in its existing worktree. Inspect `.dry_run/full-tests-venv.log` and `.dry_run/results/final-readiness-v3.jsonl`; processes may still be running. Keep credits-only active, the eight-model selection and USD 50 caps. Finish verification and commit the implementation and both handoff files, then ask for push permission under AGENTS.md rule 7.
+
 ## Latest update: Automated benchmark publication, tables, and figures (2026-11-06)
 
 - Branch `infra/benchmark-publication` in worktree `software-ai-eval-publication`.
@@ -211,7 +240,7 @@ The earlier blanket cleanup recommendation is superseded by `docs/WORKTREE_CLEAN
 
 - Follow `AGENTS.md`: one branch per change, TDD, never merge, push only after the owner says yes, no LLM calls while building, no invented model IDs or prices, no README analysis sections, no words like "honest" in shipped text.
 - Do not copy organizer text or other repositories into the repo. Ideas are rewritten as synthetic material and declared in `PROVENANCE.md`.
-- Conversation with the owner is in Spanish, with Markdown tables and the traffic-light priorities (🔴 🟡 🟢 ⚪). Files are in English.
+- Conversation with the owner is in Spanish, with Markdown tables and the traffic-light priorities (ðŸ”´ ðŸŸ¡ ðŸŸ¢ âšª). Files are in English.
 - The provider adapters (Anthropic, OpenAI, Vertex Gemini, Meta Muse) are tested with fakes only; they are unverified against the real APIs and pinned SDK versions. Claude runs on the Anthropic API directly: the `vertex_claude` provider was removed on 2026-11-02 (Claude on Vertex answers HTTP 429 with the owner's project). Meta Muse reads its key from `MODEL_API_KEY`, sends `reasoning.effort` on the Responses protocol and `max_completion_tokens` on Chat Completions (from dev.meta.ai/docs, no live call yet). Gemini `thinking_level` was checked against Vertex on 2026-11-02.
 - Environment on this machine: Python 3.12.4, pytest 9.1.1, numpy 2.2.6, qiskit 2.5.2, git 2.43.0, Terraform 1.16.2.
 
