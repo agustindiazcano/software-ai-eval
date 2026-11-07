@@ -5,7 +5,7 @@
 Completed on branch `docs/readme-test-counts` (worktree `software-ai-eval-readme-audit`):
 - Documented the 1,276 automated `pytest` test cases across 69 test modules (495 core harness/script tests + 781 domain grader verification tests: `async_backends` 212, `delivery_gates` 318, `robotics` 111, `terraform` 140) in the `README.md` intro block and Section 11 (`AI use`).
 - Added `robotics` to the CI domain matrix in `.github/workflows/ci.yml`.
-- Added regression assertions in `tests/test_publication.py`; style, secret, organizer text, and publication tests pass. Awaiting owner permission to push.
+- Added regression assertions in `tests/test_publication.py` and linked `UTN FRBA` to `https://frba.utn.edu.ar/` in `README.md`; style, secret, organizer text, and publication tests pass. Pushed to PR #26.
 
 ## README editorial audit and consistency fixes (2026-11-07)
 

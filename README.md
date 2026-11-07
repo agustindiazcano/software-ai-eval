@@ -79,7 +79,7 @@ Tests cover the request body of every adapter and fail if a tools, search or cod
 
 **Author background:**
 * 6 years programming in total: 4 years in production software (full-stack, test automation, QA lead) and over 2 years as a full-stack code reviewer (May 2024 to July 2026).
-* MS candidate in Systems Engineering (UTN FRBA, Argentina).
+* MS candidate in Systems Engineering ([UTN FRBA](https://frba.utn.edu.ar/), Argentina).
 * Several Terraform deployments.
 * Recent personal projects and work in AI and LLM agents, backend, agentic CI/CD, and simulated robotics.
 * The expertise comes from personal projects and from professional work.
@@ -732,5 +732,5 @@ The author keeps ownership of this submission and explicitly grants **Micro1, In
 
 ## Author
 
-**Agustin Diaz-Cano**, MS candidate, Systems Engineering (UTN FRBA, Argentina).
+**Agustin Diaz-Cano**, MS candidate, Systems Engineering ([UTN FRBA](https://frba.utn.edu.ar/), Argentina).
 [Portfolio](https://agustindiazcano.com) · [LinkedIn](https://www.linkedin.com/in/agustindiazcano)

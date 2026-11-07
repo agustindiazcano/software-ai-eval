@@ -230,9 +230,10 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     assert "TODO(owner)" not in sec2_block
     assert "6 years programming in total" in sec2_block
     assert "full-stack code reviewer (May 2024 to July 2026)" in sec2_block
-    assert "MS candidate in Systems Engineering" in sec2_block
+    assert "MS candidate in Systems Engineering ([UTN FRBA](https://frba.utn.edu.ar/), Argentina)" in sec2_block
     assert "agentic CI/CD, and simulated robotics" in sec2_block
     assert "## Author" in readme_text
+    assert "([UTN FRBA](https://frba.utn.edu.ar/), Argentina)" in readme_text.split("## Author")[1]
     assert "## Autor" not in readme_text
 
     # 4. Technical highlights in intro and links to personal source repositories

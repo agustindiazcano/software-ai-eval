@@ -6,7 +6,7 @@ Documented the exact CI/CD test suite inventory on branch `docs/readme-test-coun
 - Counted all collected `pytest` cases across the repository: **1,276 automated `pytest` test cases across 69 test modules** (495 core harness/script tests + 781 task-grader verification tests across `async_backends`: 212, `delivery_gates`: 318, `robotics`: 111, `terraform`: 140).
 - Added the exact `pytest` breakdown to the introductory block (`How it grades & verifies`) and Section 11 (`AI use`, both in the lifecycle list and the 4-stage verification table) in `README.md`.
 - Added `robotics` to the domain matrix in `.github/workflows/ci.yml` alongside `delivery_gates`, `async_backends`, and `terraform`.
-- Updated `tests/test_publication.py`; all publication, style, secret, and organizer text checks pass.
+- Updated `tests/test_publication.py` and linked `UTN FRBA` to `https://frba.utn.edu.ar/` in Section 2 and the `## Author` footer; all publication, style, secret, and organizer text checks pass.
 
 ## README editorial audit and consistency fixes (2026-11-07)
 
