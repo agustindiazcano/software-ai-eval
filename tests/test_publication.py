@@ -78,19 +78,13 @@ def test_verifiable_documentation_status():
     benchmarks = inv.discover_benchmarks(root)
     all_tasks = {t.technical_id: t for b in benchmarks for t in b.tasks}
 
-    # All tasks currently have reviewed_by_owner: False
+    # All tasks have owner approval and complete verifiable documentation
     for t in all_tasks.values():
-        assert t.reviewed_by_owner is False
-
-    # Terraform tasks lack REVIEW.md
-    for t_id, task in all_tasks.items():
-        if t_id.startswith("terraform/"):
-            assert task.has_review is False
-        else:
-            assert task.has_review is True
-        assert task.has_prompt is True
-        assert task.has_notes is True
-        assert task.has_verification is True
+        assert t.reviewed_by_owner is True
+        assert t.has_review is True
+        assert t.has_prompt is True
+        assert t.has_notes is True
+        assert t.has_verification is True
 
 
 def test_render_inventory_and_idempotent_readme_update(tmp_path):

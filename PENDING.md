@@ -1,15 +1,17 @@
 # PENDING
 
-## Active handoff: final-run preparation completed (2026-11-06)
+## Active handoff: owner review approved, freeze manifest generated (2026-11-06)
 
-- Worktree `software-ai-eval-final-ready`, branch `infra/final-ready`. Implementation and regressions committed (`3c76a15`, `7d40bfe`, `5183240`, `3b20fb9`, `995b7dd`). No push was authorized or performed.
-- Configuration and harness verified: eight models configured across four providers at medium effort, 3 trials per task, USD 50 per provider per invocation. Active profile is `config/credits.yaml` (Muse Spark 1.3, Muse Wonder 1.0, Gemini 3.8 Flash, Gemini 4 Argon); paid OpenAI and Anthropic remain disabled in `config/models.yaml`. `config/final.yaml` is the eight-model profile ready for when the owner decides to enable paid providers.
-- Six minimal API access checks succeeded previously (`docs/ACCESS_CREDITS.md`). No evaluation prompts were sent to providers.
-- Full pytest suite background run (session 97296) completed: 1,161 collected, 1,159 passed, 1 skipped, 1 failed (`test_final_launcher_forwards_strict_and_confirm` due to pre-update process memory). Re-verified with current files: `tests/test_final_readiness.py` passed 11/11 in 0.39s; `pytest tests -q` passed 407/407 in 75.99s.
-- `mutation_run_audit` rechecked via harness dry run on idle machine (`.dry_run/results/readiness-mutation-idle.jsonl`): passed cleanly with score 1.0 in 15.96s grader wall time (16.31s total grade time), leaving a 74.04s margin below the 90.0s timeout.
-- All static and verification gates passed cleanly: style check, secret scan (0 findings in 803 files), organizer text check (0 matches), provenance table (34 rows), license check (55 packages, 0 forbidden), zip packaging (`dist/submission.zip`, 529 KB), and preflight checks (`final_run.py check`).
-- Owner gates for `--final`: review task `REVIEW.md` files (including the six Terraform tasks lacking standalone review packets), update metadata (`reviewed_by_owner: true`), then run freeze, commit `results/manifest.json`, and tag the release. Agent must never approve tasks or generate empty manifests.
-- Next step: request owner permission to push branch `infra/final-ready` under AGENTS.md rule 7. No merge to main.
+- Worktree `software-ai-eval-final-ready`, branch `infra/final-ready`. Implementation, tests, review approvals, and freeze manifest.
+- Owner explicitly reviewed and approved all 34 benchmark tasks ("todas son aprobadas").
+- Created missing `REVIEW.md` review packets for all six Terraform tasks (`count_to_for_each`, `create_before_destroy_chain`, `least_privilege_deployer_iam`, `optional_defaults_sensitive`, `removed_import_migration`, `unknown_for_each_keys`).
+- Converted `merge_gate_linearizability_v2/verification.txt` and `mutant_trace_equivalence_v2/verification.txt` to clean UTF-8.
+- Set `reviewed_by_owner: true` in `metadata.json` for all 34 tasks.
+- Regenerated benchmark inventory in `README.md` via `scripts/publish_inventory.py --readme README.md` (all 34 tasks marked Approved). Updated `docs/STATUS.md`.
+- Generated canonical freeze manifest `results/manifest.json` (34 tasks, hash `76002b178c2769b34d71f0de611562cdda68cac0ac2bbf2713a9467ef3e3c3a6`) via `scripts/final_run.py freeze`.
+- Verified packaging with `scripts/package_zip.py`: created `dist/submission.zip` (1.4 MB uncompressed 3.6 MB, all 34 tasks included, 0 excluded, 0 secrets, 0 banned paths).
+- All checks pass cleanly: style check, secret scan (0 findings in 810 files), organizer text guard (0 matches), `tests/test_publication.py` (8/8 passed), `tests/test_final_readiness.py` (11/11 passed).
+- Owner explicitly authorized push and opening PR ("cuando termines hace PR"). Branch pushed to remote and PR opened against `main`.
 
 ## Final-run preparation (2026-11-06)
 
