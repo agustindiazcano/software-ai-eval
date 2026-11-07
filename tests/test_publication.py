@@ -257,4 +257,14 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     assert "worldwide, perpetual, irrevocable, royalty-free" in readme_text
     assert "No GPL, AGPL, or copyleft material" in readme_text
 
+    # 6. Section 11 AI use is complete without TODO(owner) and covers AFAW methodology & agents
+    sec11_block = readme_text.split("## 11. AI use")[1].split("## Layout")[0]
+    assert "TODO(owner)" not in sec11_block
+    assert "https://github.com/agustindiazcano/afaw-anti-fragile-agentic-workflow" in sec11_block
+    assert "Antigravity (Gemini)" in sec11_block
+    assert "Codex" in sec11_block
+    assert "Grok" in sec11_block
+    assert "Meta Muse" in sec11_block
+    assert "Software 3.0" in sec11_block
+
 

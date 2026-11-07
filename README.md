@@ -639,7 +639,35 @@ See [PROVENANCE.md](PROVENANCE.md): what was built during the hackathon, which e
 
 ## 11. AI use
 
-**TODO(owner):** which parts AI tools drafted and how each task, reference answer and grading rule was reviewed.
+### Agentic-Assisted Software Development (Software 3.0)
+
+This benchmark was engineered end-to-end using AI-Assisted Development (Software 3.0) under the author's proprietary methodology: [**AFAW (Anti-Fragile Agentic Workflow)**](https://github.com/agustindiazcano/afaw-anti-fragile-agentic-workflow). Instead of ad-hoc prompting or unreviewed code generation, coding agents (**Antigravity (Gemini)**, **Codex**, **Grok**, and **Meta Muse**) operated under a strict, versioned engineering contract where the human architect directed the design, audited every artifact against empirical execution evidence, and held exclusive sign-off authority.
+
+AI agents were used across the full software lifecycle:
+1. **Repository auditing & failure-mode harvesting:** Auditing the author's personal engineering repositories to extract real semantic bugs and architectural traps into structured harvest reports.
+2. **Planning & pre-run semantic scoring:** Designing the 4-domain architecture, scoring candidate tasks on interaction depth, hidden-input power, and verified traps (`docs/PLAN.md`, `docs/POOL.md`) before any model run, and verifying official language/tool documentation (`NOTES.md`).
+3. **Evaluation & grader engineering:** Drafting task specifications (`prompt.md`), independent reference solutions (`solution.py`), structural alternatives (`alt_1.py`, `alt_2.py`), 3 to 12 plausible negative mutants per task (`wrong_*.py`), process-isolated deterministic graders, and adversarial pytest suites.
+4. **Harness, statistical & publication pipelines:** Building the multi-provider evaluation harness, AST/HCL static pre-checks, live spend-cap budget guards, Wilson/bootstrap statistical aggregators, and deterministic README/table/provenance generators.
+
+### The contract: versioned governance files in the repository
+
+| File / Artifact | Role in the workflow |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Non-negotiable engineering contract: Red-Green-Refactor TDD, git worktree isolation (`one branch per task`), eval integrity rules, security sandbox rules, style constraints, and actions requiring explicit owner sign-off. |
+| [`PENDING.md`](PENDING.md) & [`LASTCONTEXT.md`](LASTCONTEXT.md) | Stateful session handoff: prioritized task roadmap, active branch/worktree state, verification metrics, and continuation prompts updated on every commit so agents never lose or invent context. |
+| [`docs/PLAN.md`](docs/PLAN.md), [`docs/POOL.md`](docs/POOL.md), [`docs/EVAL_PROTOCOL.md`](docs/EVAL_PROTOCOL.md) | Pre-run task pool ranking, pre-registered semantic difficulty rationales, and statistical/execution rules enforced before any model evaluation. |
+| `tasks/<domain>/<name>/NOTES.md` | Pre-run semantic difficulty rationale citing official Python, RFC, SQLite, Git, WHATWG, or Terraform documentation and proved before any model trial. |
+| `tasks/<domain>/<name>/verification.txt` | Empirical proof of execution: deterministic test runs, 20-run repeatability checks, grader wall-clock runtime, and 100% adversarial bite rates on negative mutants. |
+| `tasks/<domain>/<name>/REVIEW.md` & `metadata.json` | Human review packet and cryptographic release gate. Agents are forbidden from setting `reviewed_by_owner: true`; `scripts/package_zip.py` and `scripts/final_run.py` block any unapproved task from shipping. |
+
+### How every task, reference answer, and grading rule was reviewed and verified
+
+| Lifecycle stage | Agent responsibility (Antigravity / Gemini, Codex, Grok, Meta Muse) | Human architect verification & hard gate |
+|---|---|---|
+| **1. Failure-mode harvest & spec (`prompt.md`, `NOTES.md`)** | Audits prior personal repos, drafts synthetic task specification and semantic rationale citing primary specs. | Verifies that the prompt states 100% of graded contracts (signatures, edge cases, tolerances) and contains zero hidden requirements or leaked answers. |
+| **2. Reference & structural variants (`solution.py`, `alt_*.py`)** | Derives reference solution strictly from `prompt.md` (never from the grader) plus 2+ structurally distinct valid implementations. | Reviews algorithm independence (e.g., closed-form trigonometry vs. S1 angular intervals vs. quadratic sweep) to confirm the grader scores outcomes, not implementation paths. |
+| **3. Grader & adversarial mutants (`graders/`, `wrong_*.py`)** | Writes TDD failing tests first, implements the isolated grader, and constructs 3 to 12 plausible wrong solutions targeting specific semantic traps. | Audits test logs in `verification.txt` to confirm 100% bite rate on every wrong solution, zero false passes, distinct failure reason codes on malformed/hostile inputs, and 20-run determinism. |
+| **4. Static, security & data-integrity gates (`scripts/`)** | Runs `check_style.py`, `scan_secrets.py`, `check_organizer_text.py`, `check_licenses.py`, `publish_inventory.py`, and `summarize.py`. | Inspects `REVIEW.md` and `git diff`, verifies zero hand-edited metrics in `README.md`, sets `reviewed_by_owner: true`, freezes `results/manifest.json` (SHA-256), and approves/merges the PR. |
 
 ## Layout
 
