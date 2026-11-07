@@ -243,10 +243,13 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     assert "Wilson and task-level bootstrap intervals" in intro_block
     for repo_url in (
         "https://github.com/agustindiazcano/afaw-engine-gitlab",
+        "https://gitlab.com/gitlab-ai-hackathon/transcend-october-2026/43344247/showcase",
         "https://github.com/agustindiazcano/mcp-transactional-agent",
         "https://github.com/agustindiazcano/ibm-bob-mcp-agent-guard",
         "https://github.com/agustindiazcano/waggle-agents-meta-muse",
     ):
         assert repo_url in readme_text
+    assert "synthetic data and simulation fixtures fabricated from scratch" in readme_text
+    assert "No code, text, schemas, datasets, or git history from those repositories" in readme_text
 
 
