@@ -18,10 +18,11 @@ No code is reused. Task ideas were drawn from three earlier personal projects of
 
 | Earlier project | Used as | Notes |
 |-----------------|---------|-------|
-| afaw-engine-gitlab | Idea source for delivery_gates | Source project history includes AI co-authorship (Claude trailers). |
-| agentic-mcp-engine | Idea source for async_backends and delivery_gates | Same. |
-| ibm-bob-mcp-agent-guard | Idea source for delivery_gates | Same. |
-| astrophysics-data-simulations | Reviewed, not used unless the optional ephemerides suite is built | The ephemeris file would be fetched at setup, not shipped. |
+| [`afaw-engine-gitlab`](https://github.com/agustindiazcano/afaw-engine-gitlab) (upstream: [`afaw-anti-fragile-agentic-workflow`](https://github.com/agustindiazcano/afaw-anti-fragile-agentic-workflow)) | Idea source for `delivery_gates` and `async_backends` | Source project history includes AI co-authorship (Claude trailers). |
+| [`agentic-mcp-engine` (`mcp-transactional-agent`)](https://github.com/agustindiazcano/mcp-transactional-agent) | Idea source for `async_backends`, `delivery_gates`, and `terraform` | Same. |
+| [`ibm-bob-mcp-agent-guard`](https://github.com/agustindiazcano/ibm-bob-mcp-agent-guard) | Idea source for `delivery_gates` and `async_backends` | Same. |
+| [`waggle-agents-meta-muse`](https://github.com/agustindiazcano/waggle-agents-meta-muse) | Idea source for `robotics` | Simulated warehouse robot safety control plane; rewritten as synthetic tasks and graders. |
+| `astrophysics-data-simulations` | Reviewed, not used unless the optional ephemerides suite is built | The ephemeris file would be fetched at setup, not shipped. |
 
 ## Per-task provenance
 

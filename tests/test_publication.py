@@ -235,3 +235,18 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     assert "## Author" in readme_text
     assert "## Autor" not in readme_text
 
+    # 4. Technical highlights in intro and links to personal source repositories
+    assert "3+ negative mutants" in intro_block
+    assert "2+ structurally distinct valid variants" in intro_block
+    assert "AST/HCL pre-check" in intro_block
+    assert "Live budget guards" in intro_block
+    assert "Wilson and task-level bootstrap intervals" in intro_block
+    for repo_url in (
+        "https://github.com/agustindiazcano/afaw-engine-gitlab",
+        "https://github.com/agustindiazcano/mcp-transactional-agent",
+        "https://github.com/agustindiazcano/ibm-bob-mcp-agent-guard",
+        "https://github.com/agustindiazcano/waggle-agents-meta-muse",
+    ):
+        assert repo_url in readme_text
+
+
