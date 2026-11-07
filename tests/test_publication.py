@@ -252,4 +252,9 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     assert "synthetic data and simulation fixtures fabricated from scratch" in readme_text
     assert "No code, text, schemas, datasets, or git history from those repositories" in readme_text
 
+    # 5. Licence section explicitly grants Micro1, Inc. all required rights
+    assert "Micro1, Inc." in readme_text
+    assert "worldwide, perpetual, irrevocable, royalty-free" in readme_text
+    assert "No GPL, AGPL, or copyleft material" in readme_text
+
 

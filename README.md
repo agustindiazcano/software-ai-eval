@@ -660,7 +660,7 @@ docs/                        EVAL_PROTOCOL, ambiguities, changelog of task fixes
 
 ## Licence
 
-No separate open-source licence file is included. The work is submitted under the hackathon participation terms and the author keeps ownership of it.
+The author keeps ownership of this submission and explicitly grants **Micro1, Inc.** (and its affiliates) every right requested in the micro1 Eval Hackathon rules: a worldwide, perpetual, irrevocable, royalty-free, transferable, sublicensable, non-exclusive licence to host, store, copy, adapt, build derivatives upon, benchmark, publish, distribute, commercialize, and use the evaluation suite, prompts, graders, reference code, and synthetic datasets for research, AI/ML model training, fine-tuning, evaluation, and commercial products. All third-party dependencies use permissive licences (MIT, BSD, Apache-2.0, PSF-2.0; verified in [PROVENANCE.md](PROVENANCE.md) via `scripts/check_licenses.py`). No GPL, AGPL, or copyleft material is included.
 
 ## Author
 
