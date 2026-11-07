@@ -301,10 +301,10 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     ):
         assert anchor in intro_block
 
-    # 9. CI/CD test suite count (1,279 pytest test cases across 69 test modules) documented in intro and Section 11
-    assert "1,279 automated `pytest` test cases across 69 test modules" in intro_block
-    assert "1,279 automated `pytest` test cases" in sec11_block
+    # 9. CI/CD test suite count (1,280 pytest test cases across 69 test modules) documented in intro and Section 11
+    assert "1,280 automated `pytest` test cases across 69 test modules" in intro_block
+    assert "1,280 automated `pytest` test cases" in sec11_block
     assert "495 core harness/script tests" in sec11_block
-    assert "784 task-grader verification tests" in sec11_block
+    assert "785 task-grader verification tests" in sec11_block
 
 

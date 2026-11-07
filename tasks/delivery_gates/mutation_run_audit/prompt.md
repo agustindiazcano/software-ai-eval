@@ -80,8 +80,7 @@ Ensure the test suite does not depend on local untracked files, git-ignored arti
   - `killed`: number of unique active mutant IDs whose final status is `"killed"`, `"timeout"`, or `"error"`.
 
 ### 5. Mutation Score Calculation (`ok`)
-- Calculate the percentage score: `score_pct = (killed / total) * 100.0`.
-- Round `score_pct` to two decimal places using **half-up rounding** (e.g., using `decimal.Decimal` with `ROUND_HALF_UP` where `29 / 32 * 100.0 = 90.625%` rounds to `90.63%`, not `90.62%`).
+- Calculate the percentage score `score_pct = (killed / total) * 100.0`, rounded to two decimal places using commercial half-up rounding (not round-half-to-even).
 - Return:
   ```python
   {"valid": True, "reason": "ok", "score_pct": float(rounded_score), "killed": killed, "total": total}
