@@ -17,6 +17,8 @@ import yaml
 
 START_MARKER = "<!-- INVENTORY:START -->"
 END_MARKER = "<!-- INVENTORY:END -->"
+INDEX_START_MARKER = "<!-- INDEX:START -->"
+INDEX_END_MARKER = "<!-- INDEX:END -->"
 
 
 @dataclass
@@ -176,16 +178,38 @@ def render_benchmark_summary(benchmarks: list[BenchmarkInfo]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_quick_index(benchmarks: list[BenchmarkInfo]) -> str:
+    lines = [
+        "| Suite (`tasks/<domain>/`) | Count | Tasks (1 to 41) |",
+        "|---|---:|---|",
+    ]
+    idx = 1
+    counts = []
+    for b in benchmarks:
+        k = len(b.tasks)
+        counts.append(str(k))
+        items = []
+        for t in b.tasks:
+            items.append(f"{idx}. [`{t.name}`]({t.prompt_path})")
+            idx += 1
+        lines.append(f"| `{b.domain}` | **{k}** | {', '.join(items)} |")
+    total = sum(len(b.tasks) for b in benchmarks)
+    formula = " + ".join(counts) + f" = {total}"
+    lines.append(f"| **Total** | **{total}** | **{formula}** |")
+    return "\n".join(lines) + "\n"
+
+
 def render_task_tables(benchmarks: list[BenchmarkInfo]) -> str:
     sections = []
+    idx = 1
     for b in benchmarks:
         sec = [
             f"### {b.public_name} (`{b.domain}`)",
             "",
             f"*{b.description} Tool requirements: {b.tools}.*",
             "",
-            "| Public name | Technical ID | Deliverable description | Difficulty & provenance | Status | Documents |",
-            "|---|---|---|---|---|---|",
+            "| # | Public name | Technical ID | Deliverable description | Difficulty & provenance | Status | Documents |",
+            "|---:|---|---|---|---|---|---|",
         ]
         for t in b.tasks:
             link = f"[`{t.name}`]({t.prompt_path})"
@@ -200,7 +224,8 @@ def render_task_tables(benchmarks: list[BenchmarkInfo]) -> str:
             if t.has_verification:
                 docs.append("Verification")
             docs_str = ", ".join(docs) if docs else "None"
-            sec.append(f"| {t.public_name} | {link} | {t.deliverable} | {t.difficulty_origin} | {appr} | {docs_str} |")
+            sec.append(f"| {idx} | {t.public_name} | {link} | {t.deliverable} | {t.difficulty_origin} | {appr} | {docs_str} |")
+            idx += 1
         sections.append("\n".join(sec) + "\n")
     return "\n".join(sections)
 
@@ -223,7 +248,7 @@ def render_inventory_markdown(root: Path) -> str:
     return "\n".join(parts)
 
 
-def update_readme_inventory(readme_path: Path, inventory_md: str) -> None:
+def update_readme_inventory(readme_path: Path, inventory_md: str, index_md: str | None = None) -> None:
     readme = Path(readme_path)
     text = readme.read_text(encoding="utf-8")
     if START_MARKER not in text or END_MARKER not in text:
@@ -231,6 +256,13 @@ def update_readme_inventory(readme_path: Path, inventory_md: str) -> None:
     start = text.index(START_MARKER) + len(START_MARKER)
     end = text.index(END_MARKER)
     new_text = text[:start] + "\n\n" + inventory_md.strip() + "\n\n" + text[end:]
+    if INDEX_START_MARKER in new_text and INDEX_END_MARKER in new_text:
+        if index_md is None:
+            benchmarks = discover_benchmarks(readme.parent)
+            index_md = render_quick_index(benchmarks)
+        istart = new_text.index(INDEX_START_MARKER) + len(INDEX_START_MARKER)
+        iend = new_text.index(INDEX_END_MARKER)
+        new_text = new_text[:istart] + "\n" + index_md.strip() + "\n" + new_text[iend:]
     readme.write_text(new_text, encoding="utf-8")
 
 
@@ -242,7 +274,9 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     root = Path(args.root)
+    benchmarks = discover_benchmarks(root)
     md = render_inventory_markdown(root)
+    idx_md = render_quick_index(benchmarks)
 
     if args.out:
         out_path = Path(args.out)
@@ -252,7 +286,7 @@ def main(argv=None) -> int:
         print(md)
 
     if args.readme:
-        update_readme_inventory(Path(args.readme), md)
+        update_readme_inventory(Path(args.readme), md, idx_md)
     return 0
 
 
