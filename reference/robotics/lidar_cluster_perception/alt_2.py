@@ -138,21 +138,19 @@ def analyze_scan(
         k = len(g)
         if k < 2:
             ext = 0.0
-        elif k <= 400:
+        else:
+            stride = 1 if k <= 400 else (k + 399) // 400
+            pts = [robot_pts[idx] for idx in g[::stride]]
+            m = len(pts)
             max_d_sq = 0.0
-            pts = [robot_pts[idx] for idx in g]
-            for a in range(k):
+            for a in range(m):
                 xa, ya = pts[a]
-                for b in range(a + 1, k):
+                for b in range(a + 1, m):
                     xb, yb = pts[b]
                     d_sq = (xa - xb) ** 2 + (ya - yb) ** 2
                     if d_sq > max_d_sq:
                         max_d_sq = d_sq
             ext = math.sqrt(max_d_sq)
-        else:
-            x_vals = [robot_pts[idx][0] for idx in g]
-            y_vals = [robot_pts[idx][1] for idx in g]
-            ext = math.hypot(max(x_vals) - min(x_vals), max(y_vals) - min(y_vals))
 
         cand = ext <= human_max_extent
 
