@@ -66,22 +66,47 @@ class ArbitrationContext:
         self.kinematics = k
 
         ms = self.robot.get("max_speed")
-        if ms is None or not math.isfinite(ms) or ms <= 0.0:
+        if (
+            ms is None
+            or isinstance(ms, bool)
+            or not isinstance(ms, (int, float))
+            or not math.isfinite(ms)
+            or ms <= 0.0
+        ):
             raise ValueError("Invalid max_speed")
         self.max_speed = float(ms)
 
         if self.kinematics == "differential":
             ma = self.robot.get("max_angular_speed")
-            if ma is None or not math.isfinite(ma) or ma <= 0.0:
+            if (
+                ma is None
+                or isinstance(ma, bool)
+                or not isinstance(ma, (int, float))
+                or not math.isfinite(ma)
+                or ma <= 0.0
+            ):
                 raise ValueError("Invalid max_angular_speed")
             self.max_angular = float(ma)
         else:
             mst = self.robot.get("max_steer")
-            if mst is None or not math.isfinite(mst) or mst <= 0.0:
+            if (
+                mst is None
+                or isinstance(mst, bool)
+                or not isinstance(mst, (int, float))
+                or not math.isfinite(mst)
+                or mst <= 0.0
+            ):
                 raise ValueError("Invalid max_steer")
             self.max_steer = float(mst)
 
-        for _, r in self.raw_limits:
+        if isinstance(self.raw_speed, bool) or not isinstance(self.raw_speed, (int, float)):
+            raise ValueError("Invalid speed type")
+        if isinstance(self.raw_turn, bool) or not isinstance(self.raw_turn, (int, float)):
+            raise ValueError("Invalid turn type")
+
+        for c, r in self.raw_limits:
+            if isinstance(c, bool) or not isinstance(c, (int, float)):
+                raise ValueError("Invalid cap type")
             if r not in ORDER:
                 raise ValueError(f"Unrecognized priority reason: {r}")
 
@@ -153,7 +178,11 @@ class ArbitrationContext:
             self.reasons = []
             return
 
-        winner = min(self.bindings, key=lambda pair: (pair[0], ORDER[pair[1]]))
+        min_cap = min(pair[0] for pair in self.bindings)
+        winner = min(
+            (pair for pair in self.bindings if pair[0] <= min_cap + 1e-12),
+            key=lambda pair: ORDER[pair[1]],
+        )
         self.binding_name = winner[1]
         unique = set(r for _, r in self.bindings)
         self.reasons = sorted(unique, key=lambda r: ORDER[r])

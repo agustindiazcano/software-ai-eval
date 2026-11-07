@@ -126,14 +126,12 @@ def analyze_scan(
         pts = robot_pts[grp]
         if k < 2:
             extent = 0.0
-        elif k <= 400:
-            diff = pts[:, np.newaxis, :] - pts[np.newaxis, :, :]
+        else:
+            stride = 1 if k <= 400 else (k + 399) // 400
+            sub_pts = pts[::stride]
+            diff = sub_pts[:, np.newaxis, :] - sub_pts[np.newaxis, :, :]
             dist_matrix = np.hypot(diff[:, :, 0], diff[:, :, 1])
             extent = float(np.max(dist_matrix))
-        else:
-            min_xy = np.min(pts, axis=0)
-            max_xy = np.max(pts, axis=0)
-            extent = float(np.hypot(max_xy[0] - min_xy[0], max_xy[1] - min_xy[1]))
 
         human_candidate = extent <= human_max_extent
 

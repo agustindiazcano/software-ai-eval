@@ -46,12 +46,24 @@ def _validate_robot(robot: dict[str, Any]) -> RobotConfig:
         raise ValueError(f"Unsupported kinematics: {kinematics}")
 
     max_speed = robot.get("max_speed")
-    if max_speed is None or not math.isfinite(max_speed) or max_speed <= 0.0:
+    if (
+        max_speed is None
+        or isinstance(max_speed, bool)
+        or not isinstance(max_speed, (int, float))
+        or not math.isfinite(max_speed)
+        or max_speed <= 0.0
+    ):
         raise ValueError("Invalid max_speed")
 
     if kinematics == "differential":
         max_omega = robot.get("max_angular_speed")
-        if max_omega is None or not math.isfinite(max_omega) or max_omega <= 0.0:
+        if (
+            max_omega is None
+            or isinstance(max_omega, bool)
+            or not isinstance(max_omega, (int, float))
+            or not math.isfinite(max_omega)
+            or max_omega <= 0.0
+        ):
             raise ValueError("Invalid max_angular_speed")
         return RobotConfig(
             kinematics=kinematics,
@@ -60,7 +72,13 @@ def _validate_robot(robot: dict[str, Any]) -> RobotConfig:
         )
 
     max_steer = robot.get("max_steer")
-    if max_steer is None or not math.isfinite(max_steer) or max_steer <= 0.0:
+    if (
+        max_steer is None
+        or isinstance(max_steer, bool)
+        or not isinstance(max_steer, (int, float))
+        or not math.isfinite(max_steer)
+        or max_steer <= 0.0
+    ):
         raise ValueError("Invalid max_steer")
     return RobotConfig(
         kinematics=kinematics,
@@ -71,6 +89,8 @@ def _validate_robot(robot: dict[str, Any]) -> RobotConfig:
 
 def _sanitize_limit(entry: tuple[float, str]) -> LimitEntry:
     cap, reason = entry
+    if isinstance(cap, bool) or not isinstance(cap, (int, float)):
+        raise ValueError("cap must be numeric, not bool")
     if reason not in PRIORITY_MAP:
         raise ValueError(f"Unknown reason: {reason}")
     if not math.isfinite(cap) or cap < 0.0:
@@ -86,6 +106,10 @@ def arbitrate(
 ) -> dict[str, Any]:
     """Execute functional arbitration."""
     cfg = _validate_robot(robot)
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)):
+        raise ValueError("speed must be numeric, not bool")
+    if isinstance(turn, bool) or not isinstance(turn, (int, float)):
+        raise ValueError("turn must be numeric, not bool")
     checked_limits = tuple(_sanitize_limit(item) for item in limits)
 
     if not math.isfinite(speed) or not math.isfinite(turn):
@@ -145,9 +169,10 @@ def arbitrate(
         binding_reason = "REQUEST"
         reasons_list: list[str] = []
     else:
+        min_cap = min(item.cap for item in binding_entries)
         best = min(
-            binding_entries,
-            key=lambda item: (item.cap, PRIORITY_MAP[item.reason]),
+            (item for item in binding_entries if item.cap <= min_cap + 1e-12),
+            key=lambda item: PRIORITY_MAP[item.reason],
         )
         binding_reason = best.reason
         distinct = {item.reason for item in binding_entries}

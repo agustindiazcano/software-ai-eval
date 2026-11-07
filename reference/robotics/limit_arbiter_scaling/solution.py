@@ -38,7 +38,13 @@ def arbitrate(
         raise ValueError(f"Unknown kinematics: {kinematics}")
 
     max_speed = robot.get("max_speed")
-    if max_speed is None or not math.isfinite(max_speed) or max_speed <= 0.0:
+    if (
+        max_speed is None
+        or isinstance(max_speed, bool)
+        or not isinstance(max_speed, (int, float))
+        or not math.isfinite(max_speed)
+        or max_speed <= 0.0
+    ):
         raise ValueError("Missing or invalid max_speed in robot")
     max_speed = float(max_speed)
 
@@ -46,6 +52,8 @@ def arbitrate(
         max_angular_speed = robot.get("max_angular_speed")
         if (
             max_angular_speed is None
+            or isinstance(max_angular_speed, bool)
+            or not isinstance(max_angular_speed, (int, float))
             or not math.isfinite(max_angular_speed)
             or max_angular_speed <= 0.0
         ):
@@ -53,11 +61,24 @@ def arbitrate(
         max_angular_speed = float(max_angular_speed)
     else:
         max_steer = robot.get("max_steer")
-        if max_steer is None or not math.isfinite(max_steer) or max_steer <= 0.0:
+        if (
+            max_steer is None
+            or isinstance(max_steer, bool)
+            or not isinstance(max_steer, (int, float))
+            or not math.isfinite(max_steer)
+            or max_steer <= 0.0
+        ):
             raise ValueError("Missing or invalid max_steer in robot")
         max_steer = float(max_steer)
 
-    for _, reason in limits:
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)):
+        raise ValueError("speed must be a real number, not bool")
+    if isinstance(turn, bool) or not isinstance(turn, (int, float)):
+        raise ValueError("turn must be a real number, not bool")
+
+    for cap_val, reason in limits:
+        if isinstance(cap_val, bool) or not isinstance(cap_val, (int, float)):
+            raise ValueError("limit cap must be a real number, not bool")
         if reason not in PRIORITY_INDEX:
             raise ValueError(f"Unknown reason string: {reason}")
 
@@ -133,9 +154,10 @@ def arbitrate(
         binding = "REQUEST"
         reasons: list[str] = []
     else:
+        min_cap = min(c for c, _ in binding_list)
         best_entry = min(
-            binding_list,
-            key=lambda entry: (entry[0], PRIORITY_INDEX[entry[1]]),
+            (entry for entry in binding_list if entry[0] <= min_cap + 1e-12),
+            key=lambda entry: PRIORITY_INDEX[entry[1]],
         )
         binding = best_entry[1]
         unique_reasons = set(r for _, r in binding_list)

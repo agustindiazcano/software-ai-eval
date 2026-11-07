@@ -155,24 +155,22 @@ def analyze_scan(
     clusters: list[dict[str, Any]] = []
     for grp in groups:
         k = len(grp)
-        # Rule 7: Extent
+        # Rule 7: Extent (with stride decimation for k > 400)
         if k < 2:
             extent = 0.0
-        elif k <= 400:
+        else:
+            stride = 1 if k <= 400 else (k + 399) // 400
+            pts = [robot_points[idx] for idx in grp[::stride]]
+            m = len(pts)
             max_d_sq = 0.0
-            pts = [robot_points[idx] for idx in grp]
-            for idx_a in range(k):
+            for idx_a in range(m):
                 xa, ya = pts[idx_a]
-                for idx_b in range(idx_a + 1, k):
+                for idx_b in range(idx_a + 1, m):
                     xb, yb = pts[idx_b]
                     d_sq = (xa - xb) ** 2 + (ya - yb) ** 2
                     if d_sq > max_d_sq:
                         max_d_sq = d_sq
             extent = math.sqrt(max_d_sq)
-        else:
-            xs = [robot_points[idx][0] for idx in grp]
-            ys = [robot_points[idx][1] for idx in grp]
-            extent = math.hypot(max(xs) - min(xs), max(ys) - min(ys))
 
         # Rule 8: Human candidate
         human_candidate = extent <= human_max_extent

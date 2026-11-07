@@ -37,7 +37,8 @@ def swept_arc_gap(
         return 0.0
 
     L = float(half_length)
-    w = float(half_width) + float(lateral_margin)
+    W0 = float(half_width)
+    w = W0 + float(lateral_margin)
     R = float(radius)
 
     # Canonical symmetry transformation:
@@ -47,8 +48,36 @@ def swept_arc_gap(
     y = -pts[:, 1] if R < 0.0 else pts[:, 1].copy()
     R_pos = abs(R)
 
-    if np.any((np.abs(x) <= L) & (np.abs(y) <= w)):
+    if np.any((np.abs(x) <= L) & (np.abs(y) <= W0)):
         return 0.0
+
+    in_buf = (np.abs(x) <= L) & (np.abs(y) > W0) & (np.abs(y) <= w)
+    exit_gammas: dict[int, float] = {}
+    if np.any(in_buf):
+        if R_pos > 1e6:
+            return 0.0
+        for idx in np.nonzero(in_buf)[0]:
+            xi = float(x[idx])
+            yi = float(y[idx])
+            # Under canonical reflection (sigma = +1, R = R_pos > 0), -(x * y) / R_pos > 0 <=> x * y < 0
+            if xi * yi >= 0.0:
+                return 0.0
+            y_target = math.copysign(w, yi)
+            dy0 = yi - R_pos
+            dy_t = y_target - R_pos
+            rho2 = xi * xi + dy0 * dy0
+            rem = rho2 - dy_t * dy_t
+            if rem <= 1e-15 or rem > L * L + 1e-12:
+                return 0.0
+            if dy0 * dy_t < 0.0 and rho2 > L * L + 1e-12:
+                return 0.0
+            if abs(yi) >= w - 1e-15:
+                exit_gammas[int(idx)] = 0.0
+            else:
+                x_exit = math.copysign(math.sqrt(max(0.0, rem)), xi)
+                a0 = math.atan2(dy0, xi)
+                a_ex = math.atan2(dy_t, x_exit)
+                exit_gammas[int(idx)] = float((a0 - a_ex) % (2.0 * math.pi))
 
     if R_pos > 1e6:
         hit = (np.abs(y) <= w) & (x > L)
@@ -56,27 +85,21 @@ def swept_arc_gap(
             return math.inf
         return float(np.min(x[hit] - L))
 
-    # Now R_pos in (0, 1e6] and motion is forward counterclockwise (phi = gamma in [0, 2*pi]).
-    # For each point, theta(gamma) = alpha - gamma.
-    # Express intervals directly in gamma = (alpha - theta) mod 2*pi.
     two_pi = 2.0 * math.pi
 
     def _cos_intervals(r: float) -> list[tuple[float, float]]:
-        # Returns intervals of theta in [-pi, pi] where r * cos(theta) in [-L, L]
         if r <= L:
             return [(-math.pi, math.pi)]
         ac = math.acos(L / r)
         return [(-math.pi + ac, -ac), (ac, math.pi - ac)]
 
     def _sin_intervals(r: float) -> list[tuple[float, float]]:
-        # Returns intervals of theta in [-pi, pi] where r * sin(theta) in [-w - R_pos, w - R_pos]
         lo = max(-1.0, (-w - R_pos) / r)
         hi = min(1.0, (w - R_pos) / r)
         if lo > hi:
             return []
         a_lo = math.asin(lo)
         a_hi = math.asin(hi)
-        # On [-pi, pi], sin(theta) in [lo, hi] holds on [a_lo, a_hi] and on pi - [a_lo, a_hi] wrapped to [-pi, pi]
         res = [(a_lo, a_hi)]
         b1 = math.pi - a_hi
         b2 = math.pi - a_lo
@@ -93,6 +116,7 @@ def swept_arc_gap(
     for i in range(len(x)):
         xi = float(x[i])
         yi = float(y[i])
+        g_min = exit_gammas.get(i, -1.0) + (1e-7 if i in exit_gammas else 0.0)
         dy = yi - R_pos
         r = math.hypot(xi, dy)
         if r == 0.0:
@@ -111,14 +135,11 @@ def swept_arc_gap(
                 if lo <= hi + 1e-14:
                     if lo > hi:
                         lo = hi = 0.5 * (lo + hi)
-                    # As gamma increases from 0, theta = alpha - gamma decreases.
-                    # If alpha is not inside [lo, hi] (checked at s=0), the first entry into [lo, hi]
-                    # occurs at the upper endpoint hi (unless lo == -pi and hi == pi).
                     gamma = (alpha - hi) % two_pi
-                    if gamma < best_gamma:
+                    if gamma > g_min and gamma < best_gamma:
                         best_gamma = gamma
                     gamma_lo = (alpha - lo) % two_pi
-                    if gamma_lo < best_gamma:
+                    if gamma_lo > g_min and gamma_lo < best_gamma:
                         best_gamma = gamma_lo
 
     if best_gamma == math.inf:

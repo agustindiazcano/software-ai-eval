@@ -30,6 +30,37 @@ def _validate_params(
         raise ValueError("radius must be non-zero and not NaN")
 
 
+def _buffer_exit_gamma(
+    x: float,
+    y: float,
+    L: float,
+    W0: float,
+    w: float,
+    R: float,
+    sigma: float,
+) -> float | None:
+    if abs(R) > 1e6:
+        return None
+    if -(sigma * x * y) / R <= 0.0:
+        return None
+    y_target = math.copysign(w, y)
+    dy0 = y - R
+    dy_t = y_target - R
+    rho2 = x * x + dy0 * dy0
+    rem = rho2 - dy_t * dy_t
+    if rem <= 1e-15 or rem > L * L + 1e-12:
+        return None
+    if dy0 * dy_t < 0.0 and rho2 > L * L + 1e-12:
+        return None
+    if abs(y) >= w - 1e-15:
+        return 0.0
+    x_exit = math.copysign(math.sqrt(max(0.0, rem)), x)
+    sgn_phi = sigma if R > 0.0 else -sigma
+    alpha0 = math.atan2(dy0, x)
+    alpha_exit = math.atan2(dy_t, x_exit)
+    return float((sgn_phi * (alpha0 - alpha_exit)) % (2.0 * math.pi))
+
+
 def swept_arc_gap(
     points: Sequence[tuple[float, float]] | np.ndarray,
     half_length: float,
@@ -50,16 +81,27 @@ def swept_arc_gap(
         return 0.0
 
     L = float(half_length)
-    w = float(half_width) + float(lateral_margin)
+    W0 = float(half_width)
+    w = W0 + float(lateral_margin)
     R = float(radius)
     sigma = -1.0 if reverse else 1.0
 
     x = arr[:, 0]
     y = arr[:, 1]
 
-    # Check if any point is already inside at s = 0
-    if np.any((np.abs(x) <= L) & (np.abs(y) <= w)):
+    # Check if any point is inside the hard physical chassis at s = 0
+    if np.any((np.abs(x) <= L) & (np.abs(y) <= W0)):
         return 0.0
+
+    # Check points in the lateral clearance band at s = 0
+    in_buf = (np.abs(x) <= L) & (np.abs(y) > W0) & (np.abs(y) <= w)
+    exit_gammas: dict[int, float] = {}
+    if np.any(in_buf):
+        for idx in np.nonzero(in_buf)[0]:
+            g_exit = _buffer_exit_gamma(float(x[idx]), float(y[idx]), L, W0, w, R, sigma)
+            if g_exit is None:
+                return 0.0
+            exit_gammas[int(idx)] = g_exit
 
     # Straight-line regime: |R| > 1e6 (including +-inf)
     if abs(R) > 1e6:
@@ -69,12 +111,6 @@ def swept_arc_gap(
             return math.inf
         return float(np.min(x_dir[mask] - L))
 
-    # Circular-arc regime: 0 < |R| <= 1e6
-    # At travel s in [0, 2*pi*|R|], phi = sigma * s / R.
-    # Let gamma = s / |R| in [0, 2*pi], and sgn_phi = sigma * sign(R) in {-1, +1}
-    # so that phi = sgn_phi * gamma.
-    # For each point, x_body(phi) = rho * cos(alpha - phi) and y_body(phi) = R + rho * sin(alpha - phi)
-    # where x = rho * cos(alpha), y - R = rho * sin(alpha).
     abs_R = abs(R)
     sgn_phi = sigma if R > 0.0 else -sigma
 
@@ -82,15 +118,9 @@ def swept_arc_gap(
     rho = np.hypot(x, dy)
     alpha = np.arctan2(dy, x)
 
-    # Required intervals for theta = alpha - phi:
-    # 1) -L <= rho * cos(theta) <= L
-    # 2) -w - R <= rho * sin(theta) <= w - R
     y_low = -w - R
     y_high = w - R
 
-    # Quick radial culling:
-    # Minimum possible |rho * cos(theta)| is 0, maximum is rho.
-    # For sin(theta) in [-1, 1], the interval [y_low, y_high] must intersect [-rho, rho].
     valid_radial = (rho >= max(0.0, y_low, -y_high)) & (
         rho * rho >= (max(0.0, y_low, -y_high) ** 2)
     )
@@ -103,45 +133,37 @@ def swept_arc_gap(
     eps = 1e-7
 
     for idx in idxs:
+        i_int = int(idx)
         r = float(rho[idx])
         a = float(alpha[idx])
+        g_min = exit_gammas.get(i_int, -1.0) + (1e-7 if i_int in exit_gammas else 0.0)
         if r == 0.0:
-            # Point is at the center of rotation (0, R): x_body = 0, y_body = R
             if abs(R) <= w:
                 return 0.0
             continue
 
-        # Candidate boundary angles theta where cos(theta) = +-L/r or sin(theta) = (y_low or y_high)/r
-        # Because at s=0 (theta = a) the point is outside the rectangle, the first entry as
-        # theta moves continuously from a by -sgn_phi * gamma (for gamma in [0, 2*pi])
-        # must occur at one of the boundary crossings of cos(theta) = +-L/r or sin(theta) = y_bound/r.
         candidates = []
 
         if L < r:
             c = L / r
             ac = math.acos(c)
-            # cos(theta) = +L/r -> theta = +-ac
-            # cos(theta) = -L/r -> theta = pi +- ac
             candidates.extend((ac, -ac, math.pi - ac, -math.pi + ac))
 
         for yb in (y_low, y_high):
             if -r <= yb <= r:
                 s_val = yb / r
                 asn = math.asin(s_val)
-                # sin(theta) = yb/r -> theta = asn or pi - asn
                 candidates.extend((asn, math.pi - asn))
 
         for th in candidates:
             xc = r * math.cos(th)
             ys = R + r * math.sin(th)
             if abs(xc) <= L + eps and abs(ys) <= w + eps:
-                # Check that an infinitesimal step inside the interval (or exact tangent) is valid
-                # Compute gamma in [0, 2*pi) such that a - sgn_phi * gamma == th (mod 2*pi)
                 if sgn_phi > 0.0:
                     gamma = (a - th) % two_pi
                 else:
                     gamma = (th - a) % two_pi
-                if gamma < min_gamma:
+                if gamma > g_min and gamma < min_gamma:
                     min_gamma = gamma
 
     if min_gamma == math.inf:

@@ -37,30 +37,51 @@ def swept_arc_gap(
         return 0.0
 
     L = float(half_length)
-    w = float(half_width) + float(lateral_margin)
+    W0 = float(half_width)
+    w = W0 + float(lateral_margin)
     R = float(radius)
     sigma = -1.0 if reverse else 1.0
 
     px = pts[:, 0]
     py = pts[:, 1]
 
-    if np.any((np.abs(px) <= L) & (np.abs(py) <= w)):
+    if np.any((np.abs(px) <= L) & (np.abs(py) <= W0)):
         return 0.0
+
+    in_buf = (np.abs(px) <= L) & (np.abs(py) > W0) & (np.abs(py) <= w)
+    min_allowed_gamma = np.full(len(px), -1.0, dtype=np.float64)
+    if np.any(in_buf):
+        if abs(R) > 1e6:
+            return 0.0
+        sgn_phi = sigma if R > 0.0 else -sigma
+        for idx in np.nonzero(in_buf)[0]:
+            xi = float(px[idx])
+            yi = float(py[idx])
+            if -(sigma * xi * yi) / R <= 0.0:
+                return 0.0
+            y_target = math.copysign(w, yi)
+            dy0 = yi - R
+            dy_t = y_target - R
+            rho2 = xi * xi + dy0 * dy0
+            rem = rho2 - dy_t * dy_t
+            if rem <= 1e-15 or rem > L * L + 1e-12:
+                return 0.0
+            if dy0 * dy_t < 0.0 and rho2 > L * L + 1e-12:
+                return 0.0
+            if abs(yi) >= w - 1e-15:
+                min_allowed_gamma[idx] = 1e-7
+            else:
+                x_exit = math.copysign(math.sqrt(max(0.0, rem)), xi)
+                a0 = math.atan2(dy0, xi)
+                a_ex = math.atan2(dy_t, x_exit)
+                g_ex = (sgn_phi * (a0 - a_ex)) % (2.0 * math.pi)
+                min_allowed_gamma[idx] = g_ex + 1e-7
 
     if abs(R) > 1e6:
         dx = sigma * px
         valid = (np.abs(py) <= w) & (dx > L)
         return float(np.min(dx[valid] - L)) if np.any(valid) else math.inf
 
-    # In the robot frame with center of rotation at (0, R):
-    # A world point P = (px, py) is at squared distance D^2 = px^2 + (py - R)^2 from (0, R).
-    # A point B = (bx, by) on the robot boundary is at squared distance bx^2 + (by - R)^2 from (0, R).
-    # Collision happens when rotating P by -phi lands on a boundary point B = (bx, by) of [-L, L] x [-w, w]:
-    #   px * cos(phi) + (py - R) * sin(phi) = bx
-    #  -px * sin(phi) + (py - R) * cos(phi) = by - R
-    # This system has a unique solution (cos(phi), sin(phi)) whenever px^2 + (py - R)^2 == bx^2 + (by - R)^2:
-    #   cos(phi) = (px * bx + (py - R) * (by - R)) / D^2
-    #   sin(phi) = ((py - R) * bx - px * (by - R)) / D^2
     dy = py - R
     D2 = px * px + dy * dy
     sgn_phi = sigma if R > 0.0 else -sigma
@@ -68,8 +89,6 @@ def swept_arc_gap(
 
     best_gamma = np.full(len(px), math.inf, dtype=np.float64)
 
-    # 1. Check vertical edges bx = +L and bx = -L, where by in [-w, w]
-    # bx^2 + (by - R)^2 = D^2  =>  (by - R)^2 = D^2 - L^2
     rem_x = D2 - L * L
     mask_x = (rem_x >= 0.0) & (D2 > 0.0)
     if np.any(mask_x):
@@ -88,10 +107,9 @@ def swept_arc_gap(
                     s_phi = (dy[sub] * bx - px[sub] * bmr) / d2_sub
                     phi = np.arctan2(s_phi, c_phi)
                     gamma = np.mod(sgn_phi * phi, two_pi)
+                    gamma = np.where(gamma > min_allowed_gamma[sub], gamma, math.inf)
                     best_gamma[sub] = np.minimum(best_gamma[sub], gamma)
 
-    # 2. Check horizontal edges by = +w and by = -w, where bx in [-L, L]
-    # bx^2 + (by - R)^2 = D^2  =>  bx^2 = D^2 - (by - R)^2
     for by in (w, -w):
         bmr = by - R
         rem_y = D2 - bmr * bmr
@@ -110,6 +128,7 @@ def swept_arc_gap(
                     s_phi = (dy[sub] * bx - px[sub] * bmr) / d2_sub
                     phi = np.arctan2(s_phi, c_phi)
                     gamma = np.mod(sgn_phi * phi, two_pi)
+                    gamma = np.where(gamma > min_allowed_gamma[sub], gamma, math.inf)
                     best_gamma[sub] = np.minimum(best_gamma[sub], gamma)
 
     min_g = float(np.min(best_gamma))
