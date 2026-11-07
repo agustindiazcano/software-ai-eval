@@ -293,6 +293,7 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
         "(#9-transcripts)",
         "(#10-main-failure-mode-and-hot-take)",
         "(#11-ai-use)",
+        "(#review-and-verification-of-tasks-references-and-graders)",
         "(#layout)",
         "(#licence)",
         "(#author)",
