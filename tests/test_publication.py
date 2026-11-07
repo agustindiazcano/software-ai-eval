@@ -86,12 +86,11 @@ def test_verifiable_documentation_status():
         assert t.has_notes is True
         assert t.has_verification is True
 
-    # 34 original tasks have owner approval, 7 robotics tasks await owner review
+    # All 41 tasks have owner approval
     approved_tasks = [t for t in all_tasks.values() if t.reviewed_by_owner]
-    assert len(approved_tasks) == 34
+    assert len(approved_tasks) == 41
     pending_tasks = [t for t in all_tasks.values() if not t.reviewed_by_owner]
-    assert len(pending_tasks) == 7
-    assert {t.domain for t in pending_tasks} == {"robotics"}
+    assert len(pending_tasks) == 0
 
 
 def test_render_inventory_and_idempotent_readme_update(tmp_path):
@@ -213,7 +212,7 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     assert "across 41 tasks in four domains" in intro_block
     assert "across 46 tasks" not in readme_text
     assert "`robotics`" in intro_block
-    assert "34 owner-approved, 7 in `robotics` pending owner review" in intro_block
+    assert "all 41 owner-approved" in intro_block
     assert "all awaiting owner review" not in readme_text
 
     # 2. No filler or prompt instruction leaks
