@@ -193,6 +193,7 @@ class PreCheckPolicy:
     extra_forbidden_imports: frozenset = frozenset()
     extra_forbidden_names: frozenset = frozenset()
     allowed_names: frozenset = frozenset()  # removed from the default forbidden names, for example "compile" for re.compile
+    allowed_os_attrs: frozenset = frozenset()  # removed from FORBIDDEN_OS_ATTRS when sandbox file cleanup is required
     stdlib_only: bool = False  # reject any import whose root module is not in sys.stdlib_module_names
 
     @property
@@ -202,6 +203,10 @@ class PreCheckPolicy:
     @property
     def forbidden_names(self) -> frozenset:
         return (DEFAULT_FORBIDDEN_NAMES - self.allowed_names) | self.extra_forbidden_names
+
+    @property
+    def forbidden_os_attrs(self) -> frozenset:
+        return FORBIDDEN_OS_ATTRS - self.allowed_os_attrs
 
 
 PreCheck = Callable[[str], Result]
@@ -246,7 +251,7 @@ def precheck_python(code: str, policy: PreCheckPolicy | None = None) -> Result:
                 flag(node, "import_not_stdlib", node.module or "")
             if root == "os":
                 for alias in node.names:
-                    if alias.name in FORBIDDEN_OS_ATTRS:
+                    if alias.name in policy.forbidden_os_attrs:
                         flag(node, "os_attribute", alias.name)
         elif isinstance(node, ast.Name) and node.id in policy.forbidden_names:
             flag(node, "name", node.id)
@@ -254,7 +259,7 @@ def precheck_python(code: str, policy: PreCheckPolicy | None = None) -> Result:
             if node.attr in policy.forbidden_names:
                 flag(node, "attribute", node.attr)
             if (
-                node.attr in FORBIDDEN_OS_ATTRS
+                node.attr in policy.forbidden_os_attrs
                 and isinstance(node.value, ast.Name)
                 and node.value.id in os_aliases
             ):

@@ -87,7 +87,7 @@ When merging duplicate records for the same `fingerprint`:
    `killed` (rank 5) > `timeout` (rank 4) > `error` (rank 3) > `survived` (rank 2) > `not_run` (rank 1).
    A higher-ranking status always replaces a lower-ranking status.
 2. Equal status tie-breaking:
-   - `runtime_s`: Always preserve the minimum latency observed (`min(existing_runtime, new_runtime)`).
+   - `runtime_s`: Always preserve the minimum latency observed across matching-rank records.
    - `killing_test`: For status `"killed"`, preserve a non-null `killing_test`. If both records have a non-null `killing_test`, prefer the one from the shard with the higher `timestamp`.
    - Update the internal last timestamp to the greater timestamp.
 3. For non-killed statuses (`timeout`, `error`, `survived`, `not_run`), `killing_test` must always be `None`.
@@ -97,9 +97,7 @@ When merging duplicate records for the same `fingerprint`:
 - `effective_total = killed + timeout + error + survived` (mutants with status `"not_run"` are excluded from the denominator).
 - `effective_killed = killed + timeout`.
 - If `effective_total == 0`: `mutation_score = 0.0`.
-- Otherwise:
-  `mutation_score = (effective_killed * 100) / effective_total`
-  rounded using commercial half-up rounding (`Decimal.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`).
+- Otherwise, `mutation_score` is `(effective_killed * 100) / effective_total` rounded to two decimal places using commercial half-up rounding (not IEEE 754 round-half-to-even).
 
 ### Output Format
 
