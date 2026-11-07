@@ -1,5 +1,13 @@
 # Models used by the eval (docs/MODELS.md)
 
+Current preparation (2026-11-06): see [FINAL_RUN.md](FINAL_RUN.md) and
+`config/final.yaml` for the eight-model configuration, current source URLs and
+launch commands. Muse model listing accepted the local key and returned both
+selected IDs. OpenAI and Anthropic keys are absent. All four Muse and Vertex entries passed
+the minimal inference access check; see [ACCESS_CREDITS.md](ACCESS_CREDITS.md).
+The active profile uses only those providers, with USD 50 per-provider caps. The sections below retain historical observations
+and may describe older configuration values.
+
 State on 2026-11-02. This file records what was checked, how, and what is still open. Model IDs and prices are copied from the sources named in each row; nothing here comes from memory. `config/models.yaml` (git-ignored) holds the values the harness reads. No model was called to write this file except the minimal Vertex checks listed under "How the Vertex facts were checked".
 
 Labels: **checked** = confirmed by a real call or on the provider's own page on the date shown; **docs** = stated on the provider's page, no call made; **not established** = not confirmed, left empty on purpose.

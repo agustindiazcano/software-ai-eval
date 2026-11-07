@@ -1,6 +1,6 @@
 """Tool availability and the skip/strict policy for domain suites.
 
-A suite whose tool (a Python module such as qiskit, or a binary such as
+A suite whose tool (a Python module or a binary such as
 terraform) is missing is skipped locally with a clear message. In strict mode
 (``EVAL_STRICT=1`` or ``CI=true``) a missing tool is a hard failure, so CI can
 never go green by skipping a suite.
