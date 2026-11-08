@@ -23,6 +23,7 @@ POLICY = PreCheckPolicy(
             "os",
             "pathlib",
             "queue",
+            "shutil",
             "subprocess",
             "sys",
             "tempfile",

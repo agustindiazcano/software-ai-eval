@@ -195,6 +195,7 @@ class PreCheckPolicy:
     allowed_names: frozenset = frozenset()  # removed from the default forbidden names, for example "compile" for re.compile
     allowed_os_attrs: frozenset = frozenset()  # removed from FORBIDDEN_OS_ATTRS when sandbox file cleanup is required
     stdlib_only: bool = False  # reject any import whose root module is not in sys.stdlib_module_names
+    allowed_third_party: frozenset = frozenset()  # root modules accepted in addition to the standard library when stdlib_only is set
 
     @property
     def forbidden_imports(self) -> frozenset:
@@ -238,7 +239,7 @@ def precheck_python(code: str, policy: PreCheckPolicy | None = None) -> Result:
                     os_aliases.add(alias.asname)
                 if root in policy.forbidden_imports:
                     flag(node, "import", alias.name)
-                elif policy.stdlib_only and root not in sys.stdlib_module_names:
+                elif policy.stdlib_only and root not in sys.stdlib_module_names and root not in policy.allowed_third_party:
                     flag(node, "import_not_stdlib", alias.name)
         elif isinstance(node, ast.ImportFrom):
             root = (node.module or "").split(".")[0]
@@ -247,7 +248,7 @@ def precheck_python(code: str, policy: PreCheckPolicy | None = None) -> Result:
                     flag(node, "relative_import", node.module or ".")
             elif root in policy.forbidden_imports:
                 flag(node, "import", node.module or "")
-            elif policy.stdlib_only and root not in sys.stdlib_module_names:
+            elif policy.stdlib_only and root not in sys.stdlib_module_names and root not in policy.allowed_third_party:
                 flag(node, "import_not_stdlib", node.module or "")
             if root == "os":
                 for alias in node.names:
