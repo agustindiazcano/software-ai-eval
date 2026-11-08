@@ -123,7 +123,7 @@ def test_t6_skeleton_names_failing_models_and_the_first_failing_transcript():
     t6 = sm.build_summary(A + B).split("## T6")[1]
     assert "A/d1/t1/trial_3.txt" in t6
     assert "B/d1/t2/trial_1.txt" in t6
-    assert "TODO(owner)" in t6
+    assert "NOTES.md" in t6
 
 
 def test_paired_comparison_between_two_models():

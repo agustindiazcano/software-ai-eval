@@ -166,7 +166,7 @@ def test_summarize_empty_results_structure_and_planned_models(tmp_path):
     assert "## T3 Domain by model" in summary_md
     assert "## T4 Failure taxonomy" in summary_md
     assert "## T5 Reasoning-effort check" in summary_md
-    assert "## T6 Per-task notes" in summary_md
+    assert "## T6 Per-task failure notes" in summary_md
     assert "## T7 Isolated conditions" in summary_md
 
     # Check that planned models are listed
@@ -300,10 +300,10 @@ def test_readme_editorial_consistency_and_no_prompt_leaks():
     ):
         assert anchor in intro_block
 
-    # 9. CI/CD test suite count (1,280 pytest test cases across 69 test modules) documented in intro and Section 11
-    assert "1,280 automated `pytest` test cases across 69 test modules" in intro_block
-    assert "1,280 automated `pytest` test cases" in sec11_block
-    assert "495 core harness/script tests" in sec11_block
+    # 9. CI/CD test suite count (1,301 pytest test cases across 72 test modules) documented in intro and Section 11
+    assert "1,301 automated `pytest` test cases across 72 test modules" in intro_block
+    assert "1,301 automated `pytest` test cases" in sec11_block
+    assert "516 core harness/script tests" in sec11_block
     assert "785 task-grader verification tests" in sec11_block
 
 

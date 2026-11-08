@@ -233,6 +233,8 @@ class MetaMuseProvider(Provider):
             body["reasoning"] = {"effort": s.effort}
         elif s.effort:
             body["reasoning_effort"] = s.effort
+        elif not s.effort and s.protocol == "chat_completions":
+            body["chat_template_kwargs"] = {"thinking": False}
         if probe_sampling:
             body["temperature"] = PROBE_TEMPERATURE
         return body
@@ -271,9 +273,75 @@ class MetaMuseProvider(Provider):
                           model_id_echo=d.get("model"))
 
 
+class AdaptionProvider(Provider):
+    """Adapt Research models hosted via the Adaption SDK Responses API."""
+
+    required_env = ("ADAPTION_API_KEY",)
+
+    def make_client(self):  # pragma: no cover
+        import adaption
+
+        return adaption.Adaption(timeout=LONG_CALL_TIMEOUT_S)
+
+    def build_payload(self, prompt: str, probe_sampling: bool = False) -> dict:
+        body = {"model": self.spec.model_id, "input": prompt, "max_output_tokens": self.spec.max_tokens}
+        if probe_sampling:
+            body["temperature"] = PROBE_TEMPERATURE
+        return body
+
+    def complete(self, prompt: str, probe_sampling: bool = False) -> Completion:
+        payload = self.build_payload(prompt, probe_sampling)
+        payload["stream"] = True
+        events = self.client().responses.create(**payload)
+        if not hasattr(events, "__iter__") or hasattr(events, "output_text"):
+            resp = events
+            stop = getattr(resp, "status", None)
+            if stop == "incomplete":
+                stop = _get(resp, "incomplete_details", "reason", default="incomplete")
+            usage = getattr(resp, "usage", None)
+            in_tok = getattr(usage, "input_tokens", 0) if usage else 0
+            out_tok = getattr(usage, "output_tokens", 0) if usage else 0
+            reason_tok = _get(usage, "output_tokens_details", "reasoning_tokens")
+            return Completion(
+                getattr(resp, "output_text", "") or "",
+                in_tok,
+                out_tok,
+                stop_reason=stop,
+                reasoning_tokens=reason_tok,
+                model_id_echo=getattr(resp, "model", None),
+            )
+
+        text_parts = []
+        final_resp = None
+        for event in events:
+            evt_type = getattr(event, "type", None)
+            if evt_type == "response.output_text.delta":
+                text_parts.append(getattr(event, "delta", "") or "")
+            elif evt_type in ("response.completed", "response.incomplete"):
+                final_resp = getattr(event, "response", None)
+
+        full_text = "".join(text_parts)
+        stop = getattr(final_resp, "status", None)
+        if stop == "incomplete":
+            stop = _get(final_resp, "incomplete_details", "reason", default="incomplete")
+        usage = getattr(final_resp, "usage", None)
+        in_tok = getattr(usage, "input_tokens", 0) if usage else 0
+        out_tok = getattr(usage, "output_tokens", 0) if usage else 0
+        reason_tok = _get(usage, "output_tokens_details", "reasoning_tokens")
+        return Completion(
+            full_text,
+            in_tok,
+            out_tok,
+            stop_reason=stop,
+            reasoning_tokens=reason_tok,
+            model_id_echo=getattr(final_resp, "model", None),
+        )
+
+
 PROVIDERS: dict[str, type] = {
     "anthropic": AnthropicProvider,
     "openai": OpenAIProvider,
     "vertex_gemini": VertexGeminiProvider,
     "meta_muse": MetaMuseProvider,
+    "adaption": AdaptionProvider,
 }
