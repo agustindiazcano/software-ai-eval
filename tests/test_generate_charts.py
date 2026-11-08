@@ -50,3 +50,10 @@ def test_page_and_readme_block(tmp_path):
     gc.update_readme(readme, gc.readme_block(files, 0.0, "docs/charts"))
     text = readme.read_text()
     assert "old" not in text and "docs/charts/hero.svg" in text and text.startswith("a\n") and text.rstrip().endswith("b")
+
+
+def test_scorecard_lists_every_model_with_traffic_lights(tmp_path):
+    files = gc.build(make_root(tmp_path))
+    card = files["scorecard.svg"]
+    assert "Claude Sonnet 5.5" in card and "GPT-6.1 Sol" in card
+    assert gc.GREEN in card and gc.RED in card
