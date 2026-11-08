@@ -290,21 +290,51 @@ class AdaptionProvider(Provider):
         return body
 
     def complete(self, prompt: str, probe_sampling: bool = False) -> Completion:
-        resp = self.client().responses.create(**self.build_payload(prompt, probe_sampling))
-        stop = getattr(resp, "status", None)
+        payload = self.build_payload(prompt, probe_sampling)
+        payload["stream"] = True
+        events = self.client().responses.create(**payload)
+        if not hasattr(events, "__iter__") or hasattr(events, "output_text"):
+            resp = events
+            stop = getattr(resp, "status", None)
+            if stop == "incomplete":
+                stop = _get(resp, "incomplete_details", "reason", default="incomplete")
+            usage = getattr(resp, "usage", None)
+            in_tok = getattr(usage, "input_tokens", 0) if usage else 0
+            out_tok = getattr(usage, "output_tokens", 0) if usage else 0
+            reason_tok = _get(usage, "output_tokens_details", "reasoning_tokens")
+            return Completion(
+                getattr(resp, "output_text", "") or "",
+                in_tok,
+                out_tok,
+                stop_reason=stop,
+                reasoning_tokens=reason_tok,
+                model_id_echo=getattr(resp, "model", None),
+            )
+
+        text_parts = []
+        final_resp = None
+        for event in events:
+            evt_type = getattr(event, "type", None)
+            if evt_type == "response.output_text.delta":
+                text_parts.append(getattr(event, "delta", "") or "")
+            elif evt_type in ("response.completed", "response.incomplete"):
+                final_resp = getattr(event, "response", None)
+
+        full_text = "".join(text_parts)
+        stop = getattr(final_resp, "status", None)
         if stop == "incomplete":
-            stop = _get(resp, "incomplete_details", "reason", default="incomplete")
-        usage = getattr(resp, "usage", None)
+            stop = _get(final_resp, "incomplete_details", "reason", default="incomplete")
+        usage = getattr(final_resp, "usage", None)
         in_tok = getattr(usage, "input_tokens", 0) if usage else 0
         out_tok = getattr(usage, "output_tokens", 0) if usage else 0
         reason_tok = _get(usage, "output_tokens_details", "reasoning_tokens")
         return Completion(
-            getattr(resp, "output_text", "") or "",
+            full_text,
             in_tok,
             out_tok,
             stop_reason=stop,
             reasoning_tokens=reason_tok,
-            model_id_echo=getattr(resp, "model", None),
+            model_id_echo=getattr(final_resp, "model", None),
         )
 
 
