@@ -98,6 +98,8 @@ Each dependency is pinned in `requirements*.txt` and checked with `scripts/check
 | coverage | 7.16.1 | Apache-2.0 | delivery_gates suite (coverage_runner_parallel) |
 | pytest-cov | 7.1.0 | MIT | delivery_gates suite (coverage_runner_parallel) |
 | matplotlib | 3.9.0 | PSF-2.0 | figure generation (comparative benchmark charts) |
+| Simple Icons (path data only) | 16.37.0 | CC0-1.0 | brand glyphs in the result charts (`scripts/chart_icons.py`); logos stay trademarks of their owners and only identify the evaluated models |
+| SVG Logos, gilbarbara/logos (OpenAI path data only) | master | CC0-1.0 | OpenAI glyph in the result charts (`scripts/chart_icons.py`) |
 
 External tools (not distributed, not packaged):
 

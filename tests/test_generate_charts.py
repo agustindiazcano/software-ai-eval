@@ -57,3 +57,25 @@ def test_scorecard_lists_every_model_with_traffic_lights(tmp_path):
     card = files["scorecard.svg"]
     assert "Claude Sonnet 5.5" in card and "GPT-6.1 Sol" in card
     assert gc.GREEN in card and gc.RED in card
+
+
+def test_small_cost_share_keeps_the_svg_valid(tmp_path):
+    root = make_root(tmp_path)
+    lines = (root / "results" / "r.jsonl").read_text().splitlines()
+    rows = [json.loads(l) for l in lines]
+    for r in rows:
+        if r["model"].startswith("openai"):
+            r["cost_usd"] = 0.0001
+    (root / "results" / "r.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    files = gc.build(root)
+    for svg in files.values():
+        ET.fromstring(svg)
+    assert "under 1% of spend" in files["cost_by_family.svg"]
+
+
+def test_every_family_has_a_logo_and_bars_run_from_low_to_high(tmp_path):
+    from scripts.chart_icons import ICONS
+    assert set(ICONS) == set(gc.FAMILIES) - {"Other"}
+    files = gc.build(make_root(tmp_path))
+    board = files["leaderboard.svg"]
+    assert board.index("GPT-6.1 Sol") < board.index("Claude Sonnet 5.5")  # lower score first
