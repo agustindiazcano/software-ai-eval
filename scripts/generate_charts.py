@@ -543,11 +543,14 @@ ORDER = ["hero.svg", "scorecard.svg", "leaderboard.svg", "cost_by_family.svg", "
 def page(files: dict[str, str]) -> str:
     cards = "\n".join(f'<section class="card">{files[n]}</section>' for n in ORDER)
     return (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            f"<title>{esc(TITLE)} results</title><style>"
+            f"<title>{esc(TITLE)}: {esc(SUBJECT)}</title><style>"
             f"html{{background:{BG}}}body{{margin:0;padding:32px 16px 64px;font-family:{FONT};color:{INK}}}"
-            f"main{{max-width:1440px;margin:0 auto;display:grid;gap:28px}}.card svg{{width:100%;height:auto;display:block;border-radius:22px;"
+            f"header,main{{max-width:1440px;margin:0 auto}}header{{margin-bottom:28px}}h1{{margin:0;font-size:36px;letter-spacing:-.5px}}"
+            f"header p{{margin:8px 0 0;color:{MUTED};font-size:18px}}"
+            f"main{{display:grid;gap:28px}}.card svg{{width:100%;height:auto;display:block;border-radius:22px;"
             f"box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}}footer{{text-align:center;color:{MUTED};font-size:13px;margin-top:36px}}"
-            f"</style></head><body><main>\n{cards}\n</main><footer>{esc(AUTHOR)}, {esc(AFFILIATION)}</footer></body></html>\n")
+            f"</style></head><body><header><h1>{esc(TITLE)}</h1><p>{esc(SUBJECT)}</p></header><main>\n{cards}\n</main>"
+            f"<footer>{esc(AUTHOR)}, {esc(AFFILIATION)}</footer></body></html>\n")
 
 
 def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:

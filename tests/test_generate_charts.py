@@ -87,3 +87,8 @@ def test_html_title_and_heading_name_the_four_areas(tmp_path):
     assert f"<title>{gc.TITLE}: {gc.SUBJECT}</title>" in page.replace("&amp;", "&")
     assert "<h1>AI Eval: Software</h1>" in page and f"<p>{gc.SUBJECT}</p>" in page
     assert gc.SUBJECT in files["hero.svg"]
+
+
+def test_gemini_and_gemma_share_the_google_logo():
+    from scripts.chart_icons import ICONS
+    assert ICONS["Google Gemini"] == ICONS["Google Gemma"]
