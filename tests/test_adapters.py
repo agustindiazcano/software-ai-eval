@@ -87,7 +87,8 @@ def test_gemini_maps_effort_to_thinking_level():
 
 
 def test_there_is_no_vertex_claude_provider():
-    assert set(adapters.PROVIDERS) == {"anthropic", "openai", "vertex_gemini", "meta_muse"}
+    assert set(adapters.PROVIDERS) == {"anthropic", "openai", "vertex_gemini", "meta_muse", "adaption"}
+    assert "vertex_claude" not in adapters.PROVIDERS
     assert not hasattr(adapters, "VertexClaudeProvider")
 
 
@@ -226,3 +227,26 @@ def test_vertex_region_and_project_come_from_the_environment(monkeypatch):
 
 def test_required_env_comes_from_the_entry():
     assert adapters.AnthropicProvider(spec("anthropic", auth_env=("MY_KEY",))).env_names() == ("MY_KEY",)
+
+
+def test_adaption_provider_builds_payload_and_parses_response():
+    provider = adapters.AdaptionProvider(spec("adaption", model_id="gemma-4-31b-it", max_tokens=8192))
+    payload = provider.build_payload("generate code", probe_sampling=True)
+    assert payload == {"model": "gemma-4-31b-it", "input": "generate code", "max_output_tokens": 8192, "temperature": adapters.PROBE_TEMPERATURE}
+
+    fake_resp = NS(
+        output_text="print('hello')",
+        status="completed",
+        model="gemma-4-31b-it",
+        usage=NS(input_tokens=10, output_tokens=20, output_tokens_details=NS(reasoning_tokens=0)),
+    )
+    fake_client = NS(responses=NS(create=lambda **kw: fake_resp))
+    provider._client = fake_client
+
+    completion = provider.complete("generate code")
+    assert completion.text == "print('hello')"
+    assert completion.input_tokens == 10
+    assert completion.output_tokens == 20
+    assert completion.reasoning_tokens == 0
+    assert completion.stop_reason == "completed"
+    assert completion.model_id_echo == "gemma-4-31b-it"
