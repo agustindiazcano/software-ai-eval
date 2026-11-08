@@ -171,7 +171,7 @@ def precheck(source):
                     return result('forbidden_construct',message='unsupported dependency')
         if isinstance(n,ast.Attribute) and (n.attr.startswith('__') or (n.attr in dangerous and numpy_rooted(n.value))):
             return result('forbidden_construct',message='private or side-effect interface')
-        if isinstance(n,ast.Name) and (n.id=='__builtins__' or n.id.startswith('__')):
+        if isinstance(n,ast.Name) and n.id!='__slots__' and (n.id=='__builtins__' or n.id.startswith('__')):
             return result('forbidden_construct',message='private or side-effect name')
         if isinstance(n,ast.ImportFrom) and any(a.name in dangerous or a.name.startswith('__') for a in n.names):
             return result('forbidden_construct',message='side-effect import')

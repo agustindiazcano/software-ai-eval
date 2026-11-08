@@ -1,3 +1,7 @@
+Validation update: 24 focused tests pass, style passes, secret scan has zero findings. Presentation now has 16 slides, 300 seconds and 766 narration words, plus gallery navigation and URL theme selection. Full tests, organizer check, Linux regrade and visual QA remain in progress.
+
+Owner decision: retain async_blocking_audit trials and document the unstated standard-library import restriction. Do not change its prompt or exclude trials.
+
 ## Presentation continuation (2026-11-08)
 
 Confirmed fix1 completed (47 changed, 76 unchanged) and promoted its complete result files. Terraform reason-only pass selected no rows. Linux fix3 is running for resumable_download_v2 and sqlite_concurrent_lease_barrier. Added presentation contract tests before gallery implementation. Pending: finish regrade, regenerate, visual QA, guards, commits and PR update. The async_blocking_audit prompt mismatch awaits the owner decision.
