@@ -79,3 +79,11 @@ def test_every_family_has_a_logo_and_bars_run_from_low_to_high(tmp_path):
     files = gc.build(make_root(tmp_path))
     board = files["leaderboard.svg"]
     assert board.index("GPT-6.1 Sol") < board.index("Claude Sonnet 5.5")  # lower score first
+
+
+def test_html_title_and_heading_name_the_four_areas(tmp_path):
+    files = gc.build(make_root(tmp_path))
+    page = gc.page(files)
+    assert f"<title>{gc.TITLE}: {gc.SUBJECT}</title>" in page.replace("&amp;", "&")
+    assert "<h1>AI Eval: Software</h1>" in page and f"<p>{gc.SUBJECT}</p>" in page
+    assert gc.SUBJECT in files["hero.svg"]
