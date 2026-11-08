@@ -1,3 +1,7 @@
+## Presentation continuation (2026-11-08)
+
+Confirmed fix1 completed (47 changed, 76 unchanged) and promoted its complete result files. Terraform reason-only pass selected no rows. Linux fix3 is running for resumable_download_v2 and sqlite_concurrent_lease_barrier. Added presentation contract tests before gallery implementation. Pending: finish regrade, regenerate, visual QA, guards, commits and PR update. The async_blocking_audit prompt mismatch awaits the owner decision.
+
 # PENDING
 
 ## Result charts (2026-11-08)
