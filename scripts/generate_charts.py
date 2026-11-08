@@ -55,7 +55,22 @@ NAMES = {
     "adapt-gemma-4-31b-it": ("Gemma 4 31B", "Google Gemma"),
     "adapt-gemma-4-26b-a4b-it": ("Gemma 4 26B A4B", "Google Gemma"),
 }
-BG, CARD, INK, MUTED, GRID = "#0A0F1E", "#111833", "#F3F5FA", "#8D97B5", "#222B4D"
+THEMES = {
+    "dark": dict(BG="#0A0F1E", BG2="#0E1530", CARD="#111833", INK="#F3F5FA", MUTED="#8D97B5", GRID="#222B4D", BORDER="#222B4D", GLYPH_DARK="#0A0F1E"),
+    "light": dict(BG="#FFFFFF", BG2="#F7F9FD", CARD="#F2F5FB", INK="#0F1B3D", MUTED="#5C6788", GRID="#E4E9F3", BORDER="#DDE3EF", GLYPH_DARK="#1F2937"),
+}
+BG = BG2 = CARD = INK = MUTED = GRID = BORDER = GLYPH_DARK = ""
+THEME = "dark"
+
+
+def set_theme(name: str) -> None:
+    global THEME, BG, BG2, CARD, INK, MUTED, GRID, BORDER, GLYPH_DARK
+    THEME = name
+    BG, BG2, CARD, INK, MUTED, GRID, BORDER, GLYPH_DARK = (
+        THEMES[name][k] for k in ("BG", "BG2", "CARD", "INK", "MUTED", "GRID", "BORDER", "GLYPH_DARK"))
+
+
+set_theme("dark")
 FONT = "Inter, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif"
 W = 1400
 N_TRIALS = 3  # trials per task; set from the data in load()
@@ -153,26 +168,25 @@ def defs() -> str:
         g.append(f'<linearGradient id="g{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c}"/>'
                  f'<stop offset="1" stop-color="{c}" stop-opacity="0.55"/></linearGradient>')
     g.append(f'<linearGradient id="bgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{BG}"/>'
-             f'<stop offset="1" stop-color="#0E1530"/></linearGradient>')
+             f'<stop offset="1" stop-color="{BG2}"/></linearGradient>')
     g.append('<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4C8DF6"/>'
              '<stop offset="0.5" stop-color="#7B6CF6"/><stop offset="1" stop-color="#2DD4E0"/></linearGradient>')
     return "<defs>" + "".join(g) + "</defs>"
 
 
-def frame(inner: str, height: int, title: str, subtitle: str, footer: str = "") -> str:
-    foot1 = f"{TITLE}: {SUBJECT}"
-    foot2 = footer or f"{AUTHOR}, {AFFILIATION}"
+def frame(inner: str, height: int, title: str, subtitle: str, footer: str = "", eyebrow: str = "") -> str:
+    eyebrow = eyebrow or f"{TITLE.upper()}  \u00b7  {SUBJECT.upper()}"
+    foot = footer or f"{AUTHOR}, {AFFILIATION}"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" '
             f'font-family="{esc(FONT)}" role="img" aria-label="{esc(title)}">'
             f'<title>{esc(title)}</title>{defs()}'
             f'<rect width="{W}" height="{height}" rx="22" fill="url(#bgrad)"/>'
-            f'<rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="22" fill="none" stroke="{GRID}"/>'
-            f'<rect x="48" y="42" width="44" height="4" rx="2" fill="url(#accent)"/>'
-            f'<text x="48" y="82" fill="{INK}" font-size="30" font-weight="700" letter-spacing="-0.5">{esc(title)}</text>'
-            f'<text x="48" y="110" fill="{MUTED}" font-size="15">{esc(subtitle)}</text>'
+            f'<rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="22" fill="none" stroke="{BORDER}"/>'
+            f'<text x="48" y="52" fill="{MUTED}" font-size="12" font-weight="600" letter-spacing="2.4">{esc(eyebrow)}</text>'
+            f'<text x="48" y="94" fill="{INK}" font-size="36" font-weight="800" letter-spacing="0.4">{esc(title.upper())}</text>'
+            f'<text x="48" y="122" fill="{MUTED}" font-size="15">{esc(subtitle)}</text>'
             f'{inner}'
-            f'<text x="48" y="{height - 44}" fill="{MUTED}" font-size="12.5">{esc(foot1)}</text>'
-            f'<text x="48" y="{height - 26}" fill="{MUTED}" font-size="12.5">{esc(foot2)}</text>'
+            f'<text x="48" y="{height - 26}" fill="{MUTED}" font-size="12.5">{esc(foot)}</text>'
             f'{legend(height)}</svg>')
 
 
@@ -192,7 +206,7 @@ def badge(cx: float, cy: float, fam: str, r: float = 11) -> str:
     c, letter = FAMILIES[fam]
     out = [f'<circle cx="{cx}" cy="{cy}" r="{r + 3}" fill="{c}" opacity="0.18"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="{c}"/>']
     icon = ICONS.get(fam)
-    glyph = BG if fam in DARK_GLYPH else "#FFFFFF"
+    glyph = GLYPH_DARK if fam in DARK_GLYPH else "#FFFFFF"
     if icon:
         vw, vh, path = icon
         size = r * 1.45
@@ -203,56 +217,62 @@ def badge(cx: float, cy: float, fam: str, r: float = 11) -> str:
     return "".join(out)
 
 
+AXIS = {"Score by model": "pass@1", "Cost in US dollars": "USD", "Average cost per trial": "USD per trial",
+        "Token consumption": "tokens", "Execution time per trial": "seconds per trial"}
+
+
 def label_block(cx: float, y: float, e: dict, colw: float, extra: list[str]) -> str:
-    out = [badge(cx, y + 2, e["family"], 14)]
-    ny = y + 28
-    for ln in wrap(e["name"], max(8, int(colw / 7.2))):
-        out.append(f'<text x="{cx}" y="{ny}" text-anchor="middle" fill="{INK}" font-size="12.5" font-weight="600">{esc(ln)}</text>')
+    """Logo, effort, value lines, then the model name rotated under the bar like a benchmark axis."""
+    out = [badge(cx, y + 8, e["family"], 13)]
+    out.append(f'<text x="{cx}" y="{y + 38}" text-anchor="middle" fill="{MUTED}" font-size="11.5">{esc(e["sub"])}</text>')
+    ny = y + 55
+    for i, tx in enumerate(extra):
+        out.append(f'<text x="{cx}" y="{ny}" text-anchor="middle" fill="{INK if i == 0 else MUTED}" '
+                   f'font-size="11.5" font-weight="{600 if i == 0 else 400}">{esc(tx)}</text>')
         ny += 15
-    out.append(f'<text x="{cx}" y="{ny + 1}" text-anchor="middle" fill="{MUTED}" font-size="11.5">{esc(e["sub"])}</text>')
-    ny += 18
-    for i, t in enumerate(extra):
-        out.append(f'<text x="{cx}" y="{ny + i * 16}" text-anchor="middle" fill="{INK if i == 0 else MUTED}" '
-                   f'font-size="12" font-weight="{600 if i == 0 else 400}">{esc(t)}</text>')
+    out.append(f'<text transform="translate({cx + 8:.1f} {ny + 14}) rotate(-40)" text-anchor="end" fill="{INK}" '
+               f'font-size="12.5" font-weight="600">{esc(e["name"])}</text>')
     return "".join(out)
 
 
 def bars(entries: list[dict], values: list[float], top_labels: list[str], extras: list[list[str]],
          title: str, subtitle: str, ymax: float | None = None, ticks: list[tuple[float, str]] | None = None,
          stacks: list[list[tuple[float, str]]] | None = None, stack_legend: list[tuple[str, str]] | None = None) -> str:
-    left, right, top, plot_h = 90, 48, 150, 330
+    left, right, top, plot_h = 90, 48, 176, 330
     n = len(entries)
     colw = (W - left - right) / n
-    bw = min(58, colw * 0.62)
+    bw = min(44, colw * 0.56)
     vmax = ymax or max(values) * 1.12 or 1
     inner = []
+    if AXIS.get(title):
+        inner.append(f'<text x="{left - 12}" y="{top - 22}" text-anchor="end" fill="{MUTED}" font-size="11.5">{esc(AXIS[title])}</text>')
     for val, lab in (ticks or []):
         y = top + plot_h - plot_h * val / vmax
-        inner.append(f'<line x1="{left}" y1="{y:.1f}" x2="{W - right}" y2="{y:.1f}" stroke="{GRID}" stroke-dasharray="3 5"/>'
+        inner.append(f'<line x1="{left}" y1="{y:.1f}" x2="{W - right}" y2="{y:.1f}" stroke="{GRID}"/>'
                      f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" fill="{MUTED}" font-size="12">{esc(lab)}</text>')
     for i, e in enumerate(entries):
         cx = left + colw * (i + 0.5)
         h = max(2.0, plot_h * values[i] / vmax)
         y = top + plot_h - h
-        gid = "g" + e["family"].replace(" ", "")
+        c = FAMILIES[e["family"]][0]
         if stacks:
             yy = top + plot_h
             shades = ["1.0", "0.55"]
             for k, (sv, _lab) in enumerate(stacks[i]):
                 sh = max(0.0, plot_h * sv / vmax)
                 yy -= sh
-                inner.append(f'<rect x="{cx - bw / 2:.1f}" y="{yy:.1f}" width="{bw:.1f}" height="{sh:.1f}" fill="{FAMILIES[e["family"]][0]}" opacity="{shades[k % 2]}" rx="{4 if k == len(stacks[i]) - 1 else 0}"/>')
+                inner.append(f'<rect x="{cx - bw / 2:.1f}" y="{yy:.1f}" width="{bw:.1f}" height="{sh:.1f}" fill="{c}" opacity="{shades[k % 2]}" rx="{4 if k == len(stacks[i]) - 1 else 0}"/>')
         else:
-            inner.append(f'<rect x="{cx - bw / 2:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="7" fill="url(#{gid})"/>')
-        inner.append(f'<text x="{cx:.1f}" y="{y - 9:.1f}" text-anchor="middle" fill="{INK}" font-size="14" font-weight="700">{esc(top_labels[i])}</text>')
-        inner.append(label_block(cx, top + plot_h + 28, e, colw, extras[i]))
+            inner.append(f'<path d="M{cx - bw / 2:.1f} {top + plot_h:.1f}V{y + 6:.1f}Q{cx - bw / 2:.1f} {y:.1f} {cx - bw / 2 + 6:.1f} {y:.1f}H{cx + bw / 2 - 6:.1f}Q{cx + bw / 2:.1f} {y:.1f} {cx + bw / 2:.1f} {y + 6:.1f}V{top + plot_h:.1f}Z" fill="{c}"/>')
+        inner.append(f'<text x="{cx:.1f}" y="{y - 9:.1f}" text-anchor="middle" fill="{INK}" font-size="14" font-weight="800">{esc(top_labels[i])}</text>')
+        inner.append(label_block(cx, top + plot_h + 18, e, colw, extras[i]))
     if stack_legend:
         lx = left
         for lab, op in stack_legend:
-            inner.append(f'<rect x="{lx}" y="128" width="12" height="12" rx="3" fill="{MUTED}" opacity="{op}"/>'
-                         f'<text x="{lx + 18}" y="139" fill="{MUTED}" font-size="12.5">{esc(lab)}</text>')
+            inner.append(f'<rect x="{lx}" y="140" width="12" height="12" rx="3" fill="{MUTED}" opacity="{op}"/>'
+                         f'<text x="{lx + 18}" y="151" fill="{MUTED}" font-size="12.5">{esc(lab)}</text>')
             lx += 24 + 7.5 * len(lab)
-    height = top + plot_h + 28 + 172
+    height = top + plot_h + 18 + 235
     return frame("".join(inner), height, title, subtitle)
 
 
@@ -501,24 +521,25 @@ def chart_scorecard(E):
 def chart_hero(E, ntasks: int):
     total = sum(e["cost"] for e in E)
     trials = sum(e["n"] for e in E)
-    height = 372
+    height = 396
     kpis = [(fmt_usd(total), "total evaluation spend"), (str(len(E)), "model entries"), (str(ntasks), "tasks, code-graded"), (fmt_int(trials), "graded trials")]
-    inner = [f'<text x="48" y="190" fill="{INK}" font-size="76" font-weight="800" letter-spacing="-2">{esc(fmt_usd(total))}</text>'
-             f'<text x="50" y="222" fill="{MUTED}" font-size="16">total API spend to evaluate {len(E)} model entries on {ntasks} tasks</text>']
+    inner = [f'<text x="48" y="212" fill="{INK}" font-size="76" font-weight="800" letter-spacing="-2">{esc(fmt_usd(total))}</text>'
+             f'<text x="50" y="244" fill="{MUTED}" font-size="16">total API spend to evaluate {len(E)} model entries on {ntasks} tasks</text>']
     x = 48
     for k, (v, lab) in enumerate(kpis[1:]):
-        inner.append(f'<rect x="{x}" y="250" width="250" height="52" rx="12" fill="{CARD}" stroke="{GRID}"/>'
-                     f'<text x="{x + 16}" y="282" fill="{INK}" font-size="22" font-weight="700">{esc(v)}</text>'
-                     f'<text x="{x + 16 + 12 * len(v) + 6}" y="282" fill="{MUTED}" font-size="13">{esc(lab)}</text>')
+        inner.append(f'<rect x="{x}" y="272" width="250" height="52" rx="12" fill="{CARD}" stroke="{GRID}"/>'
+                     f'<text x="{x + 16}" y="304" fill="{INK}" font-size="22" font-weight="700">{esc(v)}</text>'
+                     f'<text x="{x + 16 + 12 * len(v) + 6}" y="304" fill="{MUTED}" font-size="13">{esc(lab)}</text>')
         x += 266
     inner.append(f'<text x="{W - 48}" y="82" text-anchor="end" fill="{INK}" font-size="20" font-weight="700">{esc(AUTHOR)}</text>'
                  f'<text x="{W - 48}" y="106" text-anchor="end" fill="{MUTED}" font-size="14">{esc(AFFILIATION)}</text>')
     svg = frame("".join(inner), height, TITLE, f"Code-graded evaluation of LLMs on {SUBJECT}",
-                footer="micro1 Eval Hackathon submission")
+                footer=f"{TITLE}: {SUBJECT}", eyebrow="MICRO1 EVAL HACKATHON SUBMISSION")
     return svg
 
 
-def build(root: Path) -> dict[str, str]:
+def build(root: Path, theme: str = "dark") -> dict[str, str]:
+    set_theme(theme)
     E = load(root)
     if not E:
         raise SystemExit("no results found")
@@ -540,27 +561,40 @@ def build(root: Path) -> dict[str, str]:
 ORDER = ["hero.svg", "scorecard.svg", "leaderboard.svg", "cost_by_family.svg", "score_vs_cost.svg", "cost.svg", "cost_per_trial.svg", "tokens.svg", "time.svg", "heatmap.svg"]
 
 
-def page(files: dict[str, str]) -> str:
-    cards = "\n".join(f'<section class="card">{files[n]}</section>' for n in ORDER)
-    return (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            f"<title>{esc(TITLE)}: {esc(SUBJECT)}</title><style>"
-            f"html{{background:{BG}}}body{{margin:0;padding:32px 16px 64px;font-family:{FONT};color:{INK}}}"
-            f"header,main{{max-width:1440px;margin:0 auto}}header{{margin-bottom:28px}}h1{{margin:0;font-size:36px;letter-spacing:-.5px}}"
-            f"header p{{margin:8px 0 0;color:{MUTED};font-size:18px}}"
-            f"main{{display:grid;gap:28px}}.card svg{{width:100%;height:auto;display:block;border-radius:22px;"
-            f"box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}}footer{{text-align:center;color:{MUTED};font-size:13px;margin-top:36px}}"
-            f"</style></head><body><header><h1>{esc(TITLE)}</h1><p>{esc(SUBJECT)}</p></header><main>\n{cards}\n</main>"
-            f"<footer>{esc(AUTHOR)}, {esc(AFFILIATION)}</footer></body></html>\n")
+def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
+    light = light or files
+    cards = "\n".join(f'<section class="card"><div class="dark">{files[n]}</div><div class="light">{light[n]}</div></section>' for n in ORDER)
+    css = (f"html{{background:#0A0F1E}}html[data-theme=light]{{background:#EEF2F9}}"
+           f"body{{margin:0;padding:32px 16px 64px;font-family:{FONT};color:#F3F5FA}}html[data-theme=light] body{{color:#0F1B3D}}"
+           f"header,main{{max-width:1440px;margin:0 auto}}header{{margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}}"
+           f"h1{{margin:0;font-size:36px;letter-spacing:-.5px}}header p{{margin:8px 0 0;color:#8D97B5;font-size:18px}}"
+           f"html[data-theme=light] header p{{color:#5C6788}}button{{font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid #3a4468;"
+           f"background:transparent;color:inherit;cursor:pointer}}"
+           f"main{{display:grid;gap:28px}}.card svg{{width:100%;height:auto;display:block;border-radius:22px;box-shadow:0 24px 60px -30px rgba(0,0,0,.55)}}"
+           f".light{{display:none}}html[data-theme=light] .light{{display:block}}html[data-theme=light] .dark{{display:none}}"
+           f"footer{{text-align:center;color:#8D97B5;font-size:13px;margin-top:36px}}")
+    js = ("const r=document.documentElement,k='ai-eval-theme';let t=null;try{t=localStorage.getItem(k)}catch(e){}"
+          "if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';r.dataset.theme=t;"
+          "function b(){document.getElementById('t').textContent=r.dataset.theme==='light'?'Dark mode':'Light mode'}b();"
+          "document.getElementById('t').onclick=()=>{r.dataset.theme=r.dataset.theme==='light'?'dark':'light';"
+          "try{localStorage.setItem(k,r.dataset.theme)}catch(e){}b()}")
+    return (f"<!doctype html>\n<html lang=\"en\" data-theme=\"dark\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            f"<title>{esc(TITLE)}: {esc(SUBJECT)}</title><style>{css}</style></head><body>"
+            f"<header><div><h1>{esc(TITLE)}</h1><p>{esc(SUBJECT)}</p></div><button id=\"t\" type=\"button\">Light mode</button></header>"
+            f"<main>\n{cards}\n</main><footer>{esc(AUTHOR)}, {esc(AFFILIATION)}</footer><script>{js}</script></body></html>\n")
 
 
 def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:
-    imgs = [f'<p align="center"><img src="{rel}/hero.svg" alt="Total evaluation spend and project summary" width="100%"></p>',
-            f'<p align="center"><img src="{rel}/scorecard.svg" alt="Scorecard with traffic lights for every model entry" width="100%"></p>',
-            f'<p align="center"><img src="{rel}/leaderboard.svg" alt="Score by model" width="100%"></p>',
-            f'<p align="center"><img src="{rel}/cost_by_family.svg" alt="Total cost by model family" width="100%"></p>',
-            f'<p align="center"><img src="{rel}/score_vs_cost.svg" alt="Score against cost" width="100%"></p>']
+    def pic(name: str, alt: str) -> str:
+        return (f'<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{rel}/{name}">'
+                f'<img src="{rel}/light/{name}" alt="{alt}" width="100%"></picture></p>')
+    imgs = [pic("hero.svg", "Total evaluation spend and project summary"),
+            pic("scorecard.svg", "Scorecard with traffic lights for every model entry"),
+            pic("leaderboard.svg", "Score by model"),
+            pic("cost_by_family.svg", "Total cost by model family"),
+            pic("score_vs_cost.svg", "Score against cost")]
     more = (f"More charts: [cost]({rel}/cost.svg), [cost per trial]({rel}/cost_per_trial.svg), [tokens]({rel}/tokens.svg), [execution time]({rel}/time.svg), "
-            f"[task heatmap]({rel}/heatmap.svg). All charts on one page: [`{rel}/index.html`]({rel}/index.html).")
+            f"[task heatmap]({rel}/heatmap.svg). Light versions are in `{rel}/light/`. All charts on one page with a light and dark toggle: [`{rel}/index.html`]({rel}/index.html).")
     return "\n".join(imgs) + "\n\n" + more
 
 
@@ -580,15 +614,18 @@ def main(argv=None) -> int:
     ap.add_argument("--readme", default=None)
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
-    files = build(root)
+    files = build(root, "dark")
+    light = build(root, "light")
+    set_theme("dark")
     out = root / a.out
-    out.mkdir(parents=True, exist_ok=True)
+    (out / "light").mkdir(parents=True, exist_ok=True)
     for name, svg in files.items():
         (out / name).write_text(svg, encoding="utf-8")
-    (out / "index.html").write_text(page(files), encoding="utf-8")
+        (out / "light" / name).write_text(light[name], encoding="utf-8")
+    (out / "index.html").write_text(page(files, light), encoding="utf-8")
     if a.readme:
         update_readme(Path(a.readme), readme_block(files, 0.0, a.out.replace("\\", "/")))
-    print(f"wrote {len(files)} charts and index.html to {a.out}")
+    print(f"wrote {len(files)} charts in dark and light plus index.html to {a.out}")
     return 0
 
 

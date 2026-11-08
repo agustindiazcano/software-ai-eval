@@ -92,3 +92,18 @@ def test_html_title_and_heading_name_the_four_areas(tmp_path):
 def test_gemini_and_gemma_share_the_google_logo():
     from scripts.chart_icons import ICONS
     assert ICONS["Google Gemini"] == ICONS["Google Gemma"]
+
+
+def test_light_theme_differs_from_dark_and_is_well_formed(tmp_path):
+    root = make_root(tmp_path)
+    dark = gc.build(root, "dark")
+    light = gc.build(root, "light")
+    gc.set_theme("dark")
+    assert dark["leaderboard.svg"] != light["leaderboard.svg"]
+    assert gc.THEMES["light"]["BG"] in light["leaderboard.svg"] and gc.THEMES["dark"]["BG"] in dark["leaderboard.svg"]
+    for svg in light.values():
+        ET.fromstring(svg)
+    page = gc.page(dark, light)
+    assert 'id="t"' in page and 'class="light"' in page
+    block = gc.readme_block(dark, 0.0, "docs/charts")
+    assert "prefers-color-scheme: dark" in block and "docs/charts/light/hero.svg" in block
