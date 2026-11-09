@@ -1,3 +1,16 @@
+## Implement 8-chart paper-grade portfolio and gallery overhaul (2026-11-08)
+
+Refactored results visualization portfolio into exactly 8 paper-grade figures:
+- Replaced redundant cost/time/token charts with 4D Pareto Frontier (pareto_frontier.svg): log-cost per success vs deterministic pass^3 with latency bubble radius, error whiskers, and stepped Pareto line connecting Gemma 4 31B -> DeepSeek no-thinking -> Claude Haiku 5.5 -> Claude Sonnet 5.5.
+- Merged consistency & score into Horizontal Dumbbell Plot (reliability_gap.svg) with independent binomial expectation bound (pass@1)^3.
+- Added Test-Time Compute Scaling quiver plot (compute_scaling.svg) mapping sub-compute, saturation, and overthinking collapse regimes.
+- Built Domain Specialization & Task Discrimination (domain_and_difficulty.svg) with 41 tasks in 3 IRT difficulty zones and suite parallel coordinates highlighting Sonnet 5.5 async dominance.
+- Built Failure Taxonomy & Mutation Verification Funnel (failure_taxonomy_and_funnel.svg) with 5-class root cause stacked bars and ledger_mutant_killer 42-trial waterfall funnel.
+- Unified Biclustered Benchmark Matrix (heatmap.svg) sorting tasks by difficulty and models by capability with zone headers.
+- Updated scorecard.svg with PASSES / $1 metric, total spend ($67.93), unweighted task footnote, and SE statistical tie note.
+- Removed 13 obsolete SVGs from docs/charts/ and docs/charts/light/, refreshed docs/charts/index.html and README.md.
+- Next step: Commit 8-slide presentation deck and updated narration script, verify packaging and guards, then ask owner for permission to push.
+
 ## Push authorized and executed, PR #33 updated (2026-11-08)
 
 Owner authorized git push in conversation.
