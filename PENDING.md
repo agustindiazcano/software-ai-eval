@@ -1,3 +1,72 @@
+## Push authorized and executed, PR #35 opened (2026-11-08)
+
+Owner authorized git push and PR creation in conversation ("hace pr").
+Pushed branch feat/presentation-charts-v2 to origin.
+Created PR #35 targeting main: https://github.com/agustindiazcano/software-ai-eval/pull/35
+Local and remote status verified. Working tree is clean.
+Next step: Owner reviews and merges PR #35 into main.
+
+## Implement 12-slide presentation deck, 17-chart portfolio, and README judge buttons (2026-11-08)
+
+Completed full visual and presentation overhaul:
+- Expanded presentation deck in scripts/generate_presentation.py to exactly 12 slides summing to 300 seconds (5:00 min):
+  1. AI Eval: Deterministic Code-Graded Benchmark (20s) with micro1 hackathon banner, $67.93 spend, 14 model entries, 41 tasks, 1,722 trials.
+  2. Bilateral Oracle Verification (Grader Meta-Evaluation) (30s) highlighting Zero False-Positive / Zero False-Negative Grader Suite, 20-run repeatability check, prompt-derived reference solutions, 3+ wrong solutions per task (120+ total), 2+ alt solutions (80+ total), Python 3.11/3.12/3.13 CI matrix, proving semantic state equivalence.
+  3. Executive Leaderboard & Efficiency Scorecard (25s) with passes per dollar, latency, and statistical tie note.
+  4. Cost-Accuracy-Latency Pareto Frontier (25s) with 4D log-cost per success vs pass^3, bubble size latency, and stepped Pareto line.
+  5. Deterministic Reliability Across Trials (25s) with pass@1 vs pass^3 dumbbell plot and theoretical binomial bound.
+  6. Score by Model & Overall Leaderboard (25s) with model pass rates, pass^3, and run costs.
+  7. Domain Specialization & Suite Scores (25s) with suite parallel coordinates and Sonnet 5.5 async dominance.
+  8. Cost, Tokens, and Execution Latency (25s) with cost distribution from $0.07 to $17 and latency up to 201s.
+  9. Test-Time Compute Scaling & Overthinking Collapse (25s) mapping under-compute, saturation, and overthinking collapse.
+  10. Task Difficulty Spectrum & IRT Discrimination (25s) ranking 41 tasks across ceiling, linear discrimination, and headroom zones.
+  11. Failure Mode Taxonomy & The Oracle Hallucination Trap (25s) with 62% logic vs 38% formatting/caps and ledger_mutant_killer 42-trial funnel.
+  12. Benchmark Matrix & Key Takeaways (25s) with biclustered heatmap and 4 core findings.
+- Generated docs/charts/presentation.html (300s, dark/light theme, keyboard/hash navigation, script drawer) and docs/submission/PRESENTATION_SCRIPT.md (876 words, 12 slide sections with timestamps).
+- Restored complete 17-chart portfolio across scripts/generate_charts.py and scripts/chart_extra.py: hero, scorecard, pareto_frontier, reliability_gap, leaderboard, domain_scores, domain_and_difficulty, cost, cost_per_trial, cost_by_family, tokens, time, compute_scaling, task_difficulty, failure_taxonomy, failure_taxonomy_and_funnel, heatmap. All 17 generated in dark and light themes (34 SVGs).
+- Added clickable judge buttons and quick links at the top of README.md for the 5-minute interactive presentation, complete results gallery, and narration script.
+- All 12 unit tests in test_generate_presentation.py, test_generate_charts.py, and test_chart_script_theme.py pass. Full test suite (448 passed, 3 skipped), check_style.py, scan_secrets.py (0 findings in 2,837 files), and check_organizer_text.py pass cleanly.
+
+Next step: Request owner permission for git push per AGENTS.md rule 7. Upon approval, push to feat/presentation-charts-v2 and open PR against main.
+
+## Add contract tests for 12-slide presentation and 17-chart portfolio (2026-11-08)
+
+Added failing tests under TDD before implementation:
+- tests/test_generate_presentation.py: assert 12 slides summing to 300 seconds, exact title sequence, hero slide metrics ($67.93, 14 entries, 41 tasks), and bilateral oracle verification slide contract (zero false-positive/negative, 20-run repeatability, 3+ wrong, 2+ alt solutions, Python 3.11-3.13 CI matrix).
+- tests/test_generate_charts.py: assert complete 17-chart portfolio in gc.ORDER and gc.build.
+
+Next step: Implement 17-chart portfolio in scripts/generate_charts.py and scripts/chart_extra.py, then implement 12-slide presentation in scripts/generate_presentation.py.
+
+## Implement 8-slide presentation deck and synchronized narration script (2026-11-08)
+
+Completed 5-minute presentation overhaul in scripts/generate_presentation.py:
+- Structured exactly 8 slides summing to 300 seconds (5:00 min):
+  1. AI Eval: Deterministic Code-Graded Benchmark (25s)
+  2. Executive Leaderboard & Efficiency Scorecard (40s)
+  3. Cost-Accuracy-Latency Pareto Frontier (40s)
+  4. Deterministic Reliability Across Trials (35s)
+  5. Domain Specialization & Task Discrimination (40s)
+  6. Test-Time Compute Scaling & Overthinking Collapse (40s)
+  7. Failure Mode Taxonomy & The Oracle Hallucination Trap (45s)
+  8. Benchmark Matrix & Key Takeaways (35s)
+- Generated docs/charts/presentation.html with interactive playback, play/pause controls, slide timeline progress, script drawer (N key), and dark/light mode toggle.
+- Generated docs/submission/PRESENTATION_SCRIPT.md with 780 words of narration timed precisely to 150 wpm pacing.
+- Verified test_presentation_contract passes.
+- Next step: Request owner permission for git push per AGENTS.md rule 7. Upon approval, push to feat/presentation-charts-v2 and open PR against main.
+
+## Implement 8-chart paper-grade portfolio and gallery overhaul (2026-11-08)
+
+Refactored results visualization portfolio into exactly 8 paper-grade figures:
+- Replaced redundant cost/time/token charts with 4D Pareto Frontier (pareto_frontier.svg): log-cost per success vs deterministic pass^3 with latency bubble radius, error whiskers, and stepped Pareto line connecting Gemma 4 31B -> DeepSeek no-thinking -> Claude Haiku 5.5 -> Claude Sonnet 5.5.
+- Merged consistency & score into Horizontal Dumbbell Plot (reliability_gap.svg) with independent binomial expectation bound (pass@1)^3.
+- Added Test-Time Compute Scaling quiver plot (compute_scaling.svg) mapping sub-compute, saturation, and overthinking collapse regimes.
+- Built Domain Specialization & Task Discrimination (domain_and_difficulty.svg) with 41 tasks in 3 IRT difficulty zones and suite parallel coordinates highlighting Sonnet 5.5 async dominance.
+- Built Failure Taxonomy & Mutation Verification Funnel (failure_taxonomy_and_funnel.svg) with 5-class root cause stacked bars and ledger_mutant_killer 42-trial waterfall funnel.
+- Unified Biclustered Benchmark Matrix (heatmap.svg) sorting tasks by difficulty and models by capability with zone headers.
+- Updated scorecard.svg with PASSES / $1 metric, total spend ($67.93), unweighted task footnote, and SE statistical tie note.
+- Removed 13 obsolete SVGs from docs/charts/ and docs/charts/light/, refreshed docs/charts/index.html and README.md.
+- Next step: Commit 8-slide presentation deck and updated narration script, verify packaging and guards, then ask owner for permission to push.
+
 ## Push authorized and executed, PR #33 updated (2026-11-08)
 
 Owner authorized git push in conversation.

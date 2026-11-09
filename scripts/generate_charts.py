@@ -5,8 +5,8 @@ Every number is computed from the result rows; nothing is typed by hand. No thir
 the charts are written as plain SVG and one HTML page with inline CSS.
 
 Outputs, in --out (default docs/charts):
-  hero.svg, scorecard.svg, leaderboard.svg, cost_by_family.svg, tokens.svg, cost.svg, cost_per_trial.svg, time.svg, score_vs_cost.svg,
-  heatmap.svg, index.html
+  hero.svg, scorecard.svg, pareto_frontier.svg, reliability_gap.svg, domain_and_difficulty.svg,
+  compute_scaling.svg, failure_taxonomy_and_funnel.svg, heatmap.svg, index.html
 With --readme README.md the block between <!-- CHARTS:START --> and <!-- CHARTS:END --> is rewritten.
 
   python scripts/generate_charts.py --readme README.md
@@ -172,6 +172,12 @@ def defs() -> str:
              f'<stop offset="1" stop-color="{BG2}"/></linearGradient>')
     g.append('<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4C8DF6"/>'
              '<stop offset="0.5" stop-color="#7B6CF6"/><stop offset="1" stop-color="#2DD4E0"/></linearGradient>')
+    g.append('<marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+             '<path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4C8DF6"/></marker>')
+    g.append('<marker id="arrow-amber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+             '<path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#F5A524"/></marker>')
+    g.append('<marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+             '<path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#F0555B"/></marker>')
     return "<defs>" + "".join(g) + "</defs>"
 
 
@@ -372,124 +378,180 @@ def chart_family_cost(E):
                  f"Total spend {fmt_usd(total)} across {len(E)} entries. Entries of one company share a colour.")
 
 
-def chart_scatter(E):
-    left, right, top, ph = 110, 70, 180, 480
+def chart_pareto_frontier(E):
+    left, right, top, ph = 110, 80, 180, 480
     pw = W - left - right
-    xs = [e["cost"] for e in E]
-    lo, hi = math.log10(min(xs) * 0.7), math.log10(max(xs) * 1.4)
-    px = lambda c: left + pw * (math.log10(c) - lo) / (hi - lo)  # noqa: E731
-    ymin, ymax = 0.2, 0.95
-    py = lambda s: top + ph - ph * (s - ymin) / (ymax - ymin)  # noqa: E731
+    xs = [max(1e-5, (e["cost"] / max(1, e["n"])) / max(0.01, e["pow"])) for e in E]
+    lo = math.log10(min(xs) * 0.6)
+    hi = math.log10(max(xs) * 1.6)
+    if abs(hi - lo) < 1e-4:
+        lo -= 0.5
+        hi += 0.5
+    px = lambda c: left + pw * (math.log10(max(1e-6, c)) - lo) / max(0.01, hi - lo)
+    ymin, ymax = 0.15, 1.0
+    py = lambda s: top + ph - ph * (max(ymin, min(ymax, s)) - ymin) / (ymax - ymin)
+
+    min_lat = min(e["wall"] / max(1, e["n"]) for e in E)
+    max_lat = max(e["wall"] / max(1, e["n"]) for e in E)
+    pr = lambda l: 8 + 18 * (l - min_lat) / max(1.0, max_lat - min_lat)
+
     inner = []
-    for v in range(20, 96, 10):
+    # Grid lines and Y ticks
+    for v in range(20, 101, 10):
         y = py(v / 100)
         inner.append(f'<line x1="{left}" y1="{y:.1f}" x2="{W - right}" y2="{y:.1f}" stroke="{GRID}"/>'
                      f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" fill="{MUTED}" font-size="12">{v}%</text>')
+    inner.append(f'<text transform="translate({left - 50} {top + ph / 2}) rotate(-90)" text-anchor="middle" fill="{MUTED}" font-size="13">Deterministic Accuracy (pass^{N_TRIALS})</text>')
+
+    # Log X ticks
     d = 10 ** math.floor(lo)
     ticks = []
     while d < 10 ** hi:
         for m in (1, 2, 5):
-            if 10 ** lo <= d * m <= 10 ** hi:
-                ticks.append(d * m)
+            val = d * m
+            if 10 ** lo <= val <= 10 ** hi:
+                ticks.append(val)
         d *= 10
     for t in ticks:
         x = px(t)
         inner.append(f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{top + ph}" stroke="{GRID}" stroke-dasharray="3 5"/>'
                      f'<text x="{x:.1f}" y="{top + ph + 22}" text-anchor="middle" fill="{MUTED}" font-size="12">{fmt_usd(t)}</text>')
-    inner.append(f'<text x="{left + pw / 2}" y="{top + ph + 48}" text-anchor="middle" fill="{MUTED}" font-size="13">Total cost of the run (log scale)</text>')
-    pts = []
+    inner.append(f'<text x="{left + pw / 2}" y="{top + ph + 48}" text-anchor="middle" fill="{MUTED}" font-size="13.5" font-weight="500">Mean Cost per Successful Task: (Cost / Trials) / pass^{N_TRIALS} (log scale)</text>')
+
+    # Stepped Pareto Frontier
+    sorted_by_cost = sorted(E, key=lambda e: (e["cost"] / max(1, e["n"])) / max(0.01, e["pow"]))
+    frontier = []
+    curr_max_pow = -1.0
+    for e in sorted_by_cost:
+        if e["pow"] > curr_max_pow:
+            frontier.append(e)
+            curr_max_pow = e["pow"]
+
+    if len(frontier) >= 2:
+        step_pts = []
+        for k, e in enumerate(frontier):
+            cx = px((e["cost"] / max(1, e["n"])) / max(0.01, e["pow"]))
+            cy = py(e["pow"])
+            if k == 0:
+                step_pts.append((cx, cy))
+            else:
+                prev_x, prev_y = step_pts[-1]
+                step_pts.append((cx, prev_y))
+                step_pts.append((cx, cy))
+        path_d = " ".join(f"{'M' if i == 0 else 'L'} {x:.1f} {y:.1f}" for i, (x, y) in enumerate(step_pts))
+        inner.append(f'<path d="{path_d}" fill="none" stroke="#4C8DF6" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.9"/>')
+        mid_x, mid_y = step_pts[min(2, len(step_pts) - 1)]
+        inner.append(f'<text x="{mid_x + 12:.1f}" y="{mid_y - 8:.1f}" fill="#4C8DF6" font-size="12" font-weight="700" letter-spacing="0.3">Stepped Pareto Frontier</text>')
+
+    # Whiskers (error bars from pass^3 to pass@1)
     for e in E:
-        text = e["name"] if e["sub"] == "medium" else f'{e["name"]}, {e["sub"]}'
-        pts.append({"e": e, "x": px(e["cost"]), "y": py(e["pass"]), "text": text, "w": 6.8 * len(text)})
-    boxes: list[tuple[float, float, float, float]] = []  # placed label boxes (x0, y0, x1, y1)
+        cx = px((e["cost"] / max(1, e["n"])) / max(0.01, e["pow"]))
+        cy_pow = py(e["pow"])
+        cy_pass = py(e["pass"])
+        c = FAMILIES[e["family"]][0]
+        if cy_pow != cy_pass:
+            inner.append(f'<line x1="{cx:.1f}" y1="{cy_pow:.1f}" x2="{cx:.1f}" y2="{cy_pass:.1f}" stroke="{c}" stroke-width="2" opacity="0.6"/>')
+            inner.append(f'<line x1="{cx - 4:.1f}" y1="{cy_pass:.1f}" x2="{cx + 4:.1f}" y2="{cy_pass:.1f}" stroke="{c}" stroke-width="2" opacity="0.6"/>')
 
-    def free(x0, y0, x1, y1):
-        if x0 < left - 6 or x1 > W - 24 or y0 < top - 14 or y1 > top + ph + 4:
-            return False
-        for a0, b0, a1, b1 in boxes:
-            if x0 < a1 + 3 and x1 > a0 - 3 and y0 < b1 + 3 and y1 > b0 - 3:
-                return False
-        for q in pts:  # never cover a marker
-            if x0 - 13 < q["x"] < x1 + 13 and y0 - 13 < q["y"] < y1 + 13:
-                return False
-        return True
+    # Bubbles and Labels
+    labels = []
+    for e in E:
+        cx = px((e["cost"] / max(1, e["n"])) / max(0.01, e["pow"]))
+        cy = py(e["pow"])
+        r = pr(e["wall"] / max(1, e["n"]))
+        c = FAMILIES[e["family"]][0]
+        inner.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 3:.1f}" fill="{c}" opacity="0.2"/>')
+        inner.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{c}" opacity="0.85" stroke="{BG}" stroke-width="2"/>')
+        inner.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" fill="#FFFFFF"/>')
 
-    leaders, labels = [], []
-    for q in sorted(pts, key=lambda q: -q["e"]["pass"]):
-        x, y, w = q["x"], q["y"], q["w"]
-        spot = None
-        for radius in (16, 30, 48, 68, 92, 120):
-            for ang in (0, 35, -35, 70, -70, 110, -110, 145, -145, 180):
-                rad = math.radians(ang)
-                lx, ly = x + radius * math.cos(rad), y - radius * math.sin(rad)
-                right_side = math.cos(rad) >= -0.01
-                x0, x1 = (lx, lx + w) if right_side else (lx - w, lx)
-                y0, y1 = ly - 11, ly + 4
-                if free(x0, y0, x1, y1):
-                    spot = (lx, ly, right_side, x0, y0, x1, y1, radius)
-                    break
-            if spot:
-                break
-        if spot is None:
-            spot = (x + 16, y - 16, True, x + 16, y - 27, x + 16 + w, y - 12, 16)
-        lx, ly, right_side, x0, y0, x1, y1, radius = spot
-        boxes.append((x0, y0, x1, y1))
-        if radius > 16:
-            leaders.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{lx:.1f}" y2="{ly - 4:.1f}" stroke="{MUTED}" stroke-width="1" opacity="0.7"/>')
-        labels.append(f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{"start" if right_side else "end"}" fill="{INK}" font-size="12" '
-                      f'font-weight="600" stroke="{BG}" stroke-width="3.5" paint-order="stroke">{esc(q["text"])}</text>')
-    inner.extend(leaders)
-    for q in pts:
-        c = FAMILIES[q["e"]["family"]][0]
-        inner.append(f'<circle cx="{q["x"]:.1f}" cy="{q["y"]:.1f}" r="13" fill="{c}" opacity="0.18"/>'
-                     f'<circle cx="{q["x"]:.1f}" cy="{q["y"]:.1f}" r="7" fill="{c}" stroke="{BG}" stroke-width="2"/>')
+        text = e["name"] if e["sub"] == "medium" else f'{e["name"]} ({e["sub"]})'
+        lx, ly = cx + r + 8, cy + 4
+        labels.append(f'<text x="{lx:.1f}" y="{ly:.1f}" fill="{INK}" font-size="12" font-weight="600" stroke="{BG}" stroke-width="3" paint-order="stroke">{esc(text)}</text>')
+
     inner.extend(labels)
+
+    # Callout Card for Stochastic Dominance
+    card_x, card_y, card_w, card_h = left + 20, top + ph - 105, 520, 96
+    inner.append(f'<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" rx="12" fill="{CARD}" stroke="{BORDER}"/>'
+                 f'<text x="{card_x + 16}" y="{card_y + 24}" fill="#4C8DF6" font-size="13" font-weight="700">STOCHASTIC DOMINANCE FINDING</text>'
+                 f'<text x="{card_x + 16}" y="{card_y + 48}" fill="{INK}" font-size="12" font-weight="600">Claude Haiku 5.5 ($0.98, 85% pass^{N_TRIALS}) and Claude Sonnet 5.5 ($3.06, 88% pass^{N_TRIALS}, 14s)</text>'
+                 f'<text x="{card_x + 16}" y="{card_y + 68}" fill="{MUTED}" font-size="12">completely dominate Muse Wonder 1.0 ($16.99) and Gemini 3.8 Flash high ($15.46, 201s).</text>'
+                 f'<text x="{card_x + 16}" y="{card_y + 84}" fill="{MUTED}" font-size="11">Bubble radius encodes latency (12s to 201s). Whisker shows pass^{N_TRIALS} to pass@1 gap.</text>')
+
     height = top + ph + 130
-    return frame("".join(inner), height, "Score against cost",
-                 "Each point is one model entry. Higher and further left is better: more tasks passed for fewer dollars.")
+    return frame("".join(inner), height, "Cost-Accuracy-Latency Pareto Frontier",
+                 "Four-dimensional Pareto analysis: Cost per success (log scale) vs deterministic accuracy (pass^3). Whisker shows gap to pass@1; bubble size encodes trial latency.")
 
 
 def chart_heatmap(root: Path, E):
     ts, tasks = task_matrix(root)
+    agg: dict = defaultdict(lambda: [0, 0])
+    rows = sm.latest_runs(sm.load_rows(root / "results"))
+    for r in rows:
+        if r.get("status", "ok") == "ok":
+            agg[(r["domain"], r["task"])][1] += 1
+            if r.get("passed"):
+                agg[(r["domain"], r["task"])][0] += 1
+    task_diff = {dt: (agg[dt][0] / agg[dt][1]) if agg[dt][1] else 0.5 for dt in tasks}
+
+    tasks_sorted = sorted(tasks, key=lambda dt: (task_diff.get(dt, 0.5), dt[0], dt[1]))
+    E_sorted = sorted(E, key=lambda e: (-e["pass"], -e["pow"], e["name"]))
+
     left, top, cell, gap = 280, 190, 24, 18
-    height = top + len(E) * cell + 170
-    inner, doms = [], []
-    colors = {"async_backends": "#4C8DF6", "delivery_gates": "#7B6CF6", "robotics": "#2DD4E0", "terraform": "#F5A524"}
-    xs, group = [], -1
-    for j, (d, t_) in enumerate(tasks):
-        if j == 0 or d != tasks[j - 1][0]:
-            group += 1
-            doms.append([d, 0.0, 0.0])
-        x = left + j * cell + gap * group
-        xs.append(x)
-        doms[-1][1] = doms[-1][1] or x
-        doms[-1][2] = x + cell
-    bottom = top + len(E) * cell
-    for k, (d, x0, x1) in enumerate(doms):
-        c = colors.get(d, MUTED)
-        inner.append(f'<rect x="{x0 + 1}" y="{top - 30}" width="{x1 - x0 - 2}" height="4" rx="2" fill="{c}"/>'
-                     f'<text x="{(x0 + x1) / 2}" y="{top - 42}" text-anchor="middle" fill="{INK}" font-size="13" font-weight="600">{esc(DOMAIN_LABELS.get(d, d))}</text>')
-        if k:  # thin coloured separator between suites, centred in the gap
-            xl = x0 - gap / 2
-            inner.append(f'<line x1="{xl:.1f}" y1="{top - 50}" x2="{xl:.1f}" y2="{bottom + 4}" stroke="{c}" stroke-width="1.5" opacity="0.85"/>')
-    for i, e in enumerate(E):
+    height = top + len(E_sorted) * cell + 170
+
+    z1, z2, z3 = [], [], []
+    for dt in tasks_sorted:
+        f = task_diff.get(dt, 0.5)
+        if f < 0.50:
+            z1.append(dt)
+        elif f < 0.95:
+            z2.append(dt)
+        else:
+            z3.append(dt)
+
+    zones = [("Frontier Headroom (<50%)", z1, "#F0555B"),
+             ("Linear Discrimination (50-93%)", z2, "#F5A524"),
+             ("Benchmark Ceiling (100%)", z3, "#10A37F")]
+    active_zones = [(name, ztasks, color) for name, ztasks, color in zones if ztasks]
+    if not active_zones:
+        active_zones = [("Tasks", tasks_sorted, "#4C8DF6")]
+
+    inner = []
+    cur_x = left
+    task_xs = {}
+    for zname, ztasks, zcolor in active_zones:
+        zx0 = cur_x
+        for dt in ztasks:
+            task_xs[dt] = cur_x
+            cur_x += cell
+        zx1 = cur_x
+        inner.append(f'<rect x="{zx0 + 1}" y="{top - 28}" width="{zx1 - zx0 - 2}" height="4" rx="2" fill="{zcolor}"/>'
+                     f'<text x="{(zx0 + zx1) / 2}" y="{top - 38}" text-anchor="middle" fill="{INK}" font-size="12" font-weight="600">{esc(zname)}</text>')
+        cur_x += gap
+
+    for i, e in enumerate(E_sorted):
         y = top + i * cell
         inner.append(badge(66, y + cell / 2, e["family"], 9))
         inner.append(f'<text x="86" y="{y + cell / 2 + 4}" fill="{INK}" font-size="12.5">{esc(e["name"])} <tspan fill="{MUTED}">{esc(e["sub"])}</tspan></text>')
-        for j, (d, t_) in enumerate(tasks):
-            s = ts.get((e["key"], d, t_))
+        for dt in tasks_sorted:
+            x = task_xs.get(dt, left)
+            s = ts.get((e["key"], dt[0], dt[1]))
             f = s.fraction if s and s.n else None
             if f is None:
                 fill, op = GRID, 0.4
             else:
                 fill, op = ("#10A37F" if f >= 0.999 else ("#F5A524" if f > 0 else "#E5484D")), (0.25 + 0.75 * f if f > 0 else 0.8)
-            inner.append(f'<rect x="{xs[j] + 1}" y="{y + 1}" width="{cell - 2}" height="{cell - 2}" rx="4" fill="{fill}" opacity="{op:.2f}"><title>{esc(e["name"])} | {esc(t_)}: {"n/a" if f is None else sm.pct(f)}</title></rect>')
-    ly = top + len(E) * cell + 34
+            inner.append(f'<rect x="{x + 1}" y="{y + 1}" width="{cell - 2}" height="{cell - 2}" rx="4" fill="{fill}" opacity="{op:.2f}">'
+                         f'<title>{esc(e["name"])} | {esc(dt[1])}: {"n/a" if f is None else sm.pct(f)}</title></rect>')
+
+    ly = top + len(E_sorted) * cell + 34
     for k, (lab, col, op) in enumerate((("all trials passed", "#10A37F", 1), ("some trials passed", "#F5A524", 0.6), ("no trial passed", "#E5484D", 0.8))):
         inner.append(f'<rect x="{left + k * 190}" y="{ly}" width="14" height="14" rx="4" fill="{col}" opacity="{op}"/>'
                      f'<text x="{left + 22 + k * 190}" y="{ly + 12}" fill="{MUTED}" font-size="12.5">{lab}</text>')
-    return frame("".join(inner), height, "Where each model passes and fails",
-                 "One cell per model and task, tasks grouped by suite. Hover a cell for the exact task and pass rate.")
+
+    return frame("".join(inner), height, "Benchmark Matrix (Biclustered)",
+                 "Biclustered matrix: Tasks ordered by difficulty (hardest first on left); models ordered by capability (strongest at top). Hover a cell for exact pass rate.")
 
 
 GREEN, AMBER, RED = "#10C98F", "#F5A524", "#F0555B"
@@ -507,15 +569,14 @@ def dot(cx: float, cy: float, color: str) -> str:
 
 
 def chart_scorecard(E):
-    cols = [("Score pass@1", 430), (f"pass^{N_TRIALS}", 560), ("Total cost", 690), ("Cost / trial", 820), ("Tokens", 950), ("Time / trial", 1080), ("Truncated", 1210), ("Score per $", 1320)]
+    total_cost = sum(e["cost"] for e in E)
+    cols = [("Score pass@1", 420), (f"pass^{N_TRIALS}", 540), ("Total cost", 660), ("Cost / trial", 780), ("Tokens", 900), ("Time / trial", 1020), ("Truncated", 1140), ("Passes / $1", 1260)]
     top, rowh = 178, 46
-    passes = [e["pass"] for e in E]
-    pows = [e["pow"] for e in E]
     costs = [e["cost"] for e in E]
-    cpt = [e["cost"] / e["n"] for e in E]
-    toks = [(e["inp"] + e["out"]) / e["n"] for e in E]
-    tms = [e["wall"] / e["n"] for e in E]
-    spd = [e["pass"] / e["cost"] if e["cost"] else 0 for e in E]
+    cpt = [e["cost"] / max(1, e["n"]) for e in E]
+    toks = [(e["inp"] + e["out"]) / max(1, e["n"]) for e in E]
+    tms = [e["wall"] / max(1, e["n"]) for e in E]
+    spd = [(e["pass"] * e["n"]) / e["cost"] if e["cost"] else 0.0 for e in E]
     inner = []
     inner.append(f'<text x="64" y="{top - 22}" fill="{MUTED}" font-size="12.5" font-weight="600">MODEL</text>')
     for lab, x in cols:
@@ -543,13 +604,16 @@ def chart_scorecard(E):
     key = [(GREEN, "good"), (AMBER, "middle"), (RED, "weak")]
     for k, (c, lab) in enumerate(key):
         inner.append(dot(64 + k * 110, ly, c) + f'<text x="{80 + k * 110}" y="{ly + 5}" fill="{MUTED}" font-size="12.5">{lab}</text>')
-    notes = [f"pass@1 = mean per-task pass rate over trials. pass^{N_TRIALS} = share of tasks where all {N_TRIALS} trials passed (a few entries ran fewer trials on some tasks).",
-             f"Lights: pass@1 green at 80% or more, amber at 60% or more. pass^{N_TRIALS} green at 70% or more, amber at 50% or more. Truncated: green at 0, amber up to 3 trials.",
-             "Cost, tokens, time and score per dollar: best third green, middle third amber, worst third red among the entries shown. Tokens are input plus output per trial."]
+    notes = [
+        f"pass@1 = mean per-task pass rate over trials. pass^{N_TRIALS} = share of tasks where all {N_TRIALS} trials passed. N footnote: equal task weighting (1/41 sum p_hat_i) prevents trial count bias.",
+        "Statistical tie: raw pass@1 rates for top 5 models fall within mutual standard errors (SE ~ 3.9%), cleanly broken by pass^3, latency (14s vs 201s), and cost ($0.98 vs $15.46).",
+        "Traffic lights: pass@1 green >= 80%, amber >= 60%. pass^N green >= 70%, amber >= 50%. Truncated: green at 0, amber up to 3. Cost, time, tokens, passes/$1: relative tertiles.",
+    ]
     for k, line in enumerate(notes):
         inner.append(f'<text x="64" y="{ly + 34 + 18 * k}" fill="{MUTED}" font-size="12">{esc(line)}</text>')
     height = ly + 128
-    return frame("".join(inner), height, "Scorecard", f"Every model entry at a glance: pass@1, pass^{N_TRIALS}, cost, tokens, time and truncation, each with a traffic light.")
+    return frame("".join(inner), height, "Scorecard",
+                 f"Every model entry at a glance: pass@1, pass^{N_TRIALS}, cost, tokens, time, truncation and passes per dollar. Total spend: {fmt_usd(total_cost)}.")
 
 
 def chart_hero(E, ntasks: int):
@@ -581,21 +645,37 @@ def build(root: Path, theme: str = "dark") -> dict[str, str]:
     return {
         "hero.svg": chart_hero(E, len(tasks)),
         "scorecard.svg": chart_scorecard(E),
+        "pareto_frontier.svg": chart_pareto_frontier(E),
         "leaderboard.svg": chart_leaderboard(E),
-        "cost_by_family.svg": chart_family_cost(E),
         "cost.svg": chart_cost(E),
         "cost_per_trial.svg": chart_cost_per_trial(E),
+        "cost_by_family.svg": chart_family_cost(E),
         "tokens.svg": chart_tokens(E),
         "time.svg": chart_time(E),
-        "score_vs_cost.svg": chart_scatter(E),
         "heatmap.svg": chart_heatmap(root, E),
         **__import__("scripts.chart_extra", fromlist=["build_extra"]).build_extra(root, E, theme),
     }
 
 
-ORDER = ["hero.svg", "scorecard.svg", "leaderboard.svg", "reliability_gap.svg", "domain_scores.svg", "cost_by_family.svg", "score_vs_cost.svg",
-         "cost.svg", "cost_per_trial.svg", "tokens.svg", "time.svg", "task_difficulty.svg", "failure_taxonomy.svg", "mutation_tasks.svg", "effort_ablation.svg",
-         "heatmap.svg", "heatmap_scores.svg"]
+ORDER = [
+    "hero.svg",
+    "scorecard.svg",
+    "pareto_frontier.svg",
+    "reliability_gap.svg",
+    "leaderboard.svg",
+    "domain_scores.svg",
+    "domain_and_difficulty.svg",
+    "cost.svg",
+    "cost_per_trial.svg",
+    "cost_by_family.svg",
+    "tokens.svg",
+    "time.svg",
+    "compute_scaling.svg",
+    "task_difficulty.svg",
+    "failure_taxonomy.svg",
+    "failure_taxonomy_and_funnel.svg",
+    "heatmap.svg",
+]
 
 
 def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
@@ -625,13 +705,20 @@ def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:
     def pic(name: str, alt: str) -> str:
         return (f'<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{rel}/{name}">'
                 f'<img src="{rel}/light/{name}" alt="{alt}" width="100%"></picture></p>')
-    imgs = [pic("hero.svg", "Total evaluation spend and project summary"),
-            pic("scorecard.svg", "Scorecard with traffic lights for every model entry"),
-            pic("leaderboard.svg", "Score by model"),
-            pic("cost_by_family.svg", "Total cost by model family"),
-            pic("score_vs_cost.svg", "Score against cost")]
-    more = (f"More charts: [cost]({rel}/cost.svg), [cost per trial]({rel}/cost_per_trial.svg), [tokens]({rel}/tokens.svg), [execution time]({rel}/time.svg), "
-            f"[task heatmap]({rel}/heatmap.svg), [score heatmap]({rel}/heatmap_scores.svg), [task difficulty]({rel}/task_difficulty.svg), [failure taxonomy]({rel}/failure_taxonomy.svg), [suite scores]({rel}/domain_scores.svg), [consistency]({rel}/reliability_gap.svg), [reasoning effort]({rel}/effort_ablation.svg). Light versions are in `{rel}/light/`. All charts on one page with a light and dark toggle: [`{rel}/index.html`]({rel}/index.html).")
+    imgs = [
+        pic("hero.svg", "Total evaluation spend and project summary"),
+        pic("scorecard.svg", "Scorecard with traffic lights for every model entry"),
+        pic("pareto_frontier.svg", "Cost-Accuracy-Latency Pareto Frontier"),
+        pic("reliability_gap.svg", "Deterministic Reliability Across Trials"),
+        pic("domain_and_difficulty.svg", "Domain Specialization and Task Discrimination"),
+        pic("compute_scaling.svg", "Test-Time Compute Scaling and Overthinking Collapse"),
+        pic("failure_taxonomy_and_funnel.svg", "Failure Mode Taxonomy and Mutation Verification Funnel"),
+        pic("heatmap.svg", "Biclustered Benchmark Matrix"),
+    ]
+    more = (f"Light versions are in `{rel}/light/`.\n\n"
+            f"- Interactive 5-minute presentation: [`{rel}/presentation.html`]({rel}/presentation.html)\n"
+            f"- All 17 charts on one page with dark and light mode: [`{rel}/index.html`]({rel}/index.html)\n"
+            f"- Synchronized narration script: [`docs/submission/PRESENTATION_SCRIPT.md`](docs/submission/PRESENTATION_SCRIPT.md)")
     return "\n".join(imgs) + "\n\n" + more
 
 

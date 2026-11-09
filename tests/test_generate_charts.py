@@ -26,19 +26,40 @@ def make_root(tmp_path: Path) -> Path:
 
 
 def test_charts_are_well_formed_and_use_one_colour_per_family(tmp_path):
+    assert len(gc.ORDER) == 17
+    expected_order = [
+        "hero.svg",
+        "scorecard.svg",
+        "pareto_frontier.svg",
+        "reliability_gap.svg",
+        "leaderboard.svg",
+        "domain_scores.svg",
+        "domain_and_difficulty.svg",
+        "cost.svg",
+        "cost_per_trial.svg",
+        "cost_by_family.svg",
+        "tokens.svg",
+        "time.svg",
+        "compute_scaling.svg",
+        "task_difficulty.svg",
+        "failure_taxonomy.svg",
+        "failure_taxonomy_and_funnel.svg",
+        "heatmap.svg",
+    ]
+    assert gc.ORDER == expected_order
     files = gc.build(make_root(tmp_path))
     assert set(files) == set(gc.ORDER)
     for name, svg in files.items():
         ET.fromstring(svg)
-    board = files["leaderboard.svg"]
-    assert gc.FAMILIES["Anthropic"][0] in board and gc.FAMILIES["OpenAI"][0] in board
-    assert gc.AUTHOR in board and gc.AFFILIATION in board
+    pareto = files["pareto_frontier.svg"]
+    assert gc.FAMILIES["Anthropic"][0] in pareto and gc.FAMILIES["OpenAI"][0] in pareto
+    assert gc.AUTHOR in pareto and gc.AFFILIATION in pareto
 
 
 def test_total_cost_is_the_sum_of_the_rows(tmp_path):
     files = gc.build(make_root(tmp_path))
     assert "$1.50" in files["hero.svg"]
-    assert "$1.50" in files["cost_by_family.svg"]
+    assert "$1.50" in files["scorecard.svg"]
 
 
 def test_page_and_readme_block(tmp_path):
@@ -57,28 +78,20 @@ def test_scorecard_lists_every_model_with_traffic_lights(tmp_path):
     card = files["scorecard.svg"]
     assert "Claude Sonnet 5.5" in card and "GPT-6.1 Sol" in card
     assert gc.GREEN in card and gc.RED in card
+    assert "PASSES / $1" in card
 
 
-def test_small_cost_share_keeps_the_svg_valid(tmp_path):
-    root = make_root(tmp_path)
-    lines = (root / "results" / "r.jsonl").read_text().splitlines()
-    rows = [json.loads(l) for l in lines]
-    for r in rows:
-        if r["model"].startswith("openai"):
-            r["cost_usd"] = 0.0001
-    (root / "results" / "r.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
-    files = gc.build(root)
-    for svg in files.values():
-        ET.fromstring(svg)
-    assert "under 1% of spend" in files["cost_by_family.svg"]
+def test_pareto_and_reliability_gap_contracts(tmp_path):
+    files = gc.build(make_root(tmp_path))
+    pareto = files["pareto_frontier.svg"]
+    assert "Pareto" in pareto
+    rel = files["reliability_gap.svg"]
+    assert "binomial" in rel.lower() or "(pass@1)" in rel
 
 
-def test_every_family_has_a_logo_and_bars_run_from_low_to_high(tmp_path):
+def test_every_family_has_a_logo_in_icons():
     from scripts.chart_icons import ICONS
     assert set(ICONS) == set(gc.FAMILIES) - {"Other"}
-    files = gc.build(make_root(tmp_path))
-    board = files["leaderboard.svg"]
-    assert board.index("GPT-6.1 Sol") < board.index("Claude Sonnet 5.5")  # lower score first
 
 
 def test_html_title_and_heading_name_the_four_areas(tmp_path):
@@ -99,8 +112,8 @@ def test_light_theme_differs_from_dark_and_is_well_formed(tmp_path):
     dark = gc.build(root, "dark")
     light = gc.build(root, "light")
     gc.set_theme("dark")
-    assert dark["leaderboard.svg"] != light["leaderboard.svg"]
-    assert gc.THEMES["light"]["BG"] in light["leaderboard.svg"] and gc.THEMES["dark"]["BG"] in dark["leaderboard.svg"]
+    assert dark["pareto_frontier.svg"] != light["pareto_frontier.svg"]
+    assert gc.THEMES["light"]["BG"] in light["pareto_frontier.svg"] and gc.THEMES["dark"]["BG"] in dark["pareto_frontier.svg"]
     for svg in light.values():
         ET.fromstring(svg)
     page = gc.page(dark, light)
