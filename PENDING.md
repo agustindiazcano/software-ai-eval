@@ -429,3 +429,4 @@ Publication validation: the checklist organizer-text match was removed by rewrit
 
 - 2026-11-08 (`docs/restore-old-charts`): earlier charts restored as an appendix of the charts page, chart and slide layout fixed. Branch committed locally, push needs the owner's yes.
 - 2026-11-09: record the video (owner will say when), upload ZIP + video link + description on the HackerRank event page before 05:15 GMT.
+- 2026-11-09: owner decision on the output-contract finding in `docs/ambiguities.md` (add the rule to the 23 prompts and rerun, or keep it documented). The 85 tool-dependent tests are skipped on this machine.
