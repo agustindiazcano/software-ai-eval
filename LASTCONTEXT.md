@@ -1,3 +1,12 @@
+## Push authorized and executed, PR #33 updated (2026-11-08)
+
+Owner authorized git push in conversation.
+Pushed feat/result-charts to origin (commits up to db771b9).
+Updated PR #33 title and description (targets docs/terraform-scores; PR #32 must merge first).
+Local tests and static guards pass cleanly. Working tree is clean.
+Next step: Owner merges PR #32, then reviews and merges PR #33.
+Continuation prompt: Await owner merge of PR #32 and review of PR #33.
+
 ## Regraded canonical results, pre-fix archive, comparison report, and README tables (2026-11-08)
 
 Promoted all 3 offline regrade passes to canonical results (results/2026*.jsonl).
