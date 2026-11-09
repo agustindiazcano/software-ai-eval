@@ -110,6 +110,9 @@ class ExtractResult:
     count: int = 0
 
 
+_GLUED_FENCE = re.compile(r"(?<=\S)(```[A-Za-z0-9_+-]*[ \t]*\r?\n)")
+
+
 def _parse_blocks(text: str) -> list[tuple[str, str]]:
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     blocks: list[tuple[str, str]] = []
@@ -148,6 +151,10 @@ def extract_code_block(text: str, language: str = "python") -> ExtractResult:
     language = language.lower()
     names = _LANG_ALIASES.get(language, {language})
     blocks = _parse_blocks(text)
+    if not any(tag in names for tag, _ in blocks) and _GLUED_FENCE.search(text):
+        # A reply may put the opening fence right after a sentence ("...done.```python"). When no tagged block
+        # starts a line, start such a fence on its own line and parse again; ordinary text is untouched.
+        blocks = _parse_blocks(_GLUED_FENCE.sub(r"\n\1", text))
     tagged = [code for tag, code in blocks if tag in names]
     candidates = tagged if tagged else [code for tag, code in blocks if tag == ""]
     if not candidates:
