@@ -1,3 +1,17 @@
+## Regraded canonical results, pre-fix archive, comparison report, and README tables (2026-11-08)
+
+Promoted all 3 offline regrade passes to canonical results (results/2026*.jsonl).
+Preserved pre-fix originals in results/archive_before_extract_fix/, previous manifest in results/manifest_before_extract_fix.json, and regenerated current manifest (results/manifest.json, hash dc018a9b8b93...).
+Added scripts/compare_regrade.py and results/COMPARE_extract_before_after.md documenting 90 rows differing across verdict, reason, or score.
+Updated README.md, results/README_TABLES.md, and results/SUMMARY.md deterministically with the regraded results and catalog tables.
+Retained async_blocking_audit finding as explicitly decided by the owner.
+Local commits completed:
+- 7d94a44: add extra result charts, gallery updates, and light theme fix
+- b310d90: add presentation generator, slide deck, narration script, and logo provenance
+- (this commit): promote regraded results, archive pre-fix data, and refresh comparison and summary tables
+Next step: Request owner permission for git push per AGENTS.md rule 7. Upon approval, push to feat/result-charts and update PR #33.
+Continuation prompt: Request owner permission for push to feat/result-charts, then push and update PR #33 targeting docs/terraform-scores.
+
 ## Presentation deck, narration, tests, and provenance (2026-11-08)
 
 Committed presentation generator (scripts/generate_presentation.py), 16-slide presentation deck (docs/charts/presentation.html, 300s duration), narration script (docs/submission/PRESENTATION_SCRIPT.md), updated presentation contract test assertion, and micro1 logo provenance entry.
