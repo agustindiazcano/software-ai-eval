@@ -197,9 +197,9 @@ def build_slides(root: Path) -> list[dict]:
 
     # 2. Bilateral Oracle Verification (Grader Meta-Evaluation) (30s)
     body2 = f'''<div class="meta-slide">
-<div class="lockup reveal">{logo(22)}<span>Section 4: Evaluation Rigor &amp; Meta-Evaluation</span></div>
+<div class="lockup reveal"><span>Section 4: Evaluation Rigor &amp; Meta-Evaluation</span></div>
 <h2 class="reveal" style="margin:14px 0 6px">Bilateral Oracle Verification</h2>
-<p class="lead reveal" style="font-size:20px;margin-bottom:16px">Verificación Bilateral de Oráculos: Zero False-Positive / Zero False-Negative Grader Suite (20-run repeatability check)</p>
+<p class="lead reveal" style="font-size:20px;margin-bottom:16px">Zero False-Positive / Zero False-Negative Grader Suite (20-run repeatability check)</p>
 <div class="grid-2x2">
 <div class="meta-card reveal">
 <h3>1. Reference Solutions (solution.py)</h3>
