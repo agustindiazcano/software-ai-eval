@@ -279,7 +279,9 @@ def bars(entries: list[dict], values: list[float], top_labels: list[str], extras
             inner.append(f'<rect x="{lx}" y="140" width="12" height="12" rx="3" fill="{MUTED}" opacity="{op}"/>'
                          f'<text x="{lx + 18}" y="151" fill="{MUTED}" font-size="12.5">{esc(lab)}</text>')
             lx += 24 + 7.5 * len(lab)
-    height = top + plot_h + 18 + 235
+    longest = max(len(e["name"]) for e in entries)
+    extra_h = max(0, int(longest * 7.4 * 0.643) - 95)
+    height = top + plot_h + 18 + 235 + extra_h
     return frame("".join(inner), height, title, subtitle)
 
 
