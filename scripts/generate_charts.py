@@ -646,6 +646,12 @@ def build(root: Path, theme: str = "dark") -> dict[str, str]:
         "hero.svg": chart_hero(E, len(tasks)),
         "scorecard.svg": chart_scorecard(E),
         "pareto_frontier.svg": chart_pareto_frontier(E),
+        "leaderboard.svg": chart_leaderboard(E),
+        "cost.svg": chart_cost(E),
+        "cost_per_trial.svg": chart_cost_per_trial(E),
+        "cost_by_family.svg": chart_family_cost(E),
+        "tokens.svg": chart_tokens(E),
+        "time.svg": chart_time(E),
         "heatmap.svg": chart_heatmap(root, E),
         **__import__("scripts.chart_extra", fromlist=["build_extra"]).build_extra(root, E, theme),
     }
@@ -656,8 +662,17 @@ ORDER = [
     "scorecard.svg",
     "pareto_frontier.svg",
     "reliability_gap.svg",
+    "leaderboard.svg",
+    "domain_scores.svg",
     "domain_and_difficulty.svg",
+    "cost.svg",
+    "cost_per_trial.svg",
+    "cost_by_family.svg",
+    "tokens.svg",
+    "time.svg",
     "compute_scaling.svg",
+    "task_difficulty.svg",
+    "failure_taxonomy.svg",
     "failure_taxonomy_and_funnel.svg",
     "heatmap.svg",
 ]
@@ -700,7 +715,10 @@ def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:
         pic("failure_taxonomy_and_funnel.svg", "Failure Mode Taxonomy and Mutation Verification Funnel"),
         pic("heatmap.svg", "Biclustered Benchmark Matrix"),
     ]
-    more = f"Light versions are in `{rel}/light/`. All charts on one page with a light and dark toggle: [`{rel}/index.html`]({rel}/index.html)."
+    more = (f"Light versions are in `{rel}/light/`.\n\n"
+            f"- Interactive 5-minute presentation: [`{rel}/presentation.html`]({rel}/presentation.html)\n"
+            f"- All 17 charts on one page with dark and light mode: [`{rel}/index.html`]({rel}/index.html)\n"
+            f"- Synchronized narration script: [`docs/submission/PRESENTATION_SCRIPT.md`](docs/submission/PRESENTATION_SCRIPT.md)")
     return "\n".join(imgs) + "\n\n" + more
 
 
