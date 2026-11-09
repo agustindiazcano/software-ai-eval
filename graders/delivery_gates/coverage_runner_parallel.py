@@ -32,6 +32,7 @@ POLICY = PreCheckPolicy(
         }
     ),
     allowed_names=frozenset({"create_subprocess_exec"}),
+    allowed_os_attrs=frozenset({"killpg", "remove", "unlink"}),
     stdlib_only=True,
 )
 

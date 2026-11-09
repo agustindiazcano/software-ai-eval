@@ -256,8 +256,9 @@ class MetaMuseProvider(Provider):
         p = self.spec.protocol
         usage = d.get("usage") or {}
         if p == "responses":
-            text = d.get("output_text") or "".join(
-                c.get("text", "") for o in d.get("output", []) for c in o.get("content", []) if isinstance(c, dict))
+            text = d.get("output_text") or "\n".join(
+                "".join(c.get("text", "") for c in (o.get("content") or []) if isinstance(c, dict))
+                for o in d.get("output", []) if isinstance(o, dict) and o.get("content"))
             stop = d.get("status")
             if stop == "incomplete":
                 stop = _get(d, "incomplete_details", "reason", default="incomplete")

@@ -98,6 +98,8 @@ Each dependency is pinned in `requirements*.txt` and checked with `scripts/check
 | coverage | 7.16.1 | Apache-2.0 | delivery_gates suite (coverage_runner_parallel) |
 | pytest-cov | 7.1.0 | MIT | delivery_gates suite (coverage_runner_parallel) |
 | matplotlib | 3.9.0 | PSF-2.0 | figure generation (comparative benchmark charts) |
+| Simple Icons (path data only) | 16.37.0 | CC0-1.0 | brand glyphs in the result charts (`scripts/chart_icons.py`); logos stay trademarks of their owners and only identify the evaluated models |
+| SVG Logos, gilbarbara/logos (OpenAI path data only) | master | CC0-1.0 | OpenAI glyph in the result charts (`scripts/chart_icons.py`) |
 
 External tools (not distributed, not packaged):
 
@@ -105,3 +107,9 @@ External tools (not distributed, not packaged):
 |------|---------|---------|-------|
 | Terraform | 1.16.2 (`.terraform-version`) | BUSL 1.1 | Used as an external tool only. The binary and providers are never committed or packaged. |
 | hashicorp/local, null, random providers | pinned in the first Terraform task | MPL-2.0 (to be confirmed when pinned) | Fetched once into a local mirror at setup. |
+
+Presentation artwork (path data only):
+
+| Asset | Source | Rights | Use |
+|---|---|---|---|
+| micro1 logo path in presentation | https://micro1.ai/ site header | micro1 trademark | Logo used to identify the event; no endorsement claimed. |
