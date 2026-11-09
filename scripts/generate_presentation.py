@@ -180,14 +180,13 @@ def build_slides(root: Path) -> list[dict]:
 
     # 1. Title & Overview (20s)
     suites = "".join(f'<div class="suite reveal" style="--c:{ce.SUITE_COLORS.get(d, gc.MUTED)}"><b>{by_suite[d]}</b><span>{gc.esc(gc.DOMAIN_LABELS.get(d, d))}</span></div>' for d in ce.SUITE_COLORS if d in by_suite)
-    body1 = f'''<div class="title-slide"><div class="lockup reveal">{logo(34)}<span>micro1 Eval Hackathon submission</span></div>
+    body1 = f'''<div class="title-slide"><div class="lockup reveal"><span>micro1 Eval Hackathon submission</span></div>
 <h1 class="reveal">AI Eval: Software</h1>
 <p class="lead reveal">Code-graded evaluation of LLMs on {gc.esc(gc.SUBJECT)}</p>
 <div class="hero-spend reveal"><b class="big-usd">{gc.fmt_usd(cost)}</b><span>total API spend to evaluate {n_entries} model entries on {n_tasks} tasks</span></div>
 <p class="sub reveal">A deterministic, code-graded evaluation of frontier language models on domain semantics that prompts do not teach: cancellation ordering, state migration, and rule precedence.</p>
 <div class="kpis">{kpi(str(n_tasks), "Tasks, Code-Graded")}{kpi(str(n_entries), "Model Entries")}{kpi(f"{trials:,}", "Graded Trials")}{kpi(gc.fmt_usd(cost), "Total Spend")}</div>
-<div class="suites">{suites}</div>
-<div class="byline reveal"><b>{gc.esc(gc.AUTHOR)}</b><span>{gc.esc(gc.AFFILIATION)}</span></div></div>'''
+<div class="suites">{suites}</div></div>'''
     notes1 = (
         f"I am {gc.AUTHOR}. This is AI Eval: Software, a benchmark for the micro1 Eval Hackathon. "
         f"We evaluate {n_entries} frontier language model entries across {n_tasks} code-graded tasks in four engineering suites: "
@@ -323,7 +322,7 @@ def build_slides(root: Path) -> list[dict]:
 <li class="reveal"><b>Deterministic pass cubed</b> separates true engineering skill from stochastic trial-and-error.</li>
 <li class="reveal"><b>Test-time compute has limits:</b> excessive thinking can trigger overthinking collapse.</li>
 <li class="reveal"><b>Bilateral oracle verification</b> ensures deterministic, reproducible grading.</li></ul>
-<div class="byline end reveal"><div class="lockup">{logo(26)}<span>micro1 Eval Hackathon</span></div><b>{gc.esc(gc.AUTHOR)}</b><span>{gc.esc(gc.AFFILIATION)}</span></div></div></div>'''
+<div class="byline end reveal"><span>micro1 Eval Hackathon</span><b>{gc.esc(gc.AUTHOR)}</b><span>{gc.esc(gc.AFFILIATION)}</span></div></div></div>'''
     notes12 = (
         "Our biclustered benchmark matrix arranges tasks from hardest to easiest and models from strongest to weakest. "
         "Four core takeaways emerge: First, domain conventions expose silent production bugs that standard unit tests miss. "
@@ -357,7 +356,7 @@ h1{font-size:76px;font-weight:600;letter-spacing:-2px;margin:10px 0 8px}h2{font-
 .slide.active .reveal:nth-child(2){transition-delay:.12s}.slide.active .reveal:nth-child(3){transition-delay:.24s}.slide.active .reveal:nth-child(4){transition-delay:.36s}
 .slide.active .reveal:nth-child(5){transition-delay:.48s}.slide.active .reveal:nth-child(6){transition-delay:.6s}.slide.active .reveal:nth-child(n+7){transition-delay:.72s}
 .title-slide{padding-top:96px}.lockup{display:flex;align-items:center;gap:14px;color:var(--ink);font-size:16px;letter-spacing:.3px}.lockup span{color:var(--muted)}
-.byline{margin-top:46px;display:flex;flex-direction:column;gap:4px;font-size:22px}.byline span{font-size:16px;color:var(--muted)}.byline.end{position:absolute;right:72px;bottom:64px;align-items:flex-end;margin:0}
+.byline{margin-top:46px;display:flex;flex-direction:column;gap:4px;font-size:22px}.byline span{font-size:16px;color:var(--muted)}.byline.end{position:static;align-items:flex-end;margin:10px 0 0;font-size:20px}.side ul.big li{font-size:22px;padding:8px 0 8px 28px}.side ul.big li:before{top:18px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}.chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;font-size:20px;line-height:1.35}
 .suites{display:flex;gap:18px;margin-top:34px}.suite{flex:1;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:20px 22px}.suite b{display:block;font-size:46px;font-weight:600}.suite span{color:var(--muted);font-size:17px}
 ul.big{list-style:none;padding:0;margin:8px 0}ul.big li{font-size:27px;padding:11px 0 11px 28px;position:relative}ul.big li:before{content:"";position:absolute;left:0;top:23px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
@@ -367,7 +366,7 @@ ul.small{list-style:none;padding:0;margin:20px 0 0;columns:2;column-gap:36px}ul.
 pre.code{margin:0;background:#0B1020;color:#DDE5FF;border:1px solid var(--line);border-radius:14px;padding:18px 22px;font:15px/1.5 'SF Mono','Cascadia Mono',Consolas,monospace;white-space:pre-wrap;overflow:hidden;max-height:420px}
 .cap{font-size:13px;color:var(--muted);margin:8px 2px}
 .flow{display:flex;gap:10px;margin:30px 0 24px}.step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 14px;font-size:16px;line-height:1.3;text-align:center;position:relative}.step i{display:block;font-style:normal;color:var(--accent);font-weight:700;font-size:20px;margin-bottom:8px}
-.kpis{display:flex;gap:16px;margin:22px 0}.kpi{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}.kpi b{display:block;font-size:40px;font-weight:600;letter-spacing:-1px}.kpi span{font-size:15px;color:var(--muted);line-height:1.35}
+.title-slide h1{font-size:58px;margin:0}.title-slide .hero-spend{margin:2px 0 4px}.title-slide .big-usd{font-size:34px}.title-slide .kpi{padding:12px 18px}.title-slide .kpi b{font-size:34px}.title-slide .sub{margin:4px 0;font-size:18px}.title-slide .lockup{margin:0}.title-slide .lead{font-size:25px}.title-slide .kpis{margin:16px 0}.title-slide .suites{margin-top:16px}.title-slide .suite{padding:10px 20px}.title-slide .suite b{font-size:34px}.kpis{display:flex;gap:16px;margin:22px 0}.kpi{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}.kpi b{display:block;font-size:40px;font-weight:600;letter-spacing:-1px}.kpi span{font-size:15px;color:var(--muted);line-height:1.35}
 .chart{margin-top:8px}.chart svg{width:100%;height:auto;max-height:600px;display:block;border-radius:16px}.chart .light{display:none}html[data-theme=light] .chart .light{display:block}html[data-theme=light] .chart .dark{display:none}
 .slide.has-chart{padding:46px 48px 60px}.slide.has-chart .hdr{top:12px}
 .hero-spend{margin:12px 0 10px;display:flex;align-items:baseline;gap:12px}.big-usd{font-size:48px;font-weight:700;color:var(--accent);letter-spacing:-1.5px}.hero-spend span{font-size:18px;color:var(--muted)}

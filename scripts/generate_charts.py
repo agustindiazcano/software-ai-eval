@@ -440,8 +440,9 @@ def chart_pareto_frontier(E):
                 step_pts.append((cx, cy))
         path_d = " ".join(f"{'M' if i == 0 else 'L'} {x:.1f} {y:.1f}" for i, (x, y) in enumerate(step_pts))
         inner.append(f'<path d="{path_d}" fill="none" stroke="#4C8DF6" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.9"/>')
-        mid_x, mid_y = step_pts[min(2, len(step_pts) - 1)]
-        inner.append(f'<text x="{mid_x + 12:.1f}" y="{mid_y - 8:.1f}" fill="#4C8DF6" font-size="12" font-weight="700" letter-spacing="0.3">Stepped Pareto Frontier</text>')
+        vx, vy0 = step_pts[1]
+        vy1 = step_pts[2][1] if len(step_pts) > 2 else vy0
+        inner.append(f'<text transform="translate({vx + 14:.1f} {(vy0 + vy1) / 2:.1f}) rotate(-90)" text-anchor="middle" fill="#4C8DF6" font-size="12" font-weight="700" letter-spacing="0.3">Stepped Pareto Frontier</text>')
 
     # Whiskers (error bars from pass^3 to pass@1)
     for e in E:
@@ -453,8 +454,8 @@ def chart_pareto_frontier(E):
             inner.append(f'<line x1="{cx:.1f}" y1="{cy_pow:.1f}" x2="{cx:.1f}" y2="{cy_pass:.1f}" stroke="{c}" stroke-width="2" opacity="0.6"/>')
             inner.append(f'<line x1="{cx - 4:.1f}" y1="{cy_pass:.1f}" x2="{cx + 4:.1f}" y2="{cy_pass:.1f}" stroke="{c}" stroke-width="2" opacity="0.6"/>')
 
-    # Bubbles and Labels
-    labels = []
+    # Bubbles and Labels (greedy placement that avoids other labels and markers)
+    pts = []
     for e in E:
         cx = px((e["cost"] / max(1, e["n"])) / max(0.01, e["pow"]))
         cy = py(e["pow"])
@@ -463,20 +464,55 @@ def chart_pareto_frontier(E):
         inner.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 3:.1f}" fill="{c}" opacity="0.2"/>')
         inner.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{c}" opacity="0.85" stroke="{BG}" stroke-width="2"/>')
         inner.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" fill="#FFFFFF"/>')
-
         text = e["name"] if e["sub"] == "medium" else f'{e["name"]} ({e["sub"]})'
-        lx, ly = cx + r + 8, cy + 4
-        labels.append(f'<text x="{lx:.1f}" y="{ly:.1f}" fill="{INK}" font-size="12" font-weight="600" stroke="{BG}" stroke-width="3" paint-order="stroke">{esc(text)}</text>')
+        pts.append({"x": cx, "y": cy, "r": r + 3, "text": text, "w": 6.9 * len(text)})
+    boxes: list[tuple[float, float, float, float]] = []
 
+    def free(x0, y0, x1, y1):
+        if x0 < left - 4 or x1 > W - 8 or y0 < top - 8 or y1 > top + ph:
+            return False
+        if any(x0 < b1 + 3 and x1 > a0 - 3 and y0 < d1 + 2 and y1 > c0 - 2 for a0, c0, b1, d1 in boxes):
+            return False
+        return not any(x0 - q["r"] < q["x"] < x1 + q["r"] and y0 - q["r"] < q["y"] < y1 + q["r"] for q in pts)
+
+    labels = []
+    for q in sorted(pts, key=lambda q: -q["r"]):
+        x, y, r, w = q["x"], q["y"], q["r"], q["w"]
+        cands = [(x + r + 6, y + 4, "start"), (x - r - 6, y + 4, "end"),
+                 (x + r + 6, y - 10, "start"), (x - r - 6, y - 10, "end"),
+                 (x + r + 6, y + 18, "start"), (x - r - 6, y + 18, "end"),
+                 (x, y - r - 8, "middle"), (x, y + r + 16, "middle")]
+        spot = cands[0]
+        for lx, ly, anc in cands:
+            x0 = lx if anc == "start" else lx - w if anc == "end" else lx - w / 2
+            if free(x0, ly - 11, x0 + w, ly + 4):
+                spot = (lx, ly, anc)
+                break
+        lx, ly, anc = spot
+        x0 = lx if anc == "start" else lx - w if anc == "end" else lx - w / 2
+        boxes.append((x0, ly - 11, x0 + w, ly + 4))
+        labels.append(f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" fill="{INK}" font-size="12" font-weight="600" '
+                      f'stroke="{BG}" stroke-width="3" paint-order="stroke">{esc(q["text"])}</text>')
     inner.extend(labels)
 
-    # Callout Card for Stochastic Dominance
-    card_x, card_y, card_w, card_h = left + 20, top + ph - 105, 520, 96
-    inner.append(f'<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" rx="12" fill="{CARD}" stroke="{BORDER}"/>'
-                 f'<text x="{card_x + 16}" y="{card_y + 24}" fill="#4C8DF6" font-size="13" font-weight="700">STOCHASTIC DOMINANCE FINDING</text>'
-                 f'<text x="{card_x + 16}" y="{card_y + 48}" fill="{INK}" font-size="12" font-weight="600">Claude Haiku 5.5 ($0.98, 85% pass^{N_TRIALS}) and Claude Sonnet 5.5 ($3.06, 88% pass^{N_TRIALS}, 14s)</text>'
-                 f'<text x="{card_x + 16}" y="{card_y + 68}" fill="{MUTED}" font-size="12">completely dominate Muse Wonder 1.0 ($16.99) and Gemini 3.8 Flash high ($15.46, 201s).</text>'
-                 f'<text x="{card_x + 16}" y="{card_y + 84}" fill="{MUTED}" font-size="11">Bubble radius encodes latency (12s to 201s). Whisker shows pass^{N_TRIALS} to pass@1 gap.</text>')
+    # Callout card for stochastic dominance (figures computed from the data, placed in the empty lower right)
+    by_name = {e["name"]: e for e in E if e["sub"] == "medium"}
+    hk, sn = by_name.get("Claude Haiku 5.5"), by_name.get("Claude Sonnet 5.5")
+    if hk and sn:
+        dominated = [e for e in E if e["pow"] < min(hk["pow"], sn["pow"])
+                     and e["cost"] / max(1, e["n"]) > max(hk["cost"], sn["cost"]) / max(1, min(hk["n"], sn["n"]))
+                     and e["wall"] / max(1, e["n"]) > max(hk["wall"], sn["wall"]) / max(1, min(hk["n"], sn["n"]))]
+        card_w, card_h = 410, 128
+        card_x, card_y = left + 16, top + 170
+        names = [f'{e["name"]} (${e["cost"]:.2f})' for e in sorted(dominated, key=lambda e: -e["cost"])[:3]]
+        dom, dom2 = ", ".join(names[:2]) or "no entry", ", ".join(names[2:])
+        inner.append(f'<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" rx="12" fill="{CARD}" stroke="{BORDER}"/>'
+                     f'<text x="{card_x + 16}" y="{card_y + 24}" fill="#4C8DF6" font-size="13" font-weight="700">STOCHASTIC DOMINANCE FINDING</text>'
+                     f'<text x="{card_x + 16}" y="{card_y + 46}" fill="{INK}" font-size="12" font-weight="600">Haiku 5.5 ({sm.pct(hk["pow"])} pass^{N_TRIALS}, ${hk["cost"]:.2f}) and Sonnet 5.5 ({sm.pct(sn["pow"])} pass^{N_TRIALS}, ${sn["cost"]:.2f})</text>'
+                     f'<text x="{card_x + 16}" y="{card_y + 65}" fill="{MUTED}" font-size="12">cost less, run faster and score higher than:</text>'
+                     f'<text x="{card_x + 16}" y="{card_y + 82}" fill="{MUTED}" font-size="12">{esc(dom)}{"," if dom2 else "."}</text>'
+                     f'<text x="{card_x + 16}" y="{card_y + 99}" fill="{MUTED}" font-size="12">{esc(dom2 + "." if dom2 else "")}</text>'
+                     f'<text x="{card_x + 16}" y="{card_y + 119}" fill="{MUTED}" font-size="11">Bubble radius encodes latency. Whisker: pass^{N_TRIALS} to pass@1 gap.</text>')
 
     height = top + ph + 130
     return frame("".join(inner), height, "Cost-Accuracy-Latency Pareto Frontier",
@@ -654,6 +690,7 @@ def build(root: Path, theme: str = "dark") -> dict[str, str]:
         "time.svg": chart_time(E),
         "heatmap.svg": chart_heatmap(root, E),
         **__import__("scripts.chart_extra", fromlist=["build_extra"]).build_extra(root, E, theme),
+        **__import__("scripts.chart_legacy", fromlist=["build_legacy"]).build_legacy(root, E, theme),
     }
 
 
@@ -676,11 +713,21 @@ ORDER = [
     "failure_taxonomy_and_funnel.svg",
     "heatmap.svg",
 ]
+APPENDIX = [
+    "score_vs_cost.svg",
+    "effort_ablation.svg",
+    "heatmap_scores.svg",
+    "mutation_tasks.svg",
+]
 
 
 def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
     light = light or files
-    cards = "\n".join(f'<section class="card"><div class="dark">{files[n]}</div><div class="light">{light[n]}</div></section>' for n in ORDER)
+    def card(n: str) -> str:
+        return f'<section class="card"><div class="dark">{files[n]}</div><div class="light">{light[n]}</div></section>'
+
+    cards = "\n".join(card(n) for n in ORDER)
+    cards += '\n<h2 class="appendix">Appendix: earlier charts</h2>\n' + "\n".join(card(n) for n in APPENDIX)
     css = (f"html{{background:#0A0F1E}}html[data-theme=light]{{background:#EEF2F9}}"
            f"body{{margin:0;padding:32px 16px 64px;font-family:{FONT};color:#F3F5FA}}html[data-theme=light] body{{color:#0F1B3D}}"
            f"header,main{{max-width:1440px;margin:0 auto}}header{{margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}}"
@@ -689,6 +736,7 @@ def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
            f"background:transparent;color:inherit;cursor:pointer}}"
            f"main{{display:grid;gap:28px}}.card svg{{width:100%;height:auto;display:block;border-radius:22px;box-shadow:0 24px 60px -30px rgba(0,0,0,.55)}}"
            f".light{{display:none}}html[data-theme=light] .light{{display:block}}html[data-theme=light] .dark{{display:none}}"
+           f"h2.appendix{{margin:24px 0 0;font-size:26px;letter-spacing:-.3px}}"
            f"footer{{text-align:center;color:#8D97B5;font-size:13px;margin-top:36px}}")
     js = ("const r=document.documentElement,k='ai-eval-theme';let t=null;try{t=localStorage.getItem(k)}catch(e){}"
           "if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';r.dataset.theme=t;"
@@ -717,7 +765,7 @@ def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:
     ]
     more = (f"Light versions are in `{rel}/light/`.\n\n"
             f"- Interactive 5-minute presentation: [`{rel}/presentation.html`]({rel}/presentation.html)\n"
-            f"- All 17 charts on one page with dark and light mode: [`{rel}/index.html`]({rel}/index.html)\n"
+            f"- All 21 charts on one page (17 main, 4 in the appendix) with dark and light mode: [`{rel}/index.html`]({rel}/index.html)\n"
             f"- Synchronized narration script: [`docs/submission/PRESENTATION_SCRIPT.md`](docs/submission/PRESENTATION_SCRIPT.md)")
     return "\n".join(imgs) + "\n\n" + more
 

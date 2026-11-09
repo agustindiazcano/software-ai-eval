@@ -632,3 +632,10 @@ PENDING.md and LASTCONTEXT.md, then ask the owner for permission to push.
 - The raw evidence stays outside the repo (it contains account and project ids).
 
 Publication validation: the checklist organizer-text match was removed by rewriting its own checklist item. The guard remains unchanged. All five mirror tests pass locally with Git Bash on PATH; the Windows WSL launcher was unsuitable.
+
+## Update 2026-11-08: restore earlier charts and fix chart and slide layout (branch `docs/restore-old-charts`, from `main`)
+
+- Four charts removed in the 8-chart rewrite are back as an appendix at the end of `docs/charts/index.html`: score vs cost, effort ablation, score heatmap, mutation tasks (`scripts/chart_legacy.py`, both themes). The 17 main charts are unchanged in order.
+- Layout fixes: Pareto (callout moved, labels placed without collisions, figures computed from data), domain panel B, compute scaling (rewritten with three cards), failure funnel text, duplicate names in the taxonomy panel.
+- Presentation: slide 1 no longer overflows the 718px stage; slide 12 logo and byline no longer overlap the list.
+- Regenerate with `python scripts/generate_charts.py --readme README.md` and `python scripts/generate_presentation.py`.

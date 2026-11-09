@@ -54,5 +54,5 @@ def test_presentation_contract(monkeypatch):
 
 
 def test_gallery_links_to_presentation():
-    html = gc.page({name: '<svg></svg>' for name in gc.ORDER})
+    html = gc.page({name: '<svg></svg>' for name in gc.ORDER + gc.APPENDIX})
     assert 'href="presentation.html"' in html

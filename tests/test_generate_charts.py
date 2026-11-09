@@ -48,7 +48,7 @@ def test_charts_are_well_formed_and_use_one_colour_per_family(tmp_path):
     ]
     assert gc.ORDER == expected_order
     files = gc.build(make_root(tmp_path))
-    assert set(files) == set(gc.ORDER)
+    assert set(files) == set(gc.ORDER) | set(gc.APPENDIX)
     for name, svg in files.items():
         ET.fromstring(svg)
     pareto = files["pareto_frontier.svg"]
@@ -120,3 +120,12 @@ def test_light_theme_differs_from_dark_and_is_well_formed(tmp_path):
     assert 'id="t"' in page and 'class="light"' in page
     block = gc.readme_block(dark, 0.0, "docs/charts")
     assert "prefers-color-scheme: dark" in block and "docs/charts/light/hero.svg" in block
+
+
+def test_appendix_keeps_the_earlier_charts_after_the_main_ones(tmp_path):
+    assert gc.APPENDIX == ["score_vs_cost.svg", "effort_ablation.svg", "heatmap_scores.svg", "mutation_tasks.svg"]
+    assert not set(gc.APPENDIX) & set(gc.ORDER)
+    files = gc.build(make_root(tmp_path), "dark")
+    html = gc.page(files, files)
+    assert html.count('class="card"') == len(gc.ORDER) + len(gc.APPENDIX)
+    assert html.index("Appendix: earlier charts") < html.index("Score against cost")
