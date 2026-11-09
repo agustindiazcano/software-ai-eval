@@ -1,3 +1,12 @@
+## Add contract tests for 12-slide presentation and 17-chart portfolio (2026-11-08)
+
+Added failing tests under TDD before implementation:
+- tests/test_generate_presentation.py: assert 12 slides summing to 300 seconds, exact title sequence, hero slide metrics ($67.93, 14 entries, 41 tasks), and bilateral oracle verification slide contract (zero false-positive/negative, 20-run repeatability, 3+ wrong, 2+ alt solutions, Python 3.11-3.13 CI matrix).
+- tests/test_generate_charts.py: assert complete 17-chart portfolio in gc.ORDER and gc.build.
+
+Next step: Implement 17-chart portfolio in scripts/generate_charts.py and scripts/chart_extra.py, then implement 12-slide presentation in scripts/generate_presentation.py.
+Continuation prompt: Implement 17-chart portfolio and 12-slide presentation deck to make contract tests pass.
+
 ## Implement 8-slide presentation deck and synchronized narration script (2026-11-08)
 
 Completed 5-minute presentation overhaul in scripts/generate_presentation.py:

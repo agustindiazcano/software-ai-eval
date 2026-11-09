@@ -26,6 +26,27 @@ def make_root(tmp_path: Path) -> Path:
 
 
 def test_charts_are_well_formed_and_use_one_colour_per_family(tmp_path):
+    assert len(gc.ORDER) == 17
+    expected_order = [
+        "hero.svg",
+        "scorecard.svg",
+        "pareto_frontier.svg",
+        "reliability_gap.svg",
+        "leaderboard.svg",
+        "domain_scores.svg",
+        "domain_and_difficulty.svg",
+        "cost.svg",
+        "cost_per_trial.svg",
+        "cost_by_family.svg",
+        "tokens.svg",
+        "time.svg",
+        "compute_scaling.svg",
+        "task_difficulty.svg",
+        "failure_taxonomy.svg",
+        "failure_taxonomy_and_funnel.svg",
+        "heatmap.svg",
+    ]
+    assert gc.ORDER == expected_order
     files = gc.build(make_root(tmp_path))
     assert set(files) == set(gc.ORDER)
     for name, svg in files.items():
