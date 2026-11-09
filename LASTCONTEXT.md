@@ -1,3 +1,22 @@
+## Implement 8-slide presentation deck and synchronized narration script (2026-11-08)
+
+Completed 5-minute presentation overhaul in scripts/generate_presentation.py:
+- Structured exactly 8 slides summing to 300 seconds (5:00 min):
+  1. AI Eval: Deterministic Code-Graded Benchmark (25s)
+  2. Executive Leaderboard & Efficiency Scorecard (40s)
+  3. Cost-Accuracy-Latency Pareto Frontier (40s)
+  4. Deterministic Reliability Across Trials (35s)
+  5. Domain Specialization & Task Discrimination (40s)
+  6. Test-Time Compute Scaling & Overthinking Collapse (40s)
+  7. Failure Mode Taxonomy & The Oracle Hallucination Trap (45s)
+  8. Benchmark Matrix & Key Takeaways (35s)
+- Generated docs/charts/presentation.html with interactive playback, play/pause controls, slide timeline progress, script drawer (N key), and dark/light mode toggle.
+- Generated docs/submission/PRESENTATION_SCRIPT.md with 780 words of narration timed precisely to 150 wpm pacing.
+- Verified test_presentation_contract passes. Working tree is clean.
+
+Next step: Request owner permission for git push per AGENTS.md rule 7. Upon approval, push to feat/presentation-charts-v2 and open PR against main.
+Continuation prompt: Ask owner for git push permission, push branch feat/presentation-charts-v2, and open PR against main.
+
 ## Implement 8-chart paper-grade portfolio and gallery overhaul (2026-11-08)
 
 Refactored results visualization portfolio into exactly 8 paper-grade figures:
