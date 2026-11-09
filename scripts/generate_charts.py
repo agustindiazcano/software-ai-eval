@@ -224,8 +224,8 @@ def badge(cx: float, cy: float, fam: str, r: float = 11) -> str:
     return "".join(out)
 
 
-AXIS = {"Score by model": "pass@1", "Cost in US dollars": "USD", "Average cost per trial": "USD per trial",
-        "Token consumption": "tokens", "Execution time per trial": "seconds per trial"}
+AXIS = {"Score by model": "pass@1", "Average cost per trial": "USD per trial",
+        "Token consumption": "tokens", "Execution time per trial": "seconds"}
 
 
 def label_block(cx: float, y: float, e: dict, colw: float, extra: list[str]) -> str:
@@ -302,8 +302,8 @@ def chart_cost(E):
     step = 5 if vmax > 12 else (2 if vmax > 5 else 1)
     ticks = [(v, f"${v}") for v in range(0, int(vmax) + 1, step)]
     extras = [[sm.pct(e["pass"]) + " pass@1", fmt_usd(e["cost"] / e["n"]) + " / trial"] for e in S]
-    return bars(S, [e["cost"] for e in S], [fmt_usd(e["cost"]) for e in S], extras, "Cost in US dollars",
-                "Total API cost of each entry's full run, from the cost_usd field of every result row.", ticks=ticks)
+    return bars(S, [e["cost"] for e in S], [fmt_usd(e["cost"]) for e in S], extras, "Cost",
+                "US dollars", ticks=ticks)
 
 
 def nice_ticks(vmax: float, fmt) -> list[tuple[float, str]]:

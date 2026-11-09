@@ -269,7 +269,29 @@ def build_slides(root: Path) -> list[dict]:
     )
     add("Score by Model & Overall Leaderboard", 25, chart(dark, light, "leaderboard.svg"), notes6, "Leaderboard")
 
-    # 7. Domain Specialization & Suite Scores (25s)
+    # data helpers for the narration of the resource and suite slides (every figure comes from the entries)
+    def nm(e):
+        return e["name"] if e["sub"] in ("medium", "high") else f'{e["name"]} {e["sub"]}'
+
+    def suite_mean(e, d):
+        fr = [ts[(e["key"], dd, tt)].fraction for (dd, tt) in tasks if dd == d and (e["key"], dd, tt) in ts and ts[(e["key"], dd, tt)].n]
+        return sum(fr) / len(fr) if fr else 0.0
+
+    def usd(v):
+        return gc.fmt_usd(v)
+
+    # 7. Score by suite (new)
+    suite_bits = []
+    for d in ce.SUITE_COLORS:
+        if d not in by_suite:
+            continue
+        top = max(E, key=lambda e: suite_mean(e, d))
+        low = min(E, key=lambda e: suite_mean(e, d))
+        suite_bits.append(f"In {gc.DOMAIN_LABELS.get(d, d)}, {nm(top)} leads with {sm.pct(suite_mean(top, d))} and {nm(low)} trails with {sm.pct(suite_mean(low, d))}.")
+    notes_suite = "Every entry is scored separately in each of the four suites. " + " ".join(suite_bits)
+    add("Score by Suite", 15, chart(dark, light, "domain_scores.svg"), notes_suite, "Suite Scores")
+
+    # 7b. Domain Specialization & Suite Scores
     notes7 = (
         "Comparing performance across our four suites explains why Claude Sonnet 5.5 claims first place overall. "
         "While GPT-6.1 Sol and Muse Wonder reach 100 percent in robotics and Terraform, both drop sharply to 72.7 percent in async backends. "
@@ -278,14 +300,34 @@ def build_slides(root: Path) -> list[dict]:
     )
     add("Domain Specialization & Suite Scores", 25, chart(dark, light, "domain_and_difficulty.svg"), notes7, "Domain Scores")
 
-    # 8. Cost, Tokens, and Execution Latency (25s)
-    notes8 = (
-        "Resource consumption varies dramatically across providers and configurations. "
-        "Total run cost spans more than two orders of magnitude: from seven cents for Gemma 4 26B up to sixteen dollars and 99 cents for Muse Wonder. "
-        "Similarly, execution latency ranges from twelve seconds per trial for Claude Haiku 5.5 up to 201 seconds per trial for Gemini 3.8 Flash high. "
-        "Understanding these cost and latency trade-offs is crucial for practical software engineering deployment."
-    )
-    add("Cost, Tokens, and Execution Latency", 25, chart(dark, light, "cost.svg"), notes8, "Resource Economics")
+    # 8. Cost, average cost per trial, cost by family, tokens and time (one slide per chart)
+    by_cost = sorted(E, key=lambda e: e["cost"])
+    notes_cost = (f"Total run cost differs by orders of magnitude. {nm(by_cost[0])} cost {usd(by_cost[0]['cost'])} for its whole run, "
+                  f"while {nm(by_cost[-1])} cost {usd(by_cost[-1]['cost'])}. Together the {n_entries} entries cost {usd(cost)}.")
+    add("Cost", 15, chart(dark, light, "cost.svg"), notes_cost, "Resource Economics")
+
+    per_trial = sorted(E, key=lambda e: e["cost"] / e["n"])
+    notes_pt = (f"Per trial, {nm(per_trial[0])} is the cheapest at {usd(per_trial[0]['cost'] / per_trial[0]['n'])} and "
+                f"{nm(per_trial[-1])} the most expensive at {usd(per_trial[-1]['cost'] / per_trial[-1]['n'])}.")
+    add("Average Cost per Trial", 10, chart(dark, light, "cost_per_trial.svg"), notes_pt, "Cost per Trial")
+
+    fam: dict = {}
+    for e in E:
+        fam[e["family"]] = fam.get(e["family"], 0.0) + e["cost"]
+    top_fam = sorted(fam.items(), key=lambda kv: -kv[1])
+    notes_fam = (f"Grouped by model family, {top_fam[0][0]} accounts for {usd(top_fam[0][1])}, {top_fam[0][1] / cost * 100:.0f} percent of all spend, "
+                 f"followed by {top_fam[1][0]} with {usd(top_fam[1][1])}. {top_fam[-1][0]} is the smallest at {usd(top_fam[-1][1])}.")
+    add("Total Cost by Model Family", 10, chart(dark, light, "cost_by_family.svg"), notes_fam, "Cost by Family")
+
+    by_tok = sorted(E, key=lambda e: e["inp"] + e["out"])
+    notes_tok = (f"Token use ranges from {(by_tok[0]['inp'] + by_tok[0]['out']) / 1e6:.2f} million for {nm(by_tok[0])} "
+                 f"to {(by_tok[-1]['inp'] + by_tok[-1]['out']) / 1e6:.2f} million for {nm(by_tok[-1])}. Output tokens are the solid part of each bar.")
+    add("Token Consumption", 10, chart(dark, light, "tokens.svg"), notes_tok, "Tokens")
+
+    by_time = sorted(E, key=lambda e: e["wall"] / e["n"])
+    notes_time = (f"Mean wall time per trial runs from {by_time[0]['wall'] / by_time[0]['n']:.0f} seconds for {nm(by_time[0])} "
+                  f"to {by_time[-1]['wall'] / by_time[-1]['n']:.0f} seconds for {nm(by_time[-1])}.")
+    add("Execution Time per Trial", 10, chart(dark, light, "time.svg"), notes_time, "Execution Time")
 
     # 9. Test-Time Compute Scaling & Overthinking Collapse (25s)
     notes9 = (
@@ -332,6 +374,13 @@ def build_slides(root: Path) -> list[dict]:
     )
     add("Benchmark Matrix & Key Takeaways", 25, body12, notes12, "Takeaways")
 
+    words = [max(1, len(x["notes"].split())) for x in S]
+    durs = [max(10, round(TOTAL_SECONDS * w / sum(words))) for w in words]
+    while sum(durs) != TOTAL_SECONDS:  # adjust the longest narration until the total is exact
+        i = max(range(len(durs)), key=lambda k: (durs[k] if durs[k] > 10 else 0) if sum(durs) > TOTAL_SECONDS else words[k] / durs[k])
+        durs[i] += -1 if sum(durs) > TOTAL_SECONDS else 1
+    for x, d in zip(S, durs):
+        x["dur"] = d
     total = sum(s["dur"] for s in S)
     assert total == TOTAL_SECONDS, f"Expected {TOTAL_SECONDS}s, got {total}s"
     return S
