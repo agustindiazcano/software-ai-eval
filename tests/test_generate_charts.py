@@ -70,7 +70,7 @@ def test_page_and_readme_block(tmp_path):
     readme.write_text("a\n<!-- CHARTS:START -->\nold\n<!-- CHARTS:END -->\nb\n")
     gc.update_readme(readme, gc.readme_block(files, 0.0, "docs/charts"))
     text = readme.read_text()
-    assert "old" not in text and "docs/charts/hero.svg" in text and text.startswith("a\n") and text.rstrip().endswith("b")
+    assert "old" not in text and "docs/charts/png/hero.png" in text and text.startswith("a\n") and text.rstrip().endswith("b")
 
 
 def test_scorecard_lists_every_model_with_traffic_lights(tmp_path):
@@ -119,7 +119,7 @@ def test_light_theme_differs_from_dark_and_is_well_formed(tmp_path):
     page = gc.page(dark, light)
     assert 'id="t"' in page and 'class="light"' in page
     block = gc.readme_block(dark, 0.0, "docs/charts")
-    assert "prefers-color-scheme: dark" in block and "docs/charts/light/hero.svg" in block
+    assert "prefers-color-scheme: dark" in block and "docs/charts/png/light/hero.png" in block
 
 
 def test_appendix_keeps_the_earlier_charts_after_the_main_ones(tmp_path):

@@ -757,8 +757,9 @@ def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
 
 def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:
     def pic(name: str, alt: str) -> str:
-        return (f'<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{rel}/{name}">'
-                f'<img src="{rel}/light/{name}" alt="{alt}" width="100%"></picture></p>')
+        png = name.replace(".svg", ".png")  # PNG captures made by scripts/render_chart_pngs.py, so every viewer renders them alike
+        return (f'<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{rel}/png/{png}">'
+                f'<img src="{rel}/png/light/{png}" alt="{alt}" width="100%"></picture></p>')
     imgs = [
         pic("leaderboard.svg", "Score by model: pass@1 of every model entry"),
         pic("hero.svg", "Total evaluation spend and project summary"),
