@@ -1,3 +1,10 @@
+## Result charts, extra SVGs and gallery (2026-11-08)
+
+Committed chart scripts, monograms, micro1 logo path, 17 charts in dark and light themes, and docs/charts/index.html.
+Verified light theme SVG captures (fixed-light-domain_scores.png, fixed-light-mutation_tasks.png, fixed-light-reliability_gap.png, fixed-light-task_difficulty.png) visually with clean contrast and layout.
+Next step: commit the presentation generator, HTML deck, narration script, test assertion, and micro1 logo provenance.
+Continuation prompt: Commit presentation deck, narration, tests, and provenance; then commit canonical results, archive, and comparison report.
+
 ## Handoff requested by owner (2026-11-08)
 
 Continue in the existing result-charts worktree on feat/result-charts; do not switch branches or disturb other worktrees. Local commits created this session: f8616c9 (presentation contract tests), 46bbe8f (extractor and grader fixes), d45c2f2 (failing chart script theme regression test). No push or merge performed.

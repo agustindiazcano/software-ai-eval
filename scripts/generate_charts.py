@@ -589,10 +589,13 @@ def build(root: Path, theme: str = "dark") -> dict[str, str]:
         "time.svg": chart_time(E),
         "score_vs_cost.svg": chart_scatter(E),
         "heatmap.svg": chart_heatmap(root, E),
+        **__import__("scripts.chart_extra", fromlist=["build_extra"]).build_extra(root, E, theme),
     }
 
 
-ORDER = ["hero.svg", "scorecard.svg", "leaderboard.svg", "cost_by_family.svg", "score_vs_cost.svg", "cost.svg", "cost_per_trial.svg", "tokens.svg", "time.svg", "heatmap.svg"]
+ORDER = ["hero.svg", "scorecard.svg", "leaderboard.svg", "reliability_gap.svg", "domain_scores.svg", "cost_by_family.svg", "score_vs_cost.svg",
+         "cost.svg", "cost_per_trial.svg", "tokens.svg", "time.svg", "task_difficulty.svg", "failure_taxonomy.svg", "mutation_tasks.svg", "effort_ablation.svg",
+         "heatmap.svg", "heatmap_scores.svg"]
 
 
 def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
@@ -614,7 +617,7 @@ def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
           "try{localStorage.setItem(k,r.dataset.theme)}catch(e){}b()}")
     return (f"<!doctype html>\n<html lang=\"en\" data-theme=\"dark\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             f"<title>{esc(TITLE)}: {esc(SUBJECT)}</title><style>{css}</style></head><body>"
-            f"<header><div><h1>{esc(TITLE)}</h1><p>{esc(SUBJECT)}</p></div><button id=\"t\" type=\"button\">Light mode</button></header>"
+            f"<header><div><h1>{esc(TITLE)}</h1><p>{esc(SUBJECT)}</p></div><div><a href=\"presentation.html\" style=\"color:inherit;margin-right:16px\">Presentation</a><button id=\"t\" type=\"button\">Light mode</button></div></header>"
             f"<main>\n{cards}\n</main><footer>{esc(AUTHOR)}, {esc(AFFILIATION)}</footer><script>{js}</script></body></html>\n")
 
 
@@ -628,7 +631,7 @@ def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:
             pic("cost_by_family.svg", "Total cost by model family"),
             pic("score_vs_cost.svg", "Score against cost")]
     more = (f"More charts: [cost]({rel}/cost.svg), [cost per trial]({rel}/cost_per_trial.svg), [tokens]({rel}/tokens.svg), [execution time]({rel}/time.svg), "
-            f"[task heatmap]({rel}/heatmap.svg). Light versions are in `{rel}/light/`. All charts on one page with a light and dark toggle: [`{rel}/index.html`]({rel}/index.html).")
+            f"[task heatmap]({rel}/heatmap.svg), [score heatmap]({rel}/heatmap_scores.svg), [task difficulty]({rel}/task_difficulty.svg), [failure taxonomy]({rel}/failure_taxonomy.svg), [suite scores]({rel}/domain_scores.svg), [consistency]({rel}/reliability_gap.svg), [reasoning effort]({rel}/effort_ablation.svg). Light versions are in `{rel}/light/`. All charts on one page with a light and dark toggle: [`{rel}/index.html`]({rel}/index.html).")
     return "\n".join(imgs) + "\n\n" + more
 
 
