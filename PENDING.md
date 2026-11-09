@@ -1,3 +1,8 @@
+## Presentation deck, narration, tests, and provenance (2026-11-08)
+
+Committed presentation generator (scripts/generate_presentation.py), 16-slide presentation deck (docs/charts/presentation.html, 300s duration), narration script (docs/submission/PRESENTATION_SCRIPT.md), updated presentation contract test assertion, and micro1 logo provenance entry.
+Next step: commit canonical regraded results, archive of originals, manifests, regrade comparison script and report, README, and summary tables.
+
 ## Result charts, extra SVGs and gallery (2026-11-08)
 
 Committed chart scripts, monograms, micro1 logo path, 17 charts in dark and light themes, and docs/charts/index.html.

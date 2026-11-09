@@ -107,3 +107,9 @@ External tools (not distributed, not packaged):
 |------|---------|---------|-------|
 | Terraform | 1.16.2 (`.terraform-version`) | BUSL 1.1 | Used as an external tool only. The binary and providers are never committed or packaged. |
 | hashicorp/local, null, random providers | pinned in the first Terraform task | MPL-2.0 (to be confirmed when pinned) | Fetched once into a local mirror at setup. |
+
+Presentation artwork (path data only):
+
+| Asset | Source | Rights | Use |
+|---|---|---|---|
+| micro1 logo path in presentation | https://micro1.ai/ site header | micro1 trademark | Logo used to identify the event; no endorsement claimed. |

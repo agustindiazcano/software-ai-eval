@@ -14,7 +14,7 @@ def test_presentation_contract(monkeypatch):
     html = gp.page_html(slides)
     assert 'Play' in html
     assert 'location.hash' in html
-    assert gp.MICRO1_LOGO in html
+    assert gp.MICRO1_LOGO[2] in html
     assert 'Total:' in gp.script_md(slides)
 
 
