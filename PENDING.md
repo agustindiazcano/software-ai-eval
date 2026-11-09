@@ -1,3 +1,26 @@
+## Implement 12-slide presentation deck, 17-chart portfolio, and README judge buttons (2026-11-08)
+
+Completed full visual and presentation overhaul:
+- Expanded presentation deck in scripts/generate_presentation.py to exactly 12 slides summing to 300 seconds (5:00 min):
+  1. AI Eval: Deterministic Code-Graded Benchmark (20s) with micro1 hackathon banner, $67.93 spend, 14 model entries, 41 tasks, 1,722 trials.
+  2. Bilateral Oracle Verification (Grader Meta-Evaluation) (30s) highlighting Zero False-Positive / Zero False-Negative Grader Suite, 20-run repeatability check, prompt-derived reference solutions, 3+ wrong solutions per task (120+ total), 2+ alt solutions (80+ total), Python 3.11/3.12/3.13 CI matrix, proving semantic state equivalence.
+  3. Executive Leaderboard & Efficiency Scorecard (25s) with passes per dollar, latency, and statistical tie note.
+  4. Cost-Accuracy-Latency Pareto Frontier (25s) with 4D log-cost per success vs pass^3, bubble size latency, and stepped Pareto line.
+  5. Deterministic Reliability Across Trials (25s) with pass@1 vs pass^3 dumbbell plot and theoretical binomial bound.
+  6. Score by Model & Overall Leaderboard (25s) with model pass rates, pass^3, and run costs.
+  7. Domain Specialization & Suite Scores (25s) with suite parallel coordinates and Sonnet 5.5 async dominance.
+  8. Cost, Tokens, and Execution Latency (25s) with cost distribution from $0.07 to $17 and latency up to 201s.
+  9. Test-Time Compute Scaling & Overthinking Collapse (25s) mapping under-compute, saturation, and overthinking collapse.
+  10. Task Difficulty Spectrum & IRT Discrimination (25s) ranking 41 tasks across ceiling, linear discrimination, and headroom zones.
+  11. Failure Mode Taxonomy & The Oracle Hallucination Trap (25s) with 62% logic vs 38% formatting/caps and ledger_mutant_killer 42-trial funnel.
+  12. Benchmark Matrix & Key Takeaways (25s) with biclustered heatmap and 4 core findings.
+- Generated docs/charts/presentation.html (300s, dark/light theme, keyboard/hash navigation, script drawer) and docs/submission/PRESENTATION_SCRIPT.md (876 words, 12 slide sections with timestamps).
+- Restored complete 17-chart portfolio across scripts/generate_charts.py and scripts/chart_extra.py: hero, scorecard, pareto_frontier, reliability_gap, leaderboard, domain_scores, domain_and_difficulty, cost, cost_per_trial, cost_by_family, tokens, time, compute_scaling, task_difficulty, failure_taxonomy, failure_taxonomy_and_funnel, heatmap. All 17 generated in dark and light themes (34 SVGs).
+- Added clickable judge buttons and quick links at the top of README.md for the 5-minute interactive presentation, complete results gallery, and narration script.
+- All 12 unit tests in test_generate_presentation.py, test_generate_charts.py, and test_chart_script_theme.py pass. Full test suite (448 passed, 3 skipped), check_style.py, scan_secrets.py (0 findings in 2,837 files), and check_organizer_text.py pass cleanly.
+
+Next step: Request owner permission for git push per AGENTS.md rule 7. Upon approval, push to feat/presentation-charts-v2 and open PR against main.
+
 ## Add contract tests for 12-slide presentation and 17-chart portfolio (2026-11-08)
 
 Added failing tests under TDD before implementation:
