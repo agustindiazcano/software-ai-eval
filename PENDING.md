@@ -426,3 +426,6 @@ Next session prompt: `docs/briefs/next_session.md` (6.3 provenance, 6.4 skeleton
 Context prompt for agents working on the suite: `tasks/terraform/AGENT_PROMPT.md`.
 
 Publication validation: the checklist organizer-text match was removed by rewriting its own checklist item. The guard remains unchanged. All five mirror tests pass locally with Git Bash on PATH; the Windows WSL launcher was unsuitable.
+
+- 2026-11-08 (`docs/restore-old-charts`): earlier charts restored as an appendix of the charts page, chart and slide layout fixed. Branch committed locally, push needs the owner's yes.
+- 2026-11-09: record the video (owner will say when), upload ZIP + video link + description on the HackerRank event page before 05:15 GMT.

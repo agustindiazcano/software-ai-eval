@@ -48,7 +48,7 @@ def test_charts_are_well_formed_and_use_one_colour_per_family(tmp_path):
     ]
     assert gc.ORDER == expected_order
     files = gc.build(make_root(tmp_path))
-    assert set(files) == set(gc.ORDER)
+    assert set(files) == set(gc.ORDER) | set(gc.APPENDIX)
     for name, svg in files.items():
         ET.fromstring(svg)
     pareto = files["pareto_frontier.svg"]
@@ -70,7 +70,7 @@ def test_page_and_readme_block(tmp_path):
     readme.write_text("a\n<!-- CHARTS:START -->\nold\n<!-- CHARTS:END -->\nb\n")
     gc.update_readme(readme, gc.readme_block(files, 0.0, "docs/charts"))
     text = readme.read_text()
-    assert "old" not in text and "docs/charts/hero.svg" in text and text.startswith("a\n") and text.rstrip().endswith("b")
+    assert "old" not in text and "docs/charts/png/hero.png" in text and text.startswith("a\n") and text.rstrip().endswith("b")
 
 
 def test_scorecard_lists_every_model_with_traffic_lights(tmp_path):
@@ -119,4 +119,14 @@ def test_light_theme_differs_from_dark_and_is_well_formed(tmp_path):
     page = gc.page(dark, light)
     assert 'id="t"' in page and 'class="light"' in page
     block = gc.readme_block(dark, 0.0, "docs/charts")
-    assert "prefers-color-scheme: dark" in block and "docs/charts/light/hero.svg" in block
+    assert "prefers-color-scheme: dark" in block and "docs/charts/png/light/hero.png" in block
+
+
+def test_appendix_keeps_the_earlier_charts_after_the_main_ones(tmp_path):
+    assert gc.APPENDIX == ["score_vs_cost.svg", "effort_ablation.svg", "heatmap_scores.svg", "mutation_tasks.svg",
+                           "heatmap_pass_fail.svg", "consistency_across_trials.svg"]
+    assert not set(gc.APPENDIX) & set(gc.ORDER)
+    files = gc.build(make_root(tmp_path), "dark")
+    html = gc.page(files, files)
+    assert html.count('class="card"') == len(gc.ORDER) + len(gc.APPENDIX)
+    assert html.index("Appendix: earlier charts") < html.index("Score against cost")
