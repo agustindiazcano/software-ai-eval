@@ -100,6 +100,7 @@ Each dependency is pinned in `requirements*.txt` and checked with `scripts/check
 | matplotlib | 3.9.0 | PSF-2.0 | figure generation (comparative benchmark charts) |
 | Simple Icons (path data only) | 16.37.0 | CC0-1.0 | brand glyphs in the result charts (`scripts/chart_icons.py`); logos stay trademarks of their owners and only identify the evaluated models |
 | SVG Logos, gilbarbara/logos (OpenAI path data only) | master | CC0-1.0 | OpenAI glyph in the result charts (`scripts/chart_icons.py`) |
+| Zhipu GLM mark (drawn here) | none | own work | A simple gray letter Z drawn for this repository in `scripts/chart_icons.py` to identify GLM-5.3 Flash; it is not the vendor's official logo. |
 
 External tools (not distributed, not packaged):
 
