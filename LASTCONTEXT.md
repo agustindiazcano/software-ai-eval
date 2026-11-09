@@ -639,3 +639,5 @@ Publication validation: the checklist organizer-text match was removed by rewrit
 - Layout fixes: Pareto (callout moved, labels placed without collisions, figures computed from data), domain panel B, compute scaling (rewritten with three cards), failure funnel text, duplicate names in the taxonomy panel.
 - Presentation: slide 1 no longer overflows the 718px stage; slide 12 logo and byline no longer overlap the list.
 - Regenerate with `python scripts/generate_charts.py --readme README.md` and `python scripts/generate_presentation.py`.
+- Follow-up 2026-11-08: two older charts had been overwritten under the same file name (heatmap "Where each model passes and fails", reliability "Consistency across trials"). They are restored in the appendix as `heatmap_pass_fail.svg` and `consistency_across_trials.svg` (23 charts total). Lesson: compare chart titles, not only file names, when checking for lost charts.
+- Presentation: chart slides now use the whole stage (no header or footer, logo in the corner); title and meta slides shrink to fit if the content is taller than the stage (checked with forced oversized fonts).

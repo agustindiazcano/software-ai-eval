@@ -420,7 +420,7 @@ def chart_domains(root: Path, E: list[dict]) -> str:
 
 def chart_task_difficulty(root: Path, E: list[dict]) -> str:
     data = task_pass_rates(root)
-    left, top, rowh, barw = 380, 190, 21, 640
+    left, top, rowh, barw = 380, 170, 17, 700
     inner = []
     inner.append(f'<text x="{left - 16}" y="{top - 22}" text-anchor="end" fill="{gc.MUTED}" font-size="11.5">task</text>')
     for pct in (0, 25, 50, 75, 100):
@@ -430,9 +430,9 @@ def chart_task_difficulty(root: Path, E: list[dict]) -> str:
     for i, (d, t, f, p, n) in enumerate(data):
         y = top + i * rowh
         c = SUITE_COLORS.get(d, gc.MUTED)
-        inner.append(f'<text x="{left - 16}" y="{y + 14}" text-anchor="end" fill="{gc.INK}" font-size="12.5">{gc.esc(t.replace("_", " "))}</text>')
-        inner.append(f'<rect x="{left}" y="{y + 3}" width="{max(2.0, barw * f):.1f}" height="{rowh - 8}" rx="3.5" fill="{c}"/>')
-        inner.append(f'<text x="{left + max(2.0, barw * f) + 8:.1f}" y="{y + 14}" fill="{gc.INK}" font-size="12" font-weight="600">{sm.pct(f)}'
+        inner.append(f'<text x="{left - 16}" y="{y + 12}" text-anchor="end" fill="{gc.INK}" font-size="12">{gc.esc(t.replace("_", " "))}</text>')
+        inner.append(f'<rect x="{left}" y="{y + 2}" width="{max(2.0, barw * f):.1f}" height="{rowh - 5}" rx="3.5" fill="{c}"/>')
+        inner.append(f'<text x="{left + max(2.0, barw * f) + 8:.1f}" y="{y + 12}" fill="{gc.INK}" font-size="12" font-weight="600">{sm.pct(f)}'
                      f'<tspan fill="{gc.MUTED}" font-weight="400">  {p}/{n}</tspan></text>')
     lx = left + barw + 60
     for k, (d, c) in enumerate(SUITE_COLORS.items()):

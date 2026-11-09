@@ -718,6 +718,8 @@ APPENDIX = [
     "effort_ablation.svg",
     "heatmap_scores.svg",
     "mutation_tasks.svg",
+    "heatmap_pass_fail.svg",
+    "consistency_across_trials.svg",
 ]
 
 
@@ -765,7 +767,7 @@ def readme_block(files: dict[str, str], E_total: float, rel: str) -> str:
     ]
     more = (f"Light versions are in `{rel}/light/`.\n\n"
             f"- Interactive 5-minute presentation: [`{rel}/presentation.html`]({rel}/presentation.html)\n"
-            f"- All 21 charts on one page (17 main, 4 in the appendix) with dark and light mode: [`{rel}/index.html`]({rel}/index.html)\n"
+            f"- All 23 charts on one page (17 main, 6 in the appendix) with dark and light mode: [`{rel}/index.html`]({rel}/index.html)\n"
             f"- Synchronized narration script: [`docs/submission/PRESENTATION_SCRIPT.md`](docs/submission/PRESENTATION_SCRIPT.md)")
     return "\n".join(imgs) + "\n\n" + more
 

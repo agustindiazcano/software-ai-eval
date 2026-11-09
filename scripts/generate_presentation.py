@@ -368,7 +368,12 @@ pre.code{margin:0;background:#0B1020;color:#DDE5FF;border:1px solid var(--line);
 .flow{display:flex;gap:10px;margin:30px 0 24px}.step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 14px;font-size:16px;line-height:1.3;text-align:center;position:relative}.step i{display:block;font-style:normal;color:var(--accent);font-weight:700;font-size:20px;margin-bottom:8px}
 .title-slide h1{font-size:58px;margin:0}.title-slide .hero-spend{margin:2px 0 4px}.title-slide .big-usd{font-size:34px}.title-slide .kpi{padding:12px 18px}.title-slide .kpi b{font-size:34px}.title-slide .sub{margin:4px 0;font-size:18px}.title-slide .lockup{margin:0}.title-slide .lead{font-size:25px}.title-slide .kpis{margin:16px 0}.title-slide .suites{margin-top:16px}.title-slide .suite{padding:10px 20px}.title-slide .suite b{font-size:34px}.kpis{display:flex;gap:16px;margin:22px 0}.kpi{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}.kpi b{display:block;font-size:40px;font-weight:600;letter-spacing:-1px}.kpi span{font-size:15px;color:var(--muted);line-height:1.35}
 .chart{margin-top:8px}.chart svg{width:100%;height:auto;max-height:600px;display:block;border-radius:16px}.chart .light{display:none}html[data-theme=light] .chart .light{display:block}html[data-theme=light] .chart .dark{display:none}
-.slide.has-chart{padding:46px 48px 60px}.slide.has-chart .hdr{top:12px}
+.slide.has-chart{padding:8px 12px}.slide.has-chart .hdr{top:14px;left:auto;right:30px;width:auto}.slide.has-chart .hdr>span:last-child{display:none}
+.slide.has-chart>.chart{margin:0;height:704px;display:flex;align-items:center;justify-content:center}.slide.has-chart>.chart>div{align-items:center;justify-content:center;width:100%;height:100%}
+.slide.has-chart>.chart>.dark{display:flex}.slide.has-chart>.chart>.light{display:none}
+html[data-theme=light] .slide.has-chart>.chart>.dark{display:none}html[data-theme=light] .slide.has-chart>.chart>.light{display:flex}
+.slide.has-chart>.chart svg{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:18px}
+.slide.has-chart .two{grid-template-columns:1.55fr 1fr}.slide.has-chart .two .chart svg{max-height:none;width:100%}
 .hero-spend{margin:12px 0 10px;display:flex;align-items:baseline;gap:12px}.big-usd{font-size:48px;font-weight:700;color:var(--accent);letter-spacing:-1.5px}.hero-spend span{font-size:18px;color:var(--muted)}
 .grid-2x2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}.meta-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.meta-card h3{margin:0 0 6px;font-size:17px;color:var(--accent)}.meta-card p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
 .meta-banner{background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:14px 18px;margin-top:12px}.meta-banner b{color:var(--ink);font-size:14.5px;display:block;margin-bottom:4px}.meta-banner span{color:var(--muted);font-size:13.5px;line-height:1.35}
@@ -386,7 +391,7 @@ const slides=[...document.querySelectorAll('.slide')];const durs=slides.map(s=>+
 const starts=durs.map((_,i)=>durs.slice(0,i).reduce((a,b)=>a+b,0));let t=0,playing=false,idx=0,last=0;
 const $=id=>document.getElementById(id);const stage=$('stage');const prog=$('prog');
 slides.forEach((s,i)=>{const seg=document.createElement('i');seg.style.flex=durs[i];seg.title=s.dataset.title;seg.innerHTML='<b></b>';seg.onclick=()=>seek(starts[i]+0.01);prog.appendChild(seg)});
-function fit(){const vw=innerWidth,vh=innerHeight-56;const k=Math.min(vw/1280,vh/720)*0.98;stage.style.transform='scale('+k+')'}addEventListener('resize',fit);fit();
+function autofit(){document.querySelectorAll('.title-slide,.meta-slide').forEach(el=>{el.style.zoom=1;const avail=el.parentElement.clientHeight-64-64;const h=el.scrollHeight;if(h>avail)el.style.zoom=avail/h})}function fit(){const vw=innerWidth,vh=innerHeight-56;const k=Math.min(vw/1280,vh/720)*0.995;stage.style.transform='scale('+k+')';autofit()}addEventListener('resize',fit);fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 function idxAt(x){for(let i=0;i<slides.length;i++){if(x<starts[i]+durs[i])return i}return slides.length-1}
 function fmt(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function render(){const i=idxAt(t);if(i!==idx||!slides[i].classList.contains('active')){slides.forEach((s,j)=>s.classList.toggle('active',j===i));idx=i;$('ntext').textContent=slides[i].dataset.notes}

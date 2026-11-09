@@ -123,7 +123,8 @@ def test_light_theme_differs_from_dark_and_is_well_formed(tmp_path):
 
 
 def test_appendix_keeps_the_earlier_charts_after_the_main_ones(tmp_path):
-    assert gc.APPENDIX == ["score_vs_cost.svg", "effort_ablation.svg", "heatmap_scores.svg", "mutation_tasks.svg"]
+    assert gc.APPENDIX == ["score_vs_cost.svg", "effort_ablation.svg", "heatmap_scores.svg", "mutation_tasks.svg",
+                           "heatmap_pass_fail.svg", "consistency_across_trials.svg"]
     assert not set(gc.APPENDIX) & set(gc.ORDER)
     files = gc.build(make_root(tmp_path), "dark")
     html = gc.page(files, files)
