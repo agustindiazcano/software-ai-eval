@@ -169,8 +169,14 @@ class VertexGeminiProvider(Provider):
 
     def make_client(self):  # pragma: no cover
         from google import genai
+        from google.genai import types
 
-        return genai.Client(vertexai=True, project=self.resolved_project(), location=self.resolved_region())
+        return genai.Client(
+            vertexai=True,
+            project=self.resolved_project(),
+            location=self.resolved_region(),
+            http_options=types.HttpOptions(timeout=int(LONG_CALL_TIMEOUT_S * 1000)),
+        )
 
     def build_payload(self, prompt: str, probe_sampling: bool = False) -> dict:
         config = {"max_output_tokens": self.spec.max_tokens}
