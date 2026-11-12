@@ -50,3 +50,23 @@ def test_transcript_links_exist_and_no_local_paths():
     for link in re.findall(r"\]\((transcripts/[^)]+)\)", text):
         assert (ROOT / link).is_file(), link
     assert not re.search(r"[A-Za-z]:[\\]Users", text)
+
+
+def test_cost_table_adds_all_in_spend_with_failed_probe_and_superseded_runs(tmp_path):
+    import json
+
+    def row(run, trial, cost, status="ok"):
+        return {"run_id": run, "model": "m1", "model_id": "x", "domain": "d", "task": "t", "trial": trial, "status": status,
+                "passed": status == "ok", "reason": "ok", "cost_usd": cost, "wall_s": 1.0, "final": True, "fake": False,
+                "date": "2026-11-08T00:00:00+00:00", "settings": {}, "transcript": "m1/d/t/trial_1.txt"}
+
+    res = tmp_path / "results"
+    (res / "superseded").mkdir(parents=True)
+    (res / "a.jsonl").write_text(json.dumps(row("a", 1, 1.0)) + "\n" + json.dumps(row("a", 2, 0.5, "infra_error")) + "\n")
+    (res / "b.jsonl").write_text(json.dumps(row("b", 1, 2.0)) + "\n")
+    (res / "probe_p.jsonl").write_text(json.dumps(row("p", 1, 0.25)) + "\n")
+    (res / "superseded" / "s.jsonl").write_text(json.dumps(row("s", 1, 4.0)) + "\n")
+    table = ov.render_cost(tmp_path, ov.sm.load_rows(res))
+    assert "All-in spend (USD)" in table
+    assert "7.7500" in table  # 1.0 + 0.5 failed + 2.0 rerun + 0.25 probe + 4.0 superseded
+    assert "2.0000" in table  # the valid latest run still shows its own cost
