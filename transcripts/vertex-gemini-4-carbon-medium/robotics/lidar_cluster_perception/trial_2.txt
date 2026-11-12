@@ -86,11 +86,11 @@ import math
 import numpy as np
 
 
-def _to_finite_float(val: object) -> float | None:
-    if isinstance(val, bool) or val is None:
+def _to_finite_float(value: object) -> float | None:
+    if isinstance(value, bool):
         return None
     try:
-        f = float(val)
+        f = float(value)  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return None
     return f if math.isfinite(f) else None
@@ -106,108 +106,93 @@ def analyze_scan(
     use_map: bool,
     params: dict,
 ) -> dict:
+    invalid_result: dict = {"status": "scan_invalid", "clusters": []}
+
     # 1. Scan Validity and Dropout Budget
     if not isinstance(ranges, list) or len(ranges) == 0:
-        return {"status": "scan_invalid", "clusters": []}
+        return invalid_result
 
     a_min = _to_finite_float(angle_min)
     a_inc = _to_finite_float(angle_increment)
     m_rng = _to_finite_float(max_range)
-    if (
-        a_min is None
-        or a_inc is None
-        or m_rng is None
-        or a_inc <= 0.0
-        or m_rng <= 0.0
-    ):
-        return {"status": "scan_invalid", "clusters": []}
+    if a_min is None or a_inc is None or m_rng is None or a_inc <= 0.0 or m_rng <= 0.0:
+        return invalid_result
 
     n = len(ranges)
-    raw = np.empty(n, dtype=np.float64)
+    orig_ranges = np.empty(n, dtype=np.float64)
     dropped = np.zeros(n, dtype=bool)
     num_dropped = 0
 
-    for i, val in enumerate(ranges):
-        f = _to_finite_float(val)
-        if f is None or f < 0.0:
+    for i, raw in enumerate(ranges):
+        val = _to_finite_float(raw)
+        if val is None or val < 0.0:
             dropped[i] = True
-            raw[i] = np.nan
+            orig_ranges[i] = np.nan
             num_dropped += 1
         else:
-            raw[i] = f
+            orig_ranges[i] = val
 
     max_nan_fraction = float(params["max_nan_fraction"])
     if (num_dropped / n) > max_nan_fraction:
-        return {"status": "scan_invalid", "clusters": []}
+        return invalid_result
 
     # 2. Conservative Non-Wrapping Dropout Repair
-    nan_window = int(params["nan_window"])
-    repaired = raw.copy()
-
+    repaired = orig_ranges.copy()
     if num_dropped > 0:
-        if nan_window <= 0:
-            repaired[dropped] = 0.0
-        else:
-            prev_valid = np.full(n, -1, dtype=np.int64)
-            last = -1
-            for i in range(n):
-                if not dropped[i]:
-                    last = i
-                prev_valid[i] = last
+        nan_window = int(params["nan_window"])
+        prev_valid = np.full(n, -1, dtype=np.int64)
+        last = -1
+        for i in range(n):
+            if not dropped[i]:
+                last = i
+            prev_valid[i] = last
 
-            next_valid = np.full(n, n, dtype=np.int64)
-            nxt = n
-            for i in range(n - 1, -1, -1):
-                if not dropped[i]:
-                    nxt = i
-                next_valid[i] = nxt
+        next_valid = np.full(n, -1, dtype=np.int64)
+        nxt = -1
+        for i in range(n - 1, -1, -1):
+            if not dropped[i]:
+                nxt = i
+            next_valid[i] = nxt
 
-            drop_indices = np.flatnonzero(dropped)
-            for idx in drop_indices:
-                li = prev_valid[idx]
-                ri = next_valid[idx]
-                has_left = (li >= 0) and ((idx - li) <= nan_window)
-                has_right = (ri < n) and ((ri - idx) <= nan_window)
-                if has_left and has_right:
-                    repaired[idx] = min(raw[li], raw[ri])
-                elif has_left:
-                    repaired[idx] = raw[li]
-                elif has_right:
-                    repaired[idx] = raw[ri]
-                else:
-                    repaired[idx] = 0.0
+        for i in np.flatnonzero(dropped):
+            li = prev_valid[i]
+            ri = next_valid[i]
+            has_left = li != -1 and (i - li) <= nan_window
+            has_right = ri != -1 and (ri - i) <= nan_window
+            if has_left and has_right:
+                repaired[i] = min(orig_ranges[li], orig_ranges[ri])
+            elif has_left:
+                repaired[i] = orig_ranges[li]
+            elif has_right:
+                repaired[i] = orig_ranges[ri]
+            else:
+                repaired[i] = 0.0
 
     # 3. Robot-Frame Projection, Valid Returns, and Range-Adaptive Linking
     indices_arr = np.arange(n, dtype=np.float64)
-    angles = a_min + indices_arr * a_inc
-    x_robot = repaired * np.cos(angles)
-    y_robot = repaired * np.sin(angles)
+    bearings = a_min + indices_arr * a_inc
+    x_robot = repaired * np.cos(bearings)
+    y_robot = repaired * np.sin(bearings)
+    robot_pts = np.column_stack((x_robot, y_robot))
 
     valid_return = repaired < (m_rng - 1e-6)
 
-    next_idx = np.roll(np.arange(n), -1)
-    both_valid = valid_return & valid_return[next_idx]
-
-    dx = x_robot - x_robot[next_idx]
-    dy = y_robot - y_robot[next_idx]
-    adj_dist = np.hypot(dx, dy)
-
     gap_base = float(params["gap_base"])
     gap_per_meter = float(params["gap_per_meter"])
-    max_gap = gap_base + gap_per_meter * np.minimum(repaired, repaired[next_idx])
 
-    linked = both_valid & (adj_dist <= max_gap)
+    next_idx = np.roll(np.arange(n), -1)
+    both_valid = valid_return & valid_return[next_idx]
+    dx = x_robot - x_robot[next_idx]
+    dy = y_robot - y_robot[next_idx]
+    dist_adj = np.hypot(dx, dy)
+    thresh = gap_base + gap_per_meter * np.minimum(repaired, repaired[next_idx])
+    linked = both_valid & (dist_adj <= thresh)
 
     # 4. Sequential Run Grouping and Circular Seam Merge
     runs: list[list[int]] = []
     current_run: list[int] = []
-
     for i in range(n):
-        if not valid_return[i]:
-            if current_run:
-                runs.append(current_run)
-                current_run = []
-        else:
+        if valid_return[i]:
             if not current_run:
                 current_run = [i]
             elif linked[i - 1]:
@@ -215,7 +200,10 @@ def analyze_scan(
             else:
                 runs.append(current_run)
                 current_run = [i]
-
+        else:
+            if current_run:
+                runs.append(current_run)
+                current_run = []
     if current_run:
         runs.append(current_run)
 
@@ -227,77 +215,80 @@ def analyze_scan(
         and runs[-1][-1] == n - 1
         and bool(linked[n - 1])
     ):
-        runs = [runs[-1] + runs[0]] + runs[1:-1]
+        merged = runs[-1] + runs[0]
+        runs = [merged] + runs[1:-1]
 
-    # Precompute pose transform and map segment geometry
+    # Precompute world transformation and map segment arrays
     px, py, theta = float(pose[0]), float(pose[1]), float(pose[2])
     cos_t = math.cos(theta)
     sin_t = math.sin(theta)
+    x_world = px + cos_t * x_robot - sin_t * y_robot
+    y_world = py + sin_t * x_robot + cos_t * y_robot
+    world_pts_all = np.column_stack((x_world, y_world))
 
     human_max_extent = float(params["human_max_extent"])
     map_margin = float(params["map_margin"])
+    map_active = bool(use_map) and len(map_segments) > 0
 
-    active_map = bool(use_map) and len(map_segments) > 0
-    if active_map:
+    if map_active:
         segs = np.asarray(map_segments, dtype=np.float64)
         seg_a = segs[:, :2]
         seg_ab = segs[:, 2:4] - seg_a
         seg_len_sq = np.sum(seg_ab * seg_ab, axis=1)
-        non_degen = seg_len_sq > 0.0
+        seg_nonzero = seg_len_sq > 0.0
+        safe_len_sq = np.where(seg_nonzero, seg_len_sq, 1.0)
 
-    # 5. Cluster Extent, Map Suppression, and Classification
+    # 5. Cluster Extent with Stride Decimation, Map Suppression, and Classification
     clusters: list[dict] = []
     for run in runs:
         k = len(run)
-        idx_np = np.asarray(run, dtype=np.int64)
-        xr = x_robot[idx_np]
-        yr = y_robot[idx_np]
-
+        c_robot = robot_pts[run]
         if k < 2:
             extent = 0.0
         else:
             if k > 400:
                 stride = (k + 399) // 400
-                xs = xr[::stride]
-                ys = yr[::stride]
+                pts_sub = c_robot[::stride]
             else:
-                xs = xr
-                ys = yr
-            pdx = xs[:, None] - xs[None, :]
-            pdy = ys[:, None] - ys[None, :]
-            extent = float(np.max(np.hypot(pdx, pdy)))
+                pts_sub = c_robot
+            diff = pts_sub[:, None, :] - pts_sub[None, :, :]
+            max_dist_sq = float(np.max(np.sum(diff * diff, axis=-1)))
+            extent = math.sqrt(max_dist_sq)
 
         human_candidate = bool(extent <= human_max_extent)
+        c_world = world_pts_all[run]
 
-        xw = px + cos_t * xr - sin_t * yr
-        yw = py + sin_t * xr + cos_t * yr
-        world_pts = np.column_stack((xw, yw))
-
-        if not active_map:
+        if not map_active:
+            on_map = False
+        elif map_margin < 0.0:
             on_map = False
         else:
-            ap = world_pts[:, None, :] - seg_a[None, :, :]
-            dot = np.sum(ap * seg_ab[None, :, :], axis=2)
-            t = np.zeros((k, len(segs)), dtype=np.float64)
-            if np.any(non_degen):
-                t[:, non_degen] = np.clip(
-                    dot[:, non_degen] / seg_len_sq[None, non_degen], 0.0, 1.0
-                )
-            diff = ap - t[:, :, None] * seg_ab[None, :, :]
-            dists = np.hypot(diff[:, :, 0], diff[:, :, 1])
-            min_dists = np.min(dists, axis=1)
-            on_map = bool(np.all(min_dists <= map_margin))
+            on_map = True
+            margin_sq = map_margin * map_margin
+            # Process in chunks to bound temporary memory for large clusters/maps
+            chunk_size = 256
+            for start in range(0, k, chunk_size):
+                p_chunk = c_world[start : start + chunk_size]
+                ap = p_chunk[:, None, :] - seg_a[None, :, :]
+                proj = np.sum(ap * seg_ab[None, :, :], axis=2) / safe_len_sq[None, :]
+                t = np.where(seg_nonzero[None, :], np.clip(proj, 0.0, 1.0), 0.0)
+                closest = seg_a[None, :, :] + t[:, :, None] * seg_ab[None, :, :]
+                delta = p_chunk[:, None, :] - closest
+                min_dist_sq = np.min(np.sum(delta * delta, axis=2), axis=1)
+                # Use exact sqrt comparison for boundary precision
+                if not bool(np.all(np.sqrt(min_dist_sq) <= map_margin)):
+                    on_map = False
+                    break
 
         tracked_as_human = bool(human_candidate and not on_map)
-
         clusters.append(
             {
-                "indices": [int(i) for i in run],
-                "extent": extent,
+                "indices": [int(idx) for idx in run],
+                "extent": float(extent),
                 "human_candidate": human_candidate,
                 "on_map": on_map,
                 "tracked_as_human": tracked_as_human,
-                "world_points": world_pts.tolist(),
+                "world_points": c_world.tolist(),
             }
         )
 

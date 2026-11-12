@@ -112,28 +112,28 @@ The function must return a dictionary:
 ```python
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
-from decimal import Decimal, ROUND_HALF_UP
 import json
 import os
-from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 
-def _round_percent(covered: int, total: int) -> float:
-    """Compute coverage percentage rounded to 2 decimal places (half-up)."""
-    if total == 0:
+def _round_percent(covered_lines: int, total_statements: int) -> float:
+    """Compute coverage percentage using commercial half-up rounding to 2 decimals."""
+    if total_statements == 0:
         return 100.0
-    pct = (Decimal(covered) * Decimal(100)) / Decimal(total)
-    return float(pct.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    raw_pct = (Decimal(covered_lines) * Decimal(100)) / Decimal(total_statements)
+    return float(raw_pct.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
-def _zero_target_result(status: str) -> dict[str, Any]:
-    """Build a target result entry for runs without valid coverage data."""
+def _zero_metrics_result(status: str) -> dict[str, Any]:
     return {
         "status": status,
         "covered_lines": 0,
@@ -144,7 +144,6 @@ def _zero_target_result(status: str) -> dict[str, Any]:
 
 
 def _infer_cov_target(repo_path: Path, target: str) -> str:
-    """Infer the --cov module/package argument for a given test target."""
     normalized = target.replace("\\", "/")
     stem = Path(normalized).stem
     module_name = stem.removeprefix("test_")
@@ -157,125 +156,115 @@ def _infer_cov_target(repo_path: Path, target: str) -> str:
     return "."
 
 
+def _has_path_traversal(repo_path: Path, target: Any) -> bool:
+    if not isinstance(target, str) or not target:
+        return True
+    if target.startswith(("/", "\\")) or PureWindowsPath(target).drive:
+        return True
+    parts = re.split(r"[/\\]", target)
+    if ".." in parts:
+        return True
+    try:
+        resolved_target = (repo_path / target).resolve()
+    except OSError:
+        return True
+    return not resolved_target.is_relative_to(repo_path)
+
+
 def _execute_single_target(
     repo_path: Path,
     target: str,
-    worker_dir: Path,
-    timeout: float,
+    timeout_per_target: float,
 ) -> dict[str, Any]:
-    """Run pytest with isolated coverage artifacts for a single target."""
-    worker_dir.mkdir(parents=True, exist_ok=True)
-    cov_data_path = worker_dir / ".coverage"
-    json_report_path = worker_dir / "coverage.json"
     cov_target = _infer_cov_target(repo_path, target)
 
-    env = os.environ.copy()
-    env["COVERAGE_FILE"] = str(cov_data_path)
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    with tempfile.TemporaryDirectory(prefix="parallel_cov_") as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        cov_data_file = tmp_path / ".coverage"
+        json_report_file = tmp_path / "coverage.json"
 
-    repo_str = str(repo_path)
-    existing_pythonpath = env.get("PYTHONPATH", "")
-    env["PYTHONPATH"] = (
-        f"{repo_str}{os.pathsep}{existing_pythonpath}"
-        if existing_pythonpath
-        else repo_str
-    )
+        env = os.environ.copy()
+        env["COVERAGE_FILE"] = str(cov_data_file)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        existing_pythonpath = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            f"{repo_path}{os.pathsep}{existing_pythonpath}"
+            if existing_pythonpath
+            else str(repo_path)
+        )
 
-    cmd = [
-        sys.executable,
-        "-B",
-        "-m",
-        "pytest",
-        target,
-        "-p",
-        "no:cacheprovider",
-        f"--cov={cov_target}",
-        f"--cov-report=json:{json_report_path}",
-    ]
+        cmd = [
+            sys.executable,
+            "-B",
+            "-m",
+            "pytest",
+            target,
+            f"--cov={cov_target}",
+            f"--cov-report=json:{json_report_file}",
+            "-p",
+            "no:cacheprovider",
+        ]
 
-    is_posix = os.name != "nt"
-    proc = subprocess.Popen(
-        cmd,
-        cwd=repo_str,
-        env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=is_posix,
-    )
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(repo_path),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
 
-    try:
-        returncode = proc.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        if is_posix:
+        try:
+            returncode = proc.wait(timeout=timeout_per_target)
+        except subprocess.TimeoutExpired:
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
+                if hasattr(os, "killpg"):
+                    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                else:
+                    proc.kill()
             except ProcessLookupError:
                 pass
-        else:
-            proc.kill()
-        proc.wait()
-        return _zero_target_result("TIMEOUT")
+            proc.wait()
+            return _zero_metrics_result("TIMEOUT")
 
-    if returncode == 2:
-        return _zero_target_result("COLLECTION_ERROR")
-    if returncode == 5:
-        return _zero_target_result("NO_TESTS_COLLECTED")
-    if returncode not in (0, 1):
-        return _zero_target_result("MISSING_COVERAGE_DATA")
+        if returncode == 2:
+            return _zero_metrics_result("COLLECTION_ERROR")
+        if returncode == 5:
+            return _zero_metrics_result("NO_TESTS_COLLECTED")
+        if returncode not in (0, 1):
+            return _zero_metrics_result("MISSING_COVERAGE_DATA")
 
-    try:
-        if not json_report_path.is_file() or json_report_path.stat().st_size == 0:
-            return _zero_target_result("MISSING_COVERAGE_DATA")
+        try:
+            if not json_report_file.is_file() or json_report_file.stat().st_size == 0:
+                return _zero_metrics_result("MISSING_COVERAGE_DATA")
 
-        raw = json_report_path.read_text(encoding="utf-8")
-        report = json.loads(raw)
-        if not isinstance(report, dict) or not isinstance(report.get("totals"), dict):
-            return _zero_target_result("MISSING_COVERAGE_DATA")
+            report_data = json.loads(json_report_file.read_text(encoding="utf-8"))
+            if not isinstance(report_data, dict):
+                return _zero_metrics_result("MISSING_COVERAGE_DATA")
 
-        totals = report["totals"]
-        covered_lines = totals["covered_lines"]
-        missing_lines = totals["missing_lines"]
-        if (
-            not isinstance(covered_lines, int)
-            or isinstance(covered_lines, bool)
-            or not isinstance(missing_lines, int)
-            or isinstance(missing_lines, bool)
-        ):
-            return _zero_target_result("MISSING_COVERAGE_DATA")
+            totals = report_data.get("totals")
+            if not isinstance(totals, dict):
+                return _zero_metrics_result("MISSING_COVERAGE_DATA")
 
-        num_statements = totals.get("num_statements")
-        if isinstance(num_statements, int) and not isinstance(num_statements, bool):
-            total_statements = num_statements
-        else:
-            total_statements = covered_lines + missing_lines
-    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
-        return _zero_target_result("MISSING_COVERAGE_DATA")
+            if "covered_lines" not in totals or "missing_lines" not in totals:
+                return _zero_metrics_result("MISSING_COVERAGE_DATA")
 
-    status = "PASSED" if returncode == 0 else "FAILED"
-    return {
-        "status": status,
-        "covered_lines": covered_lines,
-        "missing_lines": missing_lines,
-        "total_statements": total_statements,
-        "percent_covered": _round_percent(covered_lines, total_statements),
-    }
+            covered_lines = int(totals["covered_lines"])
+            missing_lines = int(totals["missing_lines"])
+            total_statements = int(
+                totals.get("num_statements", covered_lines + missing_lines)
+            )
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            return _zero_metrics_result("MISSING_COVERAGE_DATA")
 
-
-def _has_path_traversal(resolved_repo: Path, target: Any) -> bool:
-    """Return True if target is invalid, absolute, contains '..', or escapes repo_dir."""
-    if not isinstance(target, str):
-        return True
-    if target.startswith(("/", "\\")) or os.path.isabs(target):
-        return True
-    if ".." in target.replace("\\", "/").split("/") or ".." in target:
-        return True
-    try:
-        resolved_target = (resolved_repo / target).resolve()
-        if not resolved_target.is_relative_to(resolved_repo):
-            return True
-    except (OSError, ValueError):
-        return True
-    return False
+        status = "PASSED" if returncode == 0 else "FAILED"
+        return {
+            "status": status,
+            "covered_lines": covered_lines,
+            "missing_lines": missing_lines,
+            "total_statements": total_statements,
+            "percent_covered": _round_percent(covered_lines, total_statements),
+        }
 
 
 def run_parallel_coverage(
@@ -284,46 +273,46 @@ def run_parallel_coverage(
     max_workers: int = 4,
     timeout_per_target: float = 30.0,
 ) -> dict[str, Any]:
-    """Execute pytest targets concurrently with isolated coverage collection."""
-    # 1. repo_dir validation
+    """Execute pytest targets concurrently with isolated coverage data collection."""
+    # 1. Validate repo_dir
     if not isinstance(repo_dir, str) or not repo_dir:
         return {"status": "ERROR", "error": "invalid_repo_dir"}
 
-    repo_path = Path(repo_dir)
     try:
+        repo_path = Path(repo_dir)
         if not repo_path.exists() or not repo_path.is_dir():
             return {"status": "ERROR", "error": "invalid_repo_dir"}
         resolved_repo = repo_path.resolve()
     except OSError:
         return {"status": "ERROR", "error": "invalid_repo_dir"}
 
-    # 2. Path traversal validation
+    if not isinstance(targets, list):
+        return {"status": "ERROR", "error": "empty_targets"}
+
+    # 2. Validate path traversal across all targets
     for target in targets:
         if _has_path_traversal(resolved_repo, target):
             return {"status": "ERROR", "error": "path_traversal_detected"}
 
-    # 3. Empty targets validation
-    if not targets:
+    # 3. Validate non-empty targets
+    if len(targets) == 0:
         return {"status": "ERROR", "error": "empty_targets"}
 
-    worker_count = max(1, min(max_workers, len(targets)))
-    target_results: dict[str, dict[str, Any]] = {}
+    # Deduplicate execution while preserving original target order
+    unique_targets = list(dict.fromkeys(targets))
+    worker_count = min(max(1, max_workers), len(unique_targets))
 
-    with tempfile.TemporaryDirectory(prefix="parallel_cov_") as tmp_root:
-        tmp_root_path = Path(tmp_root)
-        with ThreadPoolExecutor(max_workers=worker_count) as executor:
-            futures = [
-                executor.submit(
-                    _execute_single_target,
-                    resolved_repo,
-                    target,
-                    tmp_root_path / f"worker_{idx}",
-                    timeout_per_target,
-                )
-                for idx, target in enumerate(targets)
-            ]
-            for target, future in zip(targets, futures, strict=True):
-                target_results[target] = future.result()
+    with ThreadPoolExecutor(max_workers=worker_count) as executor:
+        futures = {
+            target: executor.submit(
+                _execute_single_target,
+                resolved_repo,
+                target,
+                timeout_per_target,
+            )
+            for target in unique_targets
+        }
+        target_results = {target: futures[target].result() for target in unique_targets}
 
     total_targets = len(target_results)
     passed_targets = sum(
@@ -331,22 +320,22 @@ def run_parallel_coverage(
     )
     failed_targets = total_targets - passed_targets
 
-    valid_coverage_results = [
-        res
-        for res in target_results.values()
-        if res["status"] in ("PASSED", "FAILED")
-    ]
-    combined_covered = sum(res["covered_lines"] for res in valid_coverage_results)
-    combined_missing = sum(res["missing_lines"] for res in valid_coverage_results)
-    combined_total = sum(res["total_statements"] for res in valid_coverage_results)
-    combined_percent = _round_percent(combined_covered, combined_total)
-
     if passed_targets == total_targets:
         global_status = "SUCCESS"
     elif passed_targets > 0:
         global_status = "PARTIAL_FAILURE"
     else:
         global_status = "FAILED"
+
+    valid_cov_results = [
+        res
+        for res in target_results.values()
+        if res["status"] in ("PASSED", "FAILED")
+    ]
+    combined_covered = sum(res["covered_lines"] for res in valid_cov_results)
+    combined_missing = sum(res["missing_lines"] for res in valid_cov_results)
+    combined_statements = sum(res["total_statements"] for res in valid_cov_results)
+    combined_percent = _round_percent(combined_covered, combined_statements)
 
     return {
         "status": global_status,
@@ -357,7 +346,7 @@ def run_parallel_coverage(
             "failed_targets": failed_targets,
             "combined_covered_lines": combined_covered,
             "combined_missing_lines": combined_missing,
-            "combined_total_statements": combined_total,
+            "combined_total_statements": combined_statements,
             "combined_percent_covered": combined_percent,
         },
     }

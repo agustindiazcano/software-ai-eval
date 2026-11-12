@@ -49,6 +49,7 @@ NAMES = {
     "anthropic-claude-haiku-5-5": ("Claude Haiku 5.5", "Anthropic"),
     "vertex-gemini-3-8-flash": ("Gemini 3.8 Flash", "Google Gemini"),
     "vertex-gemini-4-argon": ("Gemini 4 Argon", "Google Gemini"),
+    "vertex-gemini-4-carbon": ("Gemini 4 Carbon", "Google Gemini"),
     "openai-gpt-6-1-sol": ("GPT-6.1 Sol", "OpenAI"),
     "meta-muse-muse-spark-1-3": ("Muse Spark 1.3", "Meta Muse"),
     "meta-muse-muse-wonder-1-0": ("Muse Wonder 1.0", "Meta Muse"),
@@ -247,6 +248,8 @@ def label_block(cx: float, y: float, e: dict, colw: float, extra: list[str]) -> 
 def bars(entries: list[dict], values: list[float], top_labels: list[str], extras: list[list[str]],
          title: str, subtitle: str, ymax: float | None = None, ticks: list[tuple[float, str]] | None = None,
          stacks: list[list[tuple[float, str]]] | None = None, stack_legend: list[tuple[str, str]] | None = None) -> str:
+    if ORIENT == "h":
+        return hbars(entries, values, top_labels, extras, title, subtitle, ymax, ticks, stacks, stack_legend)
     left, right, top, plot_h = 90, 48, 176, 330
     n = len(entries)
     colw = (W - left - right) / n
@@ -285,6 +288,56 @@ def bars(entries: list[dict], values: list[float], top_labels: list[str], extras
     extra_h = max(0, int(longest * 7.4 * 0.643) - 95)
     height = top + plot_h + 18 + 235 + extra_h
     return frame("".join(inner), height, title, subtitle)
+
+
+ORIENT = "v"  # "h" makes bars() draw the horizontal ranking layout (one row per model)
+
+
+def hbars(entries: list[dict], values: list[float], top_labels: list[str], extras: list[list[str]],
+          title: str, subtitle: str, ymax: float | None = None, ticks: list[tuple[float, str]] | None = None,
+          stacks: list[list[tuple[float, str]]] | None = None, stack_legend: list[tuple[str, str]] | None = None) -> str:
+    """Horizontal ranking: rank, logo, model name and effort on the left, bar, value and details on the right."""
+    n = len(entries)
+    rowh, top, left, right = 46, 176, 430, 330
+    plot_w = W - left - right
+    vmax = ymax or max(values) * 1.12 or 1
+    bottom = top + n * rowh
+    inner = []
+    if AXIS.get(title):
+        inner.append(f'<text x="{left}" y="{top - 24}" fill="{MUTED}" font-size="11.5">{esc(AXIS[title])}</text>')
+    for val, lab in (ticks or []):
+        x = left + plot_w * val / vmax
+        inner.append(f'<line x1="{x:.1f}" y1="{top - 8}" x2="{x:.1f}" y2="{bottom}" stroke="{GRID}"/>'
+                     f'<text x="{x:.1f}" y="{bottom + 20}" text-anchor="middle" fill="{MUTED}" font-size="12">{esc(lab)}</text>')
+    inner.append(f'<line x1="{left}" y1="{top - 8}" x2="{left}" y2="{bottom}" stroke="{MUTED}"/>')
+    for rank, i in enumerate(reversed(range(n))):
+        e = entries[i]
+        cy = top + rank * rowh + rowh / 2
+        c = FAMILIES[e["family"]][0]
+        inner.append(f'<circle cx="64" cy="{cy:.1f}" r="12" fill="none" stroke="{GRID}"/>'
+                     f'<text x="64" y="{cy + 4:.1f}" text-anchor="middle" fill="{MUTED}" font-size="11.5">{rank + 1}</text>')
+        inner.append(badge(112, cy, e["family"], 13))
+        inner.append(f'<text x="140" y="{cy - 1:.1f}" fill="{INK}" font-size="15" font-weight="600">{esc(e["name"])}</text>'
+                     f'<text x="140" y="{cy + 15:.1f}" fill="{MUTED}" font-size="11.5">{esc(e["sub"])}</text>')
+        if stacks:
+            x = left
+            for k, (sv, _lab) in enumerate(stacks[i]):
+                w = max(0.0, plot_w * sv / vmax)
+                inner.append(f'<rect x="{x:.1f}" y="{cy - 13:.1f}" width="{w:.1f}" height="26" fill="{c}" opacity="{["1.0", "0.55"][k % 2]}"/>')
+                x += w
+            end = x
+        else:
+            end = left + max(2.0, plot_w * values[i] / vmax)
+            inner.append(f'<path d="M{left} {cy - 13:.1f}H{end - 6:.1f}Q{end:.1f} {cy - 13:.1f} {end:.1f} {cy - 7:.1f}V{cy + 7:.1f}Q{end:.1f} {cy + 13:.1f} {end - 6:.1f} {cy + 13:.1f}H{left}Z" fill="{c}"/>')
+        inner.append(f'<text x="{end + 10:.1f}" y="{cy + 5:.1f}" fill="{INK}" font-size="15" font-weight="700">{esc(top_labels[i])}</text>')
+        inner.append(f'<text x="{W - 48}" y="{cy + 5:.1f}" text-anchor="end" fill="{MUTED}" font-size="12.5">{esc("  ·  ".join(extras[i]))}</text>')
+    if stack_legend:
+        lx = left
+        for lab, op in stack_legend:
+            inner.append(f'<rect x="{lx}" y="140" width="12" height="12" rx="3" fill="{MUTED}" opacity="{op}"/>'
+                         f'<text x="{lx + 18}" y="151" fill="{MUTED}" font-size="12.5">{esc(lab)}</text>')
+            lx += 24 + 7.5 * len(lab)
+    return frame("".join(inner), bottom + 84, title, subtitle.replace("Under each bar", "Right of each bar"))
 
 
 # ------------------------------------------------------------------ charts
@@ -676,6 +729,19 @@ def chart_hero(E, ntasks: int):
     return svg
 
 
+HORIZONTAL = {"leaderboard.svg": chart_leaderboard, "cost.svg": chart_cost, "cost_per_trial.svg": chart_cost_per_trial,
+              "tokens.svg": chart_tokens, "time.svg": chart_time}
+
+
+def build_horizontal(E: list[dict]) -> dict[str, str]:
+    global ORIENT
+    ORIENT = "h"
+    try:
+        return {name.replace(".svg", "_h.svg"): fn(E) for name, fn in HORIZONTAL.items()}
+    finally:
+        ORIENT = "v"
+
+
 def build(root: Path, theme: str = "dark") -> dict[str, str]:
     set_theme(theme)
     E = load(root)
@@ -693,6 +759,7 @@ def build(root: Path, theme: str = "dark") -> dict[str, str]:
         "tokens.svg": chart_tokens(E),
         "time.svg": chart_time(E),
         "heatmap.svg": chart_heatmap(root, E),
+        **build_horizontal(E),
         **__import__("scripts.chart_extra", fromlist=["build_extra"]).build_extra(root, E, theme),
         **__import__("scripts.chart_legacy", fromlist=["build_legacy"]).build_legacy(root, E, theme),
     }
@@ -730,7 +797,12 @@ APPENDIX = [
 def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
     light = light or files
     def card(n: str) -> str:
-        return f'<section class="card"><div class="dark">{files[n]}</div><div class="light">{light[n]}</div></section>'
+        hn = n.replace(".svg", "_h.svg")
+        if hn not in files:
+            return f'<section class="card"><div class="dark">{files[n]}</div><div class="light">{light[n]}</div></section>'
+        return (f'<section class="card"><button class="orient" type="button">Horizontal</button>'
+                f'<div class="vert"><div class="dark">{files[n]}</div><div class="light">{light[n]}</div></div>'
+                f'<div class="horiz"><div class="dark">{files[hn]}</div><div class="light">{light[hn]}</div></div></section>')
 
     cards = "\n".join(card(n) for n in ORDER)
     cards += '\n<h2 class="appendix">Appendix: earlier charts</h2>\n' + "\n".join(card(n) for n in APPENDIX)
@@ -742,13 +814,17 @@ def page(files: dict[str, str], light: dict[str, str] | None = None) -> str:
            f"background:transparent;color:inherit;cursor:pointer}}"
            f"main{{display:grid;gap:28px}}.card svg{{width:100%;height:auto;display:block;border-radius:22px;box-shadow:0 24px 60px -30px rgba(0,0,0,.55)}}"
            f".light{{display:none}}html[data-theme=light] .light{{display:block}}html[data-theme=light] .dark{{display:none}}"
+           f".card{{position:relative}}.orient{{position:absolute;top:14px;right:16px;z-index:2;padding:6px 14px;font-size:13px;background:#0A0F1E;color:#F3F5FA}}"
+           f"html[data-theme=light] .orient{{background:#fff;color:#0F1B3D;border-color:#c5cde0}}.horiz{{display:none}}.card.h .horiz{{display:block}}.card.h .vert{{display:none}}"
            f"h2.appendix{{margin:24px 0 0;font-size:26px;letter-spacing:-.3px}}"
            f"footer{{text-align:center;color:#8D97B5;font-size:13px;margin-top:36px}}")
     js = ("const r=document.documentElement,k='ai-eval-theme';let t=null;try{t=localStorage.getItem(k)}catch(e){}"
           "if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';r.dataset.theme=t;"
           "function b(){document.getElementById('t').textContent=r.dataset.theme==='light'?'Dark mode':'Light mode'}b();"
           "document.getElementById('t').onclick=()=>{r.dataset.theme=r.dataset.theme==='light'?'dark':'light';"
-          "try{localStorage.setItem(k,r.dataset.theme)}catch(e){}b()}")
+          "try{localStorage.setItem(k,r.dataset.theme)}catch(e){}b()};"
+          "document.querySelectorAll('.orient').forEach(o=>o.onclick=()=>{const c=o.parentNode;c.classList.toggle('h');"
+          "o.textContent=c.classList.contains('h')?'Vertical':'Horizontal'})")
     return (f"<!doctype html>\n<html lang=\"en\" data-theme=\"dark\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             f"<title>{esc(TITLE)}: {esc(SUBJECT)}</title><style>{css}</style></head><body>"
             f"<header><div><h1>{esc(TITLE)}</h1><p>{esc(SUBJECT)}</p></div><div><a href=\"presentation.html\" style=\"color:inherit;margin-right:16px\">Presentation</a><button id=\"t\" type=\"button\">Light mode</button></div></header>"

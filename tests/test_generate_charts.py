@@ -48,7 +48,7 @@ def test_charts_are_well_formed_and_use_one_colour_per_family(tmp_path):
     ]
     assert gc.ORDER == expected_order
     files = gc.build(make_root(tmp_path))
-    assert set(files) == set(gc.ORDER) | set(gc.APPENDIX)
+    assert set(files) == set(gc.ORDER) | set(gc.APPENDIX) | {n.replace(".svg", "_h.svg") for n in gc.HORIZONTAL}
     for name, svg in files.items():
         ET.fromstring(svg)
     pareto = files["pareto_frontier.svg"]
@@ -130,3 +130,15 @@ def test_appendix_keeps_the_earlier_charts_after_the_main_ones(tmp_path):
     html = gc.page(files, files)
     assert html.count('class="card"') == len(gc.ORDER) + len(gc.APPENDIX)
     assert html.index("Appendix: earlier charts") < html.index("Score against cost")
+
+
+def test_bar_charts_have_horizontal_ranking_variants_and_a_toggle(tmp_path):
+    files = gc.build(make_root(tmp_path), "dark")
+    assert sorted(gc.HORIZONTAL) == ["cost.svg", "cost_per_trial.svg", "leaderboard.svg", "time.svg", "tokens.svg"]
+    for name in gc.HORIZONTAL:
+        h = files[name.replace(".svg", "_h.svg")]
+        ET.fromstring(h)
+        assert h != files[name]
+    html = gc.page(files, files)
+    assert html.count('class="orient"') == len(gc.HORIZONTAL)
+    assert html.count('class="card"') == len(gc.ORDER) + len(gc.APPENDIX)

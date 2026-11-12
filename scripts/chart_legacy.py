@@ -257,7 +257,7 @@ def chart_heatmap_pass_fail(root: Path, E):
             s = ts.get((e["key"], d, t_))
             f = s.fraction if s and s.n else None
             if f is None:
-                fill, op = GRID, 0.4
+                fill, op = gc.GRID, 0.4
             else:
                 fill, op = ("#10A37F" if f >= 0.999 else ("#F5A524" if f > 0 else "#E5484D")), (0.25 + 0.75 * f if f > 0 else 0.8)
             inner.append(f'<rect x="{xs[j] + 1}" y="{y + 1}" width="{cell - 2}" height="{cell - 2}" rx="4" fill="{fill}" opacity="{op:.2f}"><title>{gc.esc(e["name"])} | {gc.esc(t_)}: {"n/a" if f is None else sm.pct(f)}</title></rect>')
