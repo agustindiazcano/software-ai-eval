@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -79,6 +80,7 @@ class Provider:
         self.spec = spec
         self._client = client
         self._post = post
+        self._client_lock = threading.Lock()
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self.spec.name}>"
@@ -87,8 +89,9 @@ class Provider:
         return tuple(self.spec.auth_env) or tuple(self.required_env)
 
     def client(self):
-        if self._client is None:
-            self._client = self.make_client()
+        with self._client_lock:  # parallel workers must share one client
+            if self._client is None:
+                self._client = self.make_client()
         return self._client
 
     def make_client(self):  # pragma: no cover - needs the real SDK
