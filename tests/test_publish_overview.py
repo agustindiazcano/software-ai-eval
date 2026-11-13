@@ -70,3 +70,16 @@ def test_cost_table_adds_all_in_spend_with_failed_probe_and_superseded_runs(tmp_
     assert "All-in spend (USD)" in table
     assert "7.7500" in table  # 1.0 + 0.5 failed + 2.0 rerun + 0.25 probe + 4.0 superseded
     assert "2.0000" in table  # the valid latest run still shows its own cost
+
+
+def test_scale_block_is_generated_from_results_and_no_stale_entry_count():
+    rows = ov.sm.latest_runs(ov.sm.load_rows(ROOT / "results"))
+    entries = {r["model"] for r in rows}
+    trials = len(rows)
+    out = ov.render_scale(ROOT, ov.sm.load_rows(ROOT / "results"))
+    assert f"**{len(entries)} model entries**" in out
+    assert f"{trials:,} deterministic evaluation trials" in out
+    assert "USD all-in API spend" in out
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "OVERVIEW_SCALE" in ov.BLOCKS or "<!-- OVERVIEW_SCALE:START -->" in text
+    assert "$79.56" not in text and "**16 model entries" not in text
