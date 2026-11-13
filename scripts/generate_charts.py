@@ -50,6 +50,7 @@ NAMES = {
     "vertex-gemini-3-8-flash": ("Gemini 3.8 Flash", "Google Gemini"),
     "vertex-gemini-4-argon": ("Gemini 4 Argon", "Google Gemini"),
     "vertex-gemini-4-carbon": ("Gemini 4 Carbon", "Google Gemini"),
+    "vertex-gemini-4-hydrogen": ("Gemini 4 Hydrogen", "Google Gemini"),
     "openai-gpt-6-1-sol": ("GPT-6.1 Sol", "OpenAI"),
     "meta-muse-muse-spark-1-3": ("Muse Spark 1.3", "Meta Muse"),
     "meta-muse-muse-wonder-1-0": ("Muse Wonder 1.0", "Meta Muse"),

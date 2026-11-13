@@ -81,6 +81,6 @@ def test_final_launcher_forwards_strict_and_confirm(tmp_path, monkeypatch):
 def test_credits_profile_keeps_paid_providers_disabled():
     cfg = load_config(ROOT / 'config/credits.yaml')
     assert {m.provider for m in cfg.models if m.enabled} == {'meta_muse', 'vertex_gemini'}
-    assert len([m for m in cfg.models if m.enabled]) == 5
+    assert len([m for m in cfg.models if m.enabled]) == 7
     assert set(cfg.provider_budgets.values()) == {50.0}
     assert all(m.budget_usd == 50.0 for m in cfg.models)
