@@ -87,6 +87,20 @@ def test_a_run_stops_when_the_entry_budget_is_used_up(toy_root, capsys):
     assert code == run_eval.EXIT_BUDGET and "budget" in out.lower() and "fake-a" in out
 
 
+def test_parallel_workers_write_every_trial_once(toy_root):
+    code = run(toy_root, "--domain", "toy", "--task", "echo", "--limit-trials", "3", "--workers", "6", "--confirm")
+    rows = [json.loads(l) for l in (toy_root / "results" / "t1.jsonl").read_text().splitlines()]
+    assert code == run_eval.EXIT_OK
+    assert sorted(r["trial"] for r in rows) == [1, 2, 3]
+
+
+def test_parallel_workers_still_respect_the_entry_budget(toy_root):
+    edit_models(toy_root, lambda d: d["models"][0].update(budget_usd=0.0005))
+    code = run(toy_root, "--domain", "toy", "--task", "echo", "--limit-trials", "3", "--workers", "6", "--confirm")
+    rows = [json.loads(l) for l in (toy_root / "results" / "t1.jsonl").read_text().splitlines()]
+    assert len(rows) == 1 and code == run_eval.EXIT_BUDGET
+
+
 def test_the_projection_warns_when_it_exceeds_the_budget(toy_root, capsys):
     edit_models(toy_root, lambda d: d["models"][0].update(budget_usd=0.0005))
     assert run(toy_root, "--domain", "toy") == run_eval.EXIT_CONFIRM
@@ -155,3 +169,22 @@ def test_probe_sampling_records_a_rejection(toy_root, tmp_path):
     doc = tmp_path / "ACCESS_CHECK.md"
     assert cm.run(specs(toy_root), names=["fake-a"], probe_sampling=True, doc=doc) == 0
     assert "rejected" in doc.read_text() and "temperature is not supported" in doc.read_text()
+
+
+def test_provider_builds_its_client_once_under_concurrent_calls():
+    import threading
+    import time
+
+    built = []
+
+    class Slow(adapters.Provider):
+        def make_client(self):
+            time.sleep(0.05)
+            built.append(1)
+            return object()
+
+    p = Slow(spec=None)
+    threads = [threading.Thread(target=p.client) for _ in range(6)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert len(built) == 1
